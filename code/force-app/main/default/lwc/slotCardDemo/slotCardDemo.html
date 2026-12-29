@@ -1,0 +1,12 @@
+<template>
+    <c-slot-card>
+        <span slot="heading">Payment details</span>
+        <p>Invoice INV-001 is due on Friday.</p>
+        <lightning-button slot="actions" label="Pay now"></lightning-button>
+    </c-slot-card>
+
+    <!-- No heading is passed, so the fallback text appears -->
+    <c-slot-card>
+        <p>This card has no heading.</p>
+    </c-slot-card>
+</template>

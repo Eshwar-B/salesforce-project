@@ -1,0 +1,29 @@
+<template>
+    <article class="slds-box">
+        <h2 class="slds-text-heading_medium">Visit report</h2>
+
+        <!-- p = paragraph, strong = important text -->
+        <p>The customer was <strong>happy</strong> with the demo.</p>
+
+        <!-- ul = unordered list, li = list item -->
+        <ul class="slds-list_dotted">
+            <li>Product shown: Sales Cloud</li>
+            <li>Next step: send a quote</li>
+        </ul>
+
+        <!-- a = link. rel protects you when the link opens a new tab -->
+        <a href="https://www.salesforce.com" target="_blank" rel="noopener">
+            Open the product site
+        </a>
+
+        <!-- div groups a block. span groups part of a line. -->
+        <div class="slds-m-top_small">
+            Status: <span class="slds-badge">Completed</span>
+        </div>
+
+        <!-- hidden and disabled are Boolean attributes -->
+        <button type="button" class="slds-button slds-button_neutral" disabled>
+            Already submitted
+        </button>
+    </article>
+</template>

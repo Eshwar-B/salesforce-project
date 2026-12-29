@@ -1,0 +1,25 @@
+<template>
+    <lightning-card title="Contacts">
+        <div class="slds-p-horizontal_medium">
+            <!-- for:each: the normal loop -->
+            <ul lwc:if={hasContacts}>
+                <template for:each={rows} for:item="row" for:index="index">
+                    <li key={row.Id} data-index={index}>
+                        {row.position}. {row.Name}
+                        <button type="button" data-id={row.Id} onclick={handleRemove}>
+                            Remove {row.Name}
+                        </button>
+                    </li>
+                </template>
+            </ul>
+            <p lwc:else>No contacts.</p>
+
+            <!-- iterator: use it when the first or last item is special -->
+            <p class="path">
+                <template iterator:it={contacts}>
+                    <span key={it.value.Id}>{it.value.Name}<template lwc:if={it.last}>.</template><template lwc:else>, </template></span>
+                </template>
+            </p>
+        </div>
+    </lightning-card>
+</template>

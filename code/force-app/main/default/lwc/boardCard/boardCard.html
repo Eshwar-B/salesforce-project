@@ -1,0 +1,15 @@
+<template>
+    <article class="slds-box slds-box_xx-small card" draggable="true" ondragstart={handleDragStart}>
+        <h4 class="slds-text-title_bold">{opportunity.name}</h4>
+        <p>{opportunity.accountName}</p>
+        <p>{opportunity.amountText}, {opportunity.closeDate}</p>
+        <!-- Drag and drop needs a mouse. This list works with the keyboard too. -->
+        <lightning-combobox
+            label="Stage"
+            variant="label-hidden"
+            options={stages}
+            value={opportunity.stage}
+            onchange={handleStageChange}
+        ></lightning-combobox>
+    </article>
+</template>

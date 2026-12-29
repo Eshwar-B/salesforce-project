@@ -1,0 +1,14 @@
+<template>
+    <lightning-card title="Reactivity lab">
+        <div class="slds-p-horizontal_medium">
+            <p>Count: {count}</p>
+            <lightning-button label="Add" onclick={handleAdd}></lightning-button>
+
+            <p>City: {address.city}</p>
+            <lightning-button label="Change city" onclick={handleCity}></lightning-button>
+
+            <p>Tags: {tagText}</p>
+            <lightning-button label="Add tag" onclick={handleTag}></lightning-button>
+        </div>
+    </lightning-card>
+</template>

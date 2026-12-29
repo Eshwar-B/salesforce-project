@@ -1,0 +1,13 @@
+<template>
+    <!-- Text value, bound value, and a Boolean that is true because it is present -->
+    <c-product-tile
+        lwc:ref="tile"
+        name="Router"
+        price={routerPrice}
+        featured
+    ></c-product-tile>
+    <c-product-tile name="Cable"></c-product-tile>
+
+    <lightning-button label="Raise price" onclick={handleRaise}></lightning-button>
+    <lightning-button label="Clear notes" onclick={handleClear}></lightning-button>
+</template>

@@ -1,0 +1,30 @@
+/* Element selector: every p in this component */
+p {
+    margin: 0 0 0.5rem;
+}
+
+/* Class selector: the one you use most */
+.important {
+    font-weight: 700;
+}
+
+/* Both classes on the same element */
+.important.done {
+    text-decoration: line-through;
+}
+
+/* Descendant: h2 somewhere inside .panel */
+.panel h2 {
+    font-size: 1.25rem;
+}
+
+/* Pseudo-class: a state of the element */
+button:hover,
+button:focus-visible {
+    text-decoration: underline;
+}
+
+/* Every second row */
+li:nth-child(even) {
+    background-color: #f3f3f3;
+}

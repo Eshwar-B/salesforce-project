@@ -1,0 +1,17 @@
+<template>
+    <lightning-card title="Cart">
+        <div class="slds-p-horizontal_medium">
+            <template for:each={lines} for:item="line">
+                <div key={line.id} class="slds-grid slds-gutters slds-m-bottom_small">
+                    <span class="slds-col">{line.name}</span>
+                    <c-quantity-picker
+                        product-id={line.id}
+                        quantity={line.quantity}
+                        onquantitychange={handleQuantityChange}
+                    ></c-quantity-picker>
+                </div>
+            </template>
+            <p class="total">Total: {total}</p>
+        </div>
+    </lightning-card>
+</template>

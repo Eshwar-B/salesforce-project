@@ -1,0 +1,9 @@
+<template>
+    <lightning-card title="Create an account with GraphQL">
+        <div class="slds-p-horizontal_medium">
+            <lightning-input lwc:ref="name" label="Account name" required></lightning-input>
+            <lightning-button variant="brand" label="Create" onclick={handleCreate}></lightning-button>
+            <p>{message}</p>
+        </div>
+    </lightning-card>
+</template>

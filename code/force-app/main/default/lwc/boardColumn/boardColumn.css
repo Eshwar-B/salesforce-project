@@ -1,0 +1,6 @@
+.column {
+    min-width: 14rem;
+    min-height: 12rem;
+    padding: 0.5rem;
+    background-color: var(--slds-g-color-surface-container-2, #f3f3f3);
+}

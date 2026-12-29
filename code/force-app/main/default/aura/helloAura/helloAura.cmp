@@ -1,0 +1,23 @@
+<aura:component implements="flexipage:availableForAllPageTypes,force:hasRecordId"
+                controller="AccountController">
+    <!-- State of the component, similar to class fields in LWC -->
+    <aura:attribute name="title" type="String" default="Accounts" />
+    <aura:attribute name="accounts" type="Account[]" />
+
+    <!-- Runs at the start, similar to connectedCallback -->
+    <aura:handler name="init" value="{!this}" action="{!c.doInit}" />
+
+    <lightning:card title="{!v.title}">
+        <div class="slds-p-horizontal_medium">
+            <aura:if isTrue="{!v.accounts.length > 0}">
+                <aura:iteration items="{!v.accounts}" var="account">
+                    <p>{!account.Name}</p>
+                </aura:iteration>
+                <aura:set attribute="else">
+                    <p>No accounts found.</p>
+                </aura:set>
+            </aura:if>
+            <lightning:button label="Reload" onclick="{!c.handleReload}" />
+        </div>
+    </lightning:card>
+</aura:component>

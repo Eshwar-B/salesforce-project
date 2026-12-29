@@ -1,0 +1,28 @@
+<template>
+    <lightning-card title="Directives tour">
+        <div class="slds-p-horizontal_medium">
+            <!-- lwc:if shows one branch only -->
+            <template lwc:if={hasTasks}>
+                <ul>
+                    <!-- for:each repeats the li. key must be unique. -->
+                    <template for:each={tasks} for:item="task">
+                        <li key={task.id}>{task.title}</li>
+                    </template>
+                </ul>
+            </template>
+            <template lwc:else>
+                <p>No tasks left.</p>
+            </template>
+
+            <!-- lwc:ref gives the element a name for JavaScript -->
+            <lightning-input
+                lwc:ref="taskInput"
+                label="New task"
+            ></lightning-input>
+            <div class="slds-m-top_small">
+                <lightning-button label="Add" onclick={handleAdd}></lightning-button>
+                <lightning-button label="Clear" onclick={handleClear}></lightning-button>
+            </div>
+        </div>
+    </lightning-card>
+</template>

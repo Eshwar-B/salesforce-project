@@ -1,0 +1,13 @@
+<aura:component implements="flexipage:availableForAllPageTypes">
+    <aura:attribute name="recordName" type="String" default="nothing yet" />
+
+    <!-- The same message channel as in topic 8.5 -->
+    <lightning:messageChannel
+        type="RecordSelected__c"
+        scope="APPLICATION"
+        onMessage="{!c.handleMessage}" />
+
+    <lightning:card title="Aura subscriber">
+        <p class="slds-p-horizontal_medium">Selected: {!v.recordName}</p>
+    </lightning:card>
+</aura:component>

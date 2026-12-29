@@ -1,0 +1,11 @@
+<template>
+    <lightning-card title="List view: All Accounts">
+        <ul class="slds-p-horizontal_medium">
+            <template for:each={rows} for:item="row">
+                <li key={row.id}>{row.name}</li>
+            </template>
+        </ul>
+        <lightning-button label="Next page" onclick={handleNext} disabled={isLastPage}></lightning-button>
+        <c-error-panel lwc:if={listView.error} errors={listView.error}></c-error-panel>
+    </lightning-card>
+</template>

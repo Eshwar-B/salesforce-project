@@ -1,0 +1,7 @@
+<template>
+    <div class="slds-text-color_error" role="alert">
+        <template for:each={messages} for:item="message">
+            <p key={message}>{message}</p>
+        </template>
+    </div>
+</template>

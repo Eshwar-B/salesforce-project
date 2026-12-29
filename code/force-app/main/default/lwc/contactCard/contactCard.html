@@ -1,0 +1,11 @@
+<template>
+    <article class="slds-box slds-box_small">
+        <h3 class="slds-text-heading_small">{contact.Name}</h3>
+        <p><lightning-formatted-email value={contact.Email}></lightning-formatted-email></p>
+        <p><lightning-formatted-phone value={contact.Phone}></lightning-formatted-phone></p>
+        <div class="slds-m-top_x-small">
+            <lightning-button-icon icon-name="utility:edit" alternative-text={editText} onclick={handleEdit}></lightning-button-icon>
+            <lightning-button-icon icon-name="utility:delete" alternative-text={deleteText} onclick={handleDelete}></lightning-button-icon>
+        </div>
+    </article>
+</template>

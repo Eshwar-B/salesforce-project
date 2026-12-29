@@ -1,0 +1,17 @@
+<template>
+    <lightning-card title="Account details">
+        <div class="slds-p-horizontal_medium">
+            <template lwc:if={account.data}>
+                <p>Name: {name}</p>
+                <p>Owner: {ownerName}</p>
+                <p>Revenue: {revenue}</p>
+            </template>
+            <template lwc:elseif={account.error}>
+                <c-error-panel errors={account.error}></c-error-panel>
+            </template>
+            <template lwc:else>
+                <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+            </template>
+        </div>
+    </lightning-card>
+</template>

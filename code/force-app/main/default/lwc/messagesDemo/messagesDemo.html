@@ -1,0 +1,11 @@
+<template>
+    <lightning-card title="Messages">
+        <div class="slds-p-horizontal_medium">
+            <lightning-button label="Toast" onclick={handleToast}></lightning-button>
+            <lightning-button label="Alert" onclick={handleAlert}></lightning-button>
+            <lightning-button label="Confirm" onclick={handleConfirm}></lightning-button>
+            <lightning-button label="Prompt" onclick={handlePrompt}></lightning-button>
+            <p>{result}</p>
+        </div>
+    </lightning-card>
+</template>

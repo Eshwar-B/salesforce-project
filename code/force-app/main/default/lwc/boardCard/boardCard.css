@@ -1,0 +1,5 @@
+.card {
+    cursor: grab;
+    margin-bottom: 0.5rem;
+    background-color: var(--slds-g-color-surface-container-1, #ffffff);
+}

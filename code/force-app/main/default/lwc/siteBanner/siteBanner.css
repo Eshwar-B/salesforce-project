@@ -1,0 +1,7 @@
+/* --dxp-* variables take the colors of the site theme */
+.banner {
+    padding: 1rem;
+    color: var(--dxp-g-root-contrast, #181818);
+    background-color: var(--dxp-g-root, #ffffff);
+    border-left: 4px solid var(--dxp-g-brand, #0b5cab);
+}

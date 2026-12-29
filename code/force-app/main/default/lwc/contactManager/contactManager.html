@@ -1,0 +1,25 @@
+<template>
+    <lightning-card title={title} icon-name="standard:contact">
+        <lightning-button slot="actions" label="New" onclick={handleNew}></lightning-button>
+        <div class="slds-p-horizontal_medium">
+            <lightning-input type="search" label="Search in this list" onchange={handleSearch}></lightning-input>
+
+            <template lwc:if={isLoading}>
+                <lightning-spinner alternative-text="Loading contacts" size="small"></lightning-spinner>
+            </template>
+            <c-error-panel lwc:if={error} errors={error}></c-error-panel>
+
+            <div class="cards slds-m-top_small">
+                <template for:each={visibleContacts} for:item="contact">
+                    <c-contact-card
+                        key={contact.Id}
+                        contact={contact}
+                        oneditcontact={handleEdit}
+                        ondeletecontact={handleDelete}
+                    ></c-contact-card>
+                </template>
+            </div>
+            <p lwc:if={isEmpty}>No contacts found.</p>
+        </div>
+    </lightning-card>
+</template>

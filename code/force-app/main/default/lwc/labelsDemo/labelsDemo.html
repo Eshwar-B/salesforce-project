@@ -1,0 +1,17 @@
+<template>
+    <lightning-card title={label.title}>
+        <div class="slds-p-horizontal_medium">
+            <p>{itemsText}</p>
+            <!-- Base components use the locale of the user automatically -->
+            <p>
+                <lightning-formatted-number
+                    value={total}
+                    format-style="currency"
+                    currency-code={currency}
+                ></lightning-formatted-number>
+            </p>
+            <!-- In JavaScript, use Intl with the locale of the user -->
+            <p>{deliveryText}</p>
+        </div>
+    </lightning-card>
+</template>

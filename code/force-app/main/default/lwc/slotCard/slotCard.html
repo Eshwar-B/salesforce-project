@@ -1,0 +1,15 @@
+<template>
+    <section class="slds-box">
+        <!-- Named slot. The text inside is a fallback. -->
+        <h2 class="slds-text-heading_small">
+            <slot name="heading">Untitled</slot>
+        </h2>
+
+        <!-- Default slot. It takes all content without a slot name. -->
+        <slot></slot>
+
+        <footer class="slds-m-top_small">
+            <slot name="actions"></slot>
+        </footer>
+    </section>
+</template>

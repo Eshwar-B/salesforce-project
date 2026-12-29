@@ -1,0 +1,17 @@
+<aura:component implements="flexipage:availableForAllPageTypes">
+    <aura:attribute name="quantity" type="Integer" default="1" />
+
+    <lightning:card title="LWC inside Aura">
+        <div class="slds-p-horizontal_medium">
+            <!-- Names in Aura: c:quantityPicker, attributes in camelCase -->
+            <c:quantityPicker
+                productId="p1"
+                quantity="{!v.quantity}"
+                onquantitychange="{!c.handleQuantityChange}" />
+            <p>Quantity in Aura: {!v.quantity}</p>
+
+            <c:productTile aura:id="tile" name="Router" price="250" />
+            <lightning:button label="Clear notes" onclick="{!c.handleClear}" />
+        </div>
+    </lightning:card>
+</aura:component>

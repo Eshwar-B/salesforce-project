@@ -1,0 +1,9 @@
+<template>
+    <lightning-card title="Variables and types">
+        <ul class="slds-p-horizontal_medium slds-list_dotted">
+            <template for:each={lines} for:item="line">
+                <li key={line}>{line}</li>
+            </template>
+        </ul>
+    </lightning-card>
+</template>

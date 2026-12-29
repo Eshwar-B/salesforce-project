@@ -1,0 +1,12 @@
+<template>
+    <template lwc:if={error}>
+        <div class="slds-box slds-theme_error" role="alert">
+            This part of the page could not be shown: {error.message}
+        </div>
+    </template>
+    <template lwc:else>
+        <slot></slot>
+        <c-risky-child lwc:if={showRisky}></c-risky-child>
+        <lightning-button label="Load risky part" onclick={handleLoad}></lightning-button>
+    </template>
+</template>

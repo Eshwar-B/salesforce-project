@@ -1,0 +1,15 @@
+<template>
+    <h3>
+        <!-- A real button: works with Tab, Enter and Space without extra code -->
+        <button
+            type="button"
+            lwc:ref="toggle"
+            aria-expanded={expandedText}
+            aria-controls="answer"
+            onclick={handleToggle}
+        >{question}</button>
+    </h3>
+    <div id="answer" hidden={isClosed}>
+        <slot></slot>
+    </div>
+</template>

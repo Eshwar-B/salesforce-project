@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Module 7: LWC core | LWC Notes</title><style>:root{--ink:#1a2530;--soft:#51606e;--line:#d8dfe6;--paper:#fff;--wash:#f4f7fa;--blue:#0b5cab;--blue-w:#e9f2fb;--green:#1f6b45;--green-w:#eaf6ef;--amber:#8a5300;--amber-w:#fdf4e3;--red:#a32a22;--red-w:#fdeeec;--violet:#5b3fa0;--violet-w:#f2eefb}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:1rem}
+body{margin:0;color:var(--ink);background:var(--paper);font:16.5px/1.65 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;display:grid;grid-template-columns:290px minmax(0,1fr)}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:#fff;padding:8px;z-index:9}
+.side{position:sticky;top:0;height:100vh;overflow:auto;background:var(--wash);border-right:1px solid var(--line);padding:20px 16px;font-size:14px;line-height:1.4}
+.brand{font-weight:700;font-size:18px;margin:0 0 12px}.side ul,.side ol{list-style:none;margin:0;padding:0}.side li{margin:2px 0}.side a{display:block;color:var(--soft);text-decoration:none;padding:5px 8px;border-radius:6px}
+.side a:hover{background:#e6ecf2;color:var(--ink)}.side .on>a{background:var(--blue);color:#fff;font-weight:600}.side ol{margin:4px 0 8px 10px;border-left:2px solid var(--line);padding-left:6px}.side ol a{padding:3px 8px;font-size:13px}
+main{max-width:900px;width:100%;padding:36px 44px 80px;margin:0 auto}
+h1{font-size:34px;line-height:1.2;margin:0 0 18px;letter-spacing:-.01em}h2{font-size:26px;line-height:1.25;margin:64px 0 12px;padding-top:18px;border-top:3px solid var(--ink)}
+h3{font-size:19px;margin:30px 0 8px}h4{font-size:16.5px;margin:22px 0 6px}p{margin:0 0 14px}li{margin:4px 0}a{color:var(--blue)}
+h3.part{display:flex;align-items:center;gap:10px;color:var(--blue)}h3.p-output{color:var(--green)}h3.p-mistakes{color:var(--red)}h3.p-revise,h3.p-practice{color:var(--violet)}
+code{font:.9em "Cascadia Code",Consolas,ui-monospace,monospace;background:#eef2f6;padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.code{margin:14px 0 18px;border:1px solid var(--line);border-radius:8px;overflow:hidden}.code figcaption{background:#e9eef3;font:600 13px "Cascadia Code",Consolas,monospace;padding:7px 14px;border-bottom:1px solid var(--line)}
+pre{margin:0;overflow:auto;padding:14px 16px;background:#fbfcfd;font:13.6px/1.55 "Cascadia Code",Consolas,ui-monospace,monospace;tab-size:4}pre code{background:none;padding:0;font:inherit;overflow-wrap:normal}
+.c{color:#5f7182;font-style:italic}.s{color:#1d6b3f}.k{color:#0b5cab}.d{color:#8a3ea0}.n{color:#a04a00}.a{color:#8a5300}
+pre.screen{border:1px solid #b9dcc8;background:var(--green-w);border-radius:8px;margin:10px 0 18px;white-space:pre-wrap}
+.tw{overflow-x:auto;margin:14px 0 20px}table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.5}th,td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}th{background:var(--wash);font-weight:650}
+.box{border:1px solid var(--line);border-left:5px solid var(--blue);background:var(--blue-w);border-radius:6px;padding:12px 16px;margin:18px 0}.box p:last-child,.box ul:last-child{margin-bottom:0}.boxh{font-weight:700;margin:0 0 4px!important;font-size:14.5px}
+.box.old{border-left-color:#77808a;background:#f3f4f6}.box.beta{border-left-color:var(--violet);background:var(--violet-w)}.box.warn{border-left-color:var(--red);background:var(--red-w)}.box.tip,.box.fact{border-left-color:var(--green);background:var(--green-w)}.box.unv{border-left-color:var(--amber);background:var(--amber-w)}
+.diagram{overflow-x:auto;margin:10px 0 20px;padding:12px;border:1px solid var(--line);border-radius:8px;background:#fff;text-align:center}.diagram svg{max-width:100%;height:auto;min-width:min(100%,420px)}.dcap{font-weight:600;margin:14px 0 4px}
+.bx{fill:var(--blue-w);stroke:#6f9fcd;stroke-width:1.3}.bx.l1{fill:#fff}.bx.l2{fill:var(--green-w);stroke:#7fb598}.bx.l3{fill:var(--amber-w);stroke:#d2a963}.nt{fill:var(--amber-w);stroke:#d2a963}.ln{stroke:#3c5062;stroke-width:1.5}.life{stroke:#a9b6c2;stroke-width:1.2;stroke-dasharray:4 4}.ahead{fill:#3c5062}
+.diagram text{font:14px "Segoe UI",system-ui,sans-serif;fill:var(--ink)}.diagram .tt{font-weight:650}.diagram .dt{font-size:13px;fill:#3f4e5c}.diagram .lab{font-size:13px;fill:#28465f}.diagram .halo{paint-order:stroke;stroke:#fff;stroke-width:4px}
+math{font-size:1.15em;margin:14px 0;display:block;overflow-x:auto}
+.demo{border:1px dashed #9fb0bf;border-radius:8px;padding:12px;margin:12px 0;background:#fff}.demo b{background:var(--blue);color:#fff;padding:8px 12px;border-radius:5px;font-size:14px;text-align:center}
+.pager{display:flex;justify-content:space-between;gap:20px;margin-top:60px;border-top:1px solid var(--line);padding-top:18px}
+.cheat{margin-top:64px;border:2px solid var(--ink);border-radius:10px;padding:4px 22px 18px}.cheat h2{border:0;margin:14px 0 8px;padding:0}.cheatcols{columns:2;column-gap:26px;font-size:14px;line-height:1.45}.cheatcols>*,.cheatcols .g>*{break-inside:avoid}.cheatcols .g{margin-bottom:10px}.cheatcols h3{font-size:15.5px;margin:12px 0 4px;color:var(--blue)}.cheatcols ul{padding-left:18px;margin:0 0 8px}.cheatcols table{font-size:13px}.cheatcols th,.cheatcols td{padding:4px 7px}.cheatcols .tw{margin:6px 0 10px}.cheatcols pre{font-size:12px;padding:8px 10px;white-space:pre-wrap}.cheatcols .code{margin:6px 0 10px}
+@media(max-width:900px){body{display:block}.side{position:static;height:auto;max-height:240px}main{padding:24px 18px 60px}.cheatcols{columns:1}}
+@media print{body{display:block;font-size:10.5pt}.side,.pager,.skip{display:none}main{max-width:none;padding:0}h2,h3{break-after:avoid}.code,.box,.diagram,tr{break-inside:avoid}pre{white-space:pre-wrap;font-size:8.5pt}.cheat{break-before:page;border-width:1px;padding:0 12px}.cheatcols{font-size:8pt;line-height:1.3;columns:2}.cheatcols pre{font-size:7.2pt}}
+code,pre,figcaption{font-variant-ligatures:none}
+@media screen and (min-width:900px){main table:not(.cheat table) td:first-child code{white-space:nowrap;overflow-wrap:normal;word-break:normal}}
+</style></head>
+<body><a class="skip" href="#main">Skip to content</a><nav class="side" aria-label="Modules"><p class="brand">LWC Notes</p><ul><li><a href="index.html">LWC Notes: Roadmap</a></li><li><a href="01-setup.html">1. Setup and first component</a></li><li><a href="02-html.html">2. HTML for LWC</a></li><li><a href="03-javascript-1.html">3. JavaScript for LWC, part 1</a></li><li><a href="04-javascript-2.html">4. JavaScript for LWC, part 2</a></li><li><a href="05-css.html">5. CSS for LWC</a></li><li><a href="06-slds.html">6. SLDS and base components</a></li><li class="on"><a href="07-core.html">7. LWC core</a><ol><li><a href="#7-1-the-parts-of-a-component-and-the-data-flow">7.1 The parts of a component and the data flow</a></li><li><a href="#7-2-reactivity-and-track">7.2 Reactivity and @track</a></li><li><a href="#7-3-public-properties-and-methods-with-api">7.3 Public properties and methods with @api</a></li><li><a href="#7-4-getters-and-setters">7.4 Getters and setters</a></li><li><a href="#7-5-lifecycle-hooks">7.5 Lifecycle hooks</a></li><li><a href="#7-6-conditional-rendering">7.6 Conditional rendering</a></li><li><a href="#7-7-lists-for-each-iterator-and-key">7.7 Lists: for:each, iterator and key</a></li><li><a href="#7-8-dom-access-refs-and-queryselector">7.8 DOM access: refs and querySelector</a></li><li><a href="#7-9-composition-light-dom-and-scoped-slots">7.9 Composition, light DOM and scoped slots</a></li><li><a href="#7-10-dynamic-components-lwc-spread-and-lwc-on">7.10 Dynamic components, lwc:spread and lwc:on</a></li><li><a href="#answers-for-module-7">Answers for Module 7</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li></ol></li><li><a href="08-communication.html">8. Communication between components</a></li><li><a href="09-lds.html">9. Data with Lightning Data Service</a></li><li><a href="10-apex-graphql.html">10. Data with Apex and GraphQL</a></li><li><a href="11-platform-ui.html">11. Platform user interface</a></li><li><a href="12-platform-integration.html">12. Platform integration</a></li><li><a href="13-quality.html">13. Quality</a></li><li><a href="14-practice.html">14. Practice</a></li><li><a href="15-aura.html">15. Aura for LWC developers</a></li><li><a href="16-master-cheat-sheet.html">Master cheat sheet</a></li><li><a href="17-skills-checklist.html">Final skills checklist</a></li><li><a href="18-sources.html">Sources and verification</a></li></ul></nav>
+<main id="main"><h1 id="module-7-lwc-core">Module 7: LWC core</h1><p>This is the most important module. It explains how a component gets data, when it renders, and how you control it. To <strong>render</strong> means to create or update the DOM from the template and the current data.</p><h2 id="7-1-the-parts-of-a-component-and-the-data-flow">7.1 The parts of a component and the data flow</h2><h3 class="part p-what">What it is</h3><p>A component has three kinds of data:</p><div class="tw"><table><thead><tr><th>Kind</th><th>Written as</th><th>Who can change it</th></tr></thead><tbody><tr><td><strong>Private field</strong></td><td><code>count = 0;</code></td><td>Only this component</td></tr><tr><td><strong>Public property</strong></td><td><code>@api recordId;</code></td><td>The parent</td></tr><tr><td><strong>Wired data</strong></td><td><code>@wire(...) account;</code></td><td>Salesforce data services (Module 9)</td></tr></tbody></table></div><p>Data flows <strong>down</strong> from parent to child through properties. Information goes <strong>up</strong> from child to parent through events. This is called one-way data flow.</p><h3 class="part p-diagram">Diagram</h3><p class="dcap">One component tree</p><div class="diagram"><svg viewBox="0 0 559 198" width="559" role="img" aria-label="One component tree"><defs><marker id="ah18" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahead"/></marker></defs><rect x="8" y="8" width="542.9549999999999" height="178" rx="8" class="bx l0"/><text x="22" y="29" text-anchor="start" class="tt">c-cart (parent)</text><text x="22" y="47" text-anchor="start" class="dt">owns the data: lines</text><rect x="22" y="60" width="514.9549999999999" height="108" rx="8" class="bx l1"/><text x="36" y="81" text-anchor="start" class="tt">Children in the template</text><rect x="36" y="94" width="225.50499999999997" height="56" rx="8" class="bx l2"/><text x="50" y="115" text-anchor="start" class="tt">c-quantity-picker</text><text x="50" y="133" text-anchor="start" class="dt">gets quantity as a property</text><rect x="275.505" y="94" width="247.44999999999996" height="56" rx="8" class="bx l2"/><text x="289.505" y="115" text-anchor="start" class="tt">c-quantity-picker</text><text x="289.505" y="133" text-anchor="start" class="dt">sends the event quantitychange</text></svg></div><p class="dcap">What happens after a change</p><div class="diagram"><svg viewBox="0 0 470 350" width="470" role="img" aria-label="What happens after a change"><defs><marker id="ah19" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahead"/></marker></defs><rect x="20" y="10" width="430" height="54" rx="8" class="bx"/><text x="36" y="33" text-anchor="start" class="tt">A field gets a new value</text><text x="36" y="51" text-anchor="start" class="dt">this.count += 1</text><line x1="80" y1="64" x2="80" y2="94" class="ln" marker-end="url(#ah19)"/><text x="98" y="84" text-anchor="start" class="lab">LWC notices the change</text><rect x="20" y="96" width="430" height="54" rx="8" class="bx"/><text x="36" y="119" text-anchor="start" class="tt">LWC marks the component</text><text x="36" y="137" text-anchor="start" class="dt">Only if the template uses this field</text><line x1="80" y1="150" x2="80" y2="198" class="ln" marker-end="url(#ah19)"/><text x="98" y="170" text-anchor="start" class="lab">a very short time later, after your current</text><text x="98" y="188" text-anchor="start" class="lab">code is finished</text><rect x="20" y="200" width="430" height="54" rx="8" class="bx"/><text x="36" y="223" text-anchor="start" class="tt">LWC renders the template again</text><text x="36" y="241" text-anchor="start" class="dt">It compares the old and the new result</text><line x1="80" y1="254" x2="80" y2="284" class="ln" marker-end="url(#ah19)"/><text x="98" y="274" text-anchor="start" class="lab">only the differences</text><rect x="20" y="286" width="430" height="54" rx="8" class="bx"/><text x="36" y="309" text-anchor="start" class="tt">The DOM is updated</text><text x="36" y="327" text-anchor="start" class="dt">then renderedCallback() runs</text></svg></div><h3 class="part p-why">Why and when to use it</h3><p>When you know this cycle, you can answer most LWC questions: why the screen did not change, why a loop is endless, and why an element is not in the DOM yet.</p><h3 class="part p-example">Working example</h3><p>You have seen this cycle in every example of Modules 2 to 4. A small test makes it visible:</p><figure class="code"><figcaption>Render happens after your code</figcaption><pre><code>handleClick() {
+    <span class="k">this</span>.message = <span class="s">'New'</span>;
+    <span class="c">// The DOM still shows the old text on this line</span>
+    <span class="k">const</span> text = <span class="k">this</span>.template.querySelector(<span class="s">'p'</span>).textContent;
+    <span class="c">// LWC renders after this method is finished</span>
+}</code></pre></figure><h3 class="part p-output">Expected output</h3><pre class="screen">text contains the OLD message. After the method, the page shows &quot;New&quot;.</pre><h3 class="part p-java">Compare with Java and Apex</h3><p>A trigger or a controller method runs once and ends. A component lives as long as it is on the page. It keeps its state in fields, like an object in memory.</p><h3 class="part p-vs">Standard web vs LWC</h3><div class="tw"><table><thead><tr><th>Standard web</th><th>LWC</th></tr></thead><tbody><tr><td>You update the DOM yourself</td><td>LWC updates it from your data</td></tr><tr><td>You decide when the update happens</td><td>LWC collects several changes and renders once</td></tr></tbody></table></div><h3 class="part p-mistakes">Common mistakes and fixes</h3><div class="tw"><table><thead><tr><th>Mistake</th><th>Fix</th></tr></thead><tbody><tr><td>Reading the DOM directly after changing a field</td><td>Read it in <code>renderedCallback()</code>, or calculate from data</td></tr><tr><td>Changing DOM text with <code>textContent</code></td><td>Change the field that the template uses</td></tr></tbody></table></div><h3 class="part p-revise">Quick revision</h3><ul><li>Properties go down, events go up.</li><li>Change data, not the DOM.</li><li>Several changes in one method = one render.</li></ul><h3 class="part p-practice">Practice questions</h3><ol><li>A method changes three fields. How often does the component render?</li><li>Which kind of data can a child component change by itself?</li></ol><h2 id="7-2-reactivity-and-track">7.2 Reactivity and @track</h2><h3 class="part p-what">What it is</h3><p><strong>Reactivity</strong> means that the screen follows the data. A field is <strong>reactive</strong> if a new value causes a new render.</p><p>Rules since Spring '20:</p><ol><li>All fields of a component class are reactive. No decorator is needed.</li><li>LWC notices a <strong>new value</strong> in the field. For an object or array, this means a new object or array.</li><li>With <code>@track</code>, LWC also notices changes <em>inside</em> a plain object or array.</li></ol><h3 class="part p-why">Why and when to use it</h3><div class="tw"><table><thead><tr><th>Situation</th><th>What to do</th></tr></thead><tbody><tr><td>Text, number, Boolean</td><td>Assign the new value</td></tr><tr><td>Object or array</td><td>Create a new one with spread. This is the usual style.</td></tr><tr><td>Deep object with many small changes</td><td><code>@track</code> can be simpler</td></tr><tr><td><code>Date</code>, <code>Set</code>, <code>Map</code>, class instance</td><td>Always assign a new instance. <code>@track</code> does not look inside them.</td></tr></tbody></table></div><h3 class="part p-diagram">Diagram</h3><p class="dcap">Does the screen update?</p><div class="diagram"><svg viewBox="0 0 470 228" width="470" role="img" aria-label="Does the screen update?"><defs><marker id="ah20" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahead"/></marker></defs><rect x="20" y="10" width="430" height="54" rx="8" class="bx"/><text x="36" y="33" text-anchor="start" class="tt">Did the field get a new value?</text><text x="36" y="51" text-anchor="start" class="dt">this.x = ...</text><line x1="80" y1="64" x2="80" y2="94" class="ln" marker-end="url(#ah20)"/><text x="98" y="84" text-anchor="start" class="lab">no, only a part inside was changed</text><rect x="20" y="96" width="430" height="36" rx="8" class="bx"/><text x="36" y="119" text-anchor="start" class="tt">Is it a plain object or array with @track?</text><line x1="80" y1="132" x2="80" y2="180" class="ln" marker-end="url(#ah20)"/><text x="98" y="152" text-anchor="start" class="lab">no: the screen does not update, so make a</text><text x="98" y="170" text-anchor="start" class="lab">copy</text><rect x="20" y="182" width="430" height="36" rx="8" class="bx"/><text x="36" y="205" text-anchor="start" class="tt">this.x = { ...this.x, city: 'Pune' }</text></svg></div><h3 class="part p-example">Working example</h3><figure class="code"><figcaption>lwc/reactivityLab/reactivityLab.html</figcaption><pre><code><span class="k">&lt;template</span><span class="k">&gt;</span>
+    <span class="k">&lt;lightning-card</span><span class="a"> title</span>=<span class="s">&quot;Reactivity lab&quot;</span><span class="k">&gt;</span>
+        <span class="k">&lt;div</span><span class="a"> class</span>=<span class="s">&quot;slds-p-horizontal_medium&quot;</span><span class="k">&gt;</span>
+            <span class="k">&lt;p</span><span class="k">&gt;</span>Count: <span class="d">{count}</span><span class="k">&lt;/p</span><span class="k">&gt;</span>
+            <span class="k">&lt;lightning-button</span><span class="a"> label</span>=<span class="s">&quot;Add&quot;</span><span class="a"> onclick</span>=<span class="d">{handleAdd}</span><span class="k">&gt;</span><span class="k">&lt;/lightning-button</span><span class="k">&gt;</span>
+
+            <span class="k">&lt;p</span><span class="k">&gt;</span>City: <span class="d">{address.city}</span><span class="k">&lt;/p</span><span class="k">&gt;</span>
+            <span class="k">&lt;lightning-button</span><span class="a"> label</span>=<span class="s">&quot;Change city&quot;</span><span class="a"> onclick</span>=<span class="d">{handleCity}</span><span class="k">&gt;</span><span class="k">&lt;/lightning-button</span><span class="k">&gt;</span>
+
+            <span class="k">&lt;p</span><span class="k">&gt;</span>Tags: <span class="d">{tagText}</span><span class="k">&lt;/p</span><span class="k">&gt;</span>
+            <span class="k">&lt;lightning-button</span><span class="a"> label</span>=<span class="s">&quot;Add tag&quot;</span><span class="a"> onclick</span>=<span class="d">{handleTag}</span><span class="k">&gt;</span><span class="k">&lt;/lightning-button</span><span class="k">&gt;</span>
+        <span class="k">&lt;/div</span><span class="k">&gt;</span>
+    <span class="k">&lt;/lightning-card</span><span class="k">&gt;</span>
+<span class="k">&lt;/template</span><span class="k">&gt;</span></code></pre></figure>
+<figure class="code"><figcaption>lwc/reactivityLab/reactivityLab.js</figcaption><pre><code><span class="k">import</span> { LightningElement, track } <span class="k">from</span> <span class="s">'lwc'</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">class</span> ReactivityLab <span class="k">extends</span> LightningElement {
+    <span class="c">// A simple value: a new value updates the screen</span>
+    count = <span class="n">0</span>;
+
+    <span class="c">// An object without @track: only a new object updates the screen</span>
+    address = { city: <span class="s">'Hyderabad'</span> };
+
+    <span class="c">// An array with @track: LWC also watches changes inside it</span>
+    <span class="d">@track</span> tags = [<span class="s">'new'</span>];
+
+    <span class="k">get</span> tagText() {
+        <span class="k">return</span> <span class="k">this</span>.tags.join(<span class="s">', '</span>);
+    }
+
+    handleAdd() {
+        <span class="k">this</span>.count += <span class="n">1</span>;
+    }
+
+    handleCity() {
+        <span class="c">// this.address.city = 'Pune'; would not update the screen</span>
+        <span class="k">this</span>.address = { ...<span class="k">this</span>.address, city: <span class="s">'Pune'</span> };
+    }
+
+    handleTag() {
+        <span class="k">this</span>.tags.push(<span class="s">`tag${this.tags.length}`</span>); <span class="c">// works because of @track</span>
+    }
+}</code></pre></figure>
+
+<figure class="code"><figcaption>lwc/reactivityLab/reactivityLab.js-meta.xml</figcaption><pre><code>&lt;?xml<span class="a"> version</span>=<span class="s">&quot;1.0&quot;</span><span class="a"> encoding</span>=<span class="s">&quot;UTF-8&quot;</span>?<span class="k">&gt;</span>
+<span class="k">&lt;LightningComponentBundle</span><span class="a"> xmlns</span>=<span class="s">&quot;http://soap.sforce.com/2006/04/metadata&quot;</span><span class="k">&gt;</span>
+    <span class="k">&lt;apiVersion</span><span class="k">&gt;</span>68.0<span class="k">&lt;/apiVersion</span><span class="k">&gt;</span>
+    <span class="k">&lt;isExposed</span><span class="k">&gt;</span>true<span class="k">&lt;/isExposed</span><span class="k">&gt;</span>
+    <span class="k">&lt;masterLabel</span><span class="k">&gt;</span>Reactivity Lab<span class="k">&lt;/masterLabel</span><span class="k">&gt;</span>
+    <span class="k">&lt;description</span><span class="k">&gt;</span>Fields, new objects and @track<span class="k">&lt;/description</span><span class="k">&gt;</span>
+    <span class="k">&lt;targets</span><span class="k">&gt;</span>
+        <span class="k">&lt;target</span><span class="k">&gt;</span>lightning__AppPage<span class="k">&lt;/target</span><span class="k">&gt;</span>
+        <span class="k">&lt;target</span><span class="k">&gt;</span>lightning__HomePage<span class="k">&lt;/target</span><span class="k">&gt;</span>
+    <span class="k">&lt;/targets</span><span class="k">&gt;</span>
+<span class="k">&lt;/LightningComponentBundle</span><span class="k">&gt;</span></code></pre></figure><h3 class="part p-output">Expected output</h3><pre class="screen">Count: 1
+City: Pune
+Tags: new, tag1</pre><h3 class="part p-vs">Standard web vs LWC</h3><div class="tw"><table><thead><tr><th>Standard JavaScript class</th><th>LWC class</th></tr></thead><tbody><tr><td>Changing a field has no effect on the page</td><td>Changing a field renders the component again</td></tr><tr><td><code>list.push(x)</code> is normal</td><td>Use <code>this.list = [...this.list, x]</code>, or <code>@track</code></td></tr></tbody></table></div><h3 class="part p-mistakes">Common mistakes and fixes</h3><div class="tw"><table><thead><tr><th>Mistake</th><th>Fix</th></tr></thead><tbody><tr><td><code>this.address.city = 'Pune'</code> does nothing</td><td><code>this.address = { ...this.address, city: 'Pune' }</code></td></tr><tr><td><code>this.rows.push(row)</code> does nothing</td><td><code>this.rows = [...this.rows, row]</code></td></tr><tr><td><code>this.selected.add(id)</code> on a <code>Set</code></td><td><code>this.selected = new Set([...this.selected, id])</code></td></tr><tr><td>Adding a new property to the component: <code>this.newField = 1</code> without a declaration</td><td>Declare the field in the class. Undeclared fields are not reactive.</td></tr><tr><td><code>@track</code> on every field</td><td>Not needed. Use it only for changes inside an object or array.</td></tr></tbody></table></div><aside class="box old"><p class="boxh">You may see this in old code</p><p>Code from before Spring '20 has <code>@track</code> on simple fields such as <code>@track name;</code>. You can remove it there.</p></aside><h3 class="part p-revise">Quick revision</h3><ul><li>New value = new render.</li><li>Objects and arrays: make a new one.</li><li><code>@track</code> = also changes inside plain objects and arrays.</li><li><code>Date</code>, <code>Set</code>, <code>Map</code>: always a new instance.</li></ul><h3 class="part p-practice">Practice questions</h3><ol><li><code>this.items[0].done = true;</code> does not update the screen. Give two solutions.</li><li>Do you need <code>@track</code> for <code>isLoading = false;</code>?</li></ol><h2 id="7-3-public-properties-and-methods-with-api">7.3 Public properties and methods with @api</h2><h3 class="part p-what">What it is</h3><p><code>@api</code> makes a field or method <strong>public</strong>. A parent component, a Lightning page or a Flow can set the field or call the method.</p><h3 class="part p-why">Why and when to use it</h3><div class="tw"><table><thead><tr><th>Use</th><th>Example</th></tr></thead><tbody><tr><td>Input from the parent</td><td><code>@api price;</code></td></tr><tr><td>Record page data, set by Salesforce</td><td><code>@api recordId;</code> and <code>@api objectApiName;</code></td></tr><tr><td>Setting in App Builder</td><td><code>@api title;</code> + <code>&lt;property&gt;</code> in the meta XML</td></tr><tr><td>Action that the parent starts</td><td><code>@api focusInput() { }</code></td></tr></tbody></table></div><h3 class="part p-example">Working example</h3><figure class="code"><figcaption>lwc/productTile/productTile.html</figcaption><pre><code><span class="k">&lt;template</span><span class="k">&gt;</span>
+    <span class="k">&lt;article</span><span class="a"> class</span>=<span class="s">&quot;slds-box&quot;</span><span class="k">&gt;</span>
+        <span class="k">&lt;h3</span><span class="a"> class</span>=<span class="s">&quot;slds-text-heading_small&quot;</span><span class="k">&gt;</span><span class="d">{name}</span><span class="k">&lt;/h3</span><span class="k">&gt;</span>
+        <span class="k">&lt;p</span><span class="k">&gt;</span>Price: <span class="d">{price}</span><span class="k">&lt;/p</span><span class="k">&gt;</span>
+        <span class="k">&lt;p</span><span class="a"> lwc:if</span>=<span class="d">{featured}</span><span class="k">&gt;</span>Featured product<span class="k">&lt;/p</span><span class="k">&gt;</span>
+        <span class="k">&lt;p</span><span class="k">&gt;</span>Notes: <span class="d">{notes}</span><span class="k">&lt;/p</span><span class="k">&gt;</span>
+    <span class="k">&lt;/article</span><span class="k">&gt;</span>
+<span class="k">&lt;/template</span><span class="k">&gt;</span></code></pre></figure>
+<figure class="code"><figcaption>lwc/productTile/productTile.js</figcaption><pre><code><span class="k">import</span> { LightningElement, api } <span class="k">from</span> <span class="s">'lwc'</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">class</span> ProductTile <span class="k">extends</span> LightningElement {
+    <span class="c">// Public properties. The parent sets them.</span>
+    <span class="d">@api</span> name;
+    <span class="d">@api</span> price = <span class="n">0</span>; <span class="c">// default value, used when the parent sends nothing</span>
+    <span class="d">@api</span> featured = <span class="k">false</span>; <span class="c">// a Boolean must have the default false</span>
+
+    notes = <span class="s">'none'</span>;
+
+    <span class="c">// A public method. The parent calls it.</span>
+    <span class="d">@api</span>
+    clearNotes() {
+        <span class="k">this</span>.notes = <span class="s">'cleared'</span>;
+    }
+}</code></pre></figure>
+
+<figure class="code"><figcaption>lwc/productTile/productTile.js-meta.xml</figcaption><pre><code>&lt;?xml<span class="a"> version</span>=<span class="s">&quot;1.0&quot;</span><span class="a"> encoding</span>=<span class="s">&quot;UTF-8&quot;</span>?<span class="k">&gt;</span>
+<span class="k">&lt;LightningComponentBundle</span><span class="a"> xmlns</span>=<span class="s">&quot;http://soap.sforce.com/2006/04/metadata&quot;</span><span class="k">&gt;</span>
+    <span class="k">&lt;apiVersion</span><span class="k">&gt;</span>68.0<span class="k">&lt;/apiVersion</span><span class="k">&gt;</span>
+    <span class="k">&lt;isExposed</span><span class="k">&gt;</span>false<span class="k">&lt;/isExposed</span><span class="k">&gt;</span>
+    <span class="k">&lt;masterLabel</span><span class="k">&gt;</span>Product Tile<span class="k">&lt;/masterLabel</span><span class="k">&gt;</span>
+    <span class="k">&lt;description</span><span class="k">&gt;</span>Public properties and a public method<span class="k">&lt;/description</span><span class="k">&gt;</span>
+<span class="k">&lt;/LightningComponentBundle</span><span class="k">&gt;</span></code></pre></figure><figure class="code"><figcaption>lwc/productShelf/productShelf.html</figcaption><pre><code><span class="k">&lt;template</span><span class="k">&gt;</span>
+    <span class="c">&lt;!-- Text value, bound value, and a Boolean that is true because it is present --&gt;</span>
+    <span class="k">&lt;c-product-tile</span>
+       <span class="a"> lwc:ref</span>=<span class="s">&quot;tile&quot;</span>
+       <span class="a"> name</span>=<span class="s">&quot;Router&quot;</span>
+       <span class="a"> price</span>=<span class="d">{routerPrice}</span>
+        featured
+    <span class="k">&gt;</span><span class="k">&lt;/c-product-tile</span><span class="k">&gt;</span>
+    <span class="k">&lt;c-product-tile</span><span class="a"> name</span>=<span class="s">&quot;Cable&quot;</span><span class="k">&gt;</span><span class="k">&lt;/c-product-tile</span><span class="k">&gt;</span>
+
+    <span class="k">&lt;lightning-button</span><span class="a"> label</span>=<span class="s">&quot;Raise price&quot;</span><span class="a"> onclick</span>=<span class="d">{handleRaise}</span><span class="k">&gt;</span><span class="k">&lt;/lightning-button</span><span class="k">&gt;</span>
+    <span class="k">&lt;lightning-button</span><span class="a"> label</span>=<span class="s">&quot;Clear notes&quot;</span><span class="a"> onclick</span>=<span class="d">{handleClear}</span><span class="k">&gt;</span><span class="k">&lt;/lightning-button</span><span class="k">&gt;</span>
+<span class="k">&lt;/template</span><span class="k">&gt;</span></code></pre></figure>
+<figure class="code"><figcaption>lwc/productShelf/productShelf.js</figcaption><pre><code><span class="k">import</span> { LightningElement } <span class="k">from</span> <span class="s">'lwc'</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">class</span> ProductShelf <span class="k">extends</span> LightningElement {
+    routerPrice = <span class="n">250</span>;
+
+    handleRaise() {
+        <span class="k">this</span>.routerPrice += <span class="n">50</span>; <span class="c">// the child shows the new price</span>
+    }
+
+    handleClear() {
+        <span class="k">this</span>.refs.tile.clearNotes(); <span class="c">// call a public method of the child</span>
+    }
+}</code></pre></figure><h3 class="part p-output">Expected output</h3><pre class="screen">Router   Price: 250   Featured product   Notes: none
+Cable    Price: 0                        Notes: none
+&quot;Raise price&quot; -&gt; Router price 300
+&quot;Clear notes&quot; -&gt; Router notes: cleared</pre><p>Rules:</p><ul><li><code>itemName</code> in JavaScript is <code>item-name</code> in the parent template.</li><li>A child must not change its own <code>@api</code> property after it was set. It sends an event, and the parent changes the value.</li><li>Objects and arrays that come through <code>@api</code> are read-only in the child.</li><li>A Boolean public property has the default <code>false</code>. In HTML, the attribute is present for true, and missing for false.</li><li>Use one decorator for each field. <code>@api</code> and <code>@track</code> together are not allowed.</li></ul><h3 class="part p-java">Compare with Java and Apex</h3><p><code>@api</code> is like <code>public</code> in Java or Apex, and it also makes the member available in the template of the parent. Fields without <code>@api</code> are like <code>private</code>.</p><h3 class="part p-vs">Standard web vs LWC</h3><div class="tw"><table><thead><tr><th>Standard web component</th><th>LWC</th></tr></thead><tbody><tr><td><code>static observedAttributes</code> and <code>attributeChangedCallback</code></td><td><code>@api</code></td></tr><tr><td>Attributes are always text</td><td>Properties can be objects, arrays, numbers and functions, with <code>{ }</code></td></tr></tbody></table></div><h3 class="part p-mistakes">Common mistakes and fixes</h3><div class="tw"><table><thead><tr><th>Mistake</th><th>Fix</th></tr></thead><tbody><tr><td>Error &quot;Invalid mutation: Cannot set ... of ... object. ... is read-only&quot;</td><td>Copy the object: <code>this.local = { ...this.record }</code></td></tr><tr><td><code>price=&quot;250&quot;</code> gives the text <code>'250'</code></td><td>Use a binding <code>price={routerPrice}</code> for a number</td></tr><tr><td><code>is-active=&quot;false&quot;</code></td><td>It is the text <code>'false'</code>, which is truthy. Use <code>is-active={isActive}</code>.</td></tr><tr><td><code>@api get data</code> and <code>@api set data</code></td><td>Write <code>@api</code> only once, on one of them</td></tr></tbody></table></div><h3 class="part p-revise">Quick revision</h3><ul><li><code>@api</code> = public. Parent sets it, child reads it.</li><li>Child wants a change: send an event.</li><li>Public methods: call them with <code>this.refs.name.method()</code>.</li></ul><h3 class="part p-practice">Practice questions</h3><ol><li>A child has <code>@api record</code>. It must allow the user to edit a copy. What do you write?</li><li>Why is a Boolean with the default <code>true</code> a bad idea for <code>@api</code>?</li></ol><h2 id="7-4-getters-and-setters">7.4 Getters and setters</h2><h3 class="part p-what">What it is</h3><p>A <strong>getter</strong> calculates a value when it is read. A <strong>setter</strong> runs when a value is assigned. Together with <code>@api</code>, a setter lets the child react to a new value from the parent.</p><h3 class="part p-why">Why and when to use it</h3><div class="tw"><table><thead><tr><th>Use a</th><th>For</th></tr></thead><tbody><tr><td>Getter</td><td>Values that follow other fields: full name, <code>hasRows</code>, CSS class, labels</td></tr><tr><td>Setter with <code>@api</code></td><td>Check, convert or copy the input, or start an action when the parent sends a new value</td></tr><tr><td>Template expression</td><td>Very short display logic (Module 2)</td></tr></tbody></table></div><h3 class="part p-example">Working example</h3><figure class="code"><figcaption>lwc/temperature/temperature.html</figcaption><pre><code><span class="k">&lt;template</span><span class="k">&gt;</span>
+    <span class="k">&lt;p</span><span class="k">&gt;</span><span class="d">{label}</span><span class="k">&lt;/p</span><span class="k">&gt;</span>
+    <span class="k">&lt;p</span><span class="a"> lwc:if</span>=<span class="d">{isHot}</span><span class="k">&gt;</span>Turn on the fan.<span class="k">&lt;/p</span><span class="k">&gt;</span>
+<span class="k">&lt;/template</span><span class="k">&gt;</span></code></pre></figure>
+<figure class="code"><figcaption>lwc/temperature/temperature.js</figcaption><pre><code><span class="k">import</span> { LightningElement, api } <span class="k">from</span> <span class="s">'lwc'</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">class</span> Temperature <span class="k">extends</span> LightningElement {
+    _celsius = <span class="n">0</span>; <span class="c">// private field that stores the value</span>
+
+    <span class="c">// The parent reads and writes &quot;celsius&quot;. @api is written once, on the getter.</span>
+    <span class="d">@api</span>
+    <span class="k">get</span> celsius() {
+        <span class="k">return</span> <span class="k">this</span>._celsius;
+    }
+    <span class="k">set</span> celsius(value) {
+        <span class="k">const</span> number = Number(value);
+        <span class="k">this</span>._celsius = Number.isNaN(number) ? <span class="n">0</span> : number;
+    }
+
+    <span class="c">// Calculated values. They are read again at each render.</span>
+    <span class="k">get</span> label() {
+        <span class="k">return</span> <span class="s">`${this._celsius} °C = ${(this._celsius * 9) / 5 + 32} °F`</span>;
+    }
+
+    <span class="k">get</span> isHot() {
+        <span class="k">return</span> <span class="k">this</span>._celsius &gt; <span class="n">30</span>;
+    }
+}</code></pre></figure>
+
+<figure class="code"><figcaption>lwc/temperature/temperature.js-meta.xml</figcaption><pre><code>&lt;?xml<span class="a"> version</span>=<span class="s">&quot;1.0&quot;</span><span class="a"> encoding</span>=<span class="s">&quot;UTF-8&quot;</span>?<span class="k">&gt;</span>
+<span class="k">&lt;LightningComponentBundle</span><span class="a"> xmlns</span>=<span class="s">&quot;http://soap.sforce.com/2006/04/metadata&quot;</span><span class="k">&gt;</span>
+    <span class="k">&lt;apiVersion</span><span class="k">&gt;</span>68.0<span class="k">&lt;/apiVersion</span><span class="k">&gt;</span>
+    <span class="k">&lt;isExposed</span><span class="k">&gt;</span>true<span class="k">&lt;/isExposed</span><span class="k">&gt;</span>
+    <span class="k">&lt;masterLabel</span><span class="k">&gt;</span>Temperature<span class="k">&lt;/masterLabel</span><span class="k">&gt;</span>
+    <span class="k">&lt;description</span><span class="k">&gt;</span>Public getter and setter<span class="k">&lt;/description</span><span class="k">&gt;</span>
+    <span class="k">&lt;targets</span><span class="k">&gt;</span>
+        <span class="k">&lt;target</span><span class="k">&gt;</span>lightning__AppPage<span class="k">&lt;/target</span><span class="k">&gt;</span>
+        <span class="k">&lt;target</span><span class="k">&gt;</span>lightning__HomePage<span class="k">&lt;/target</span><span class="k">&gt;</span>
+    <span class="k">&lt;/targets</span><span class="k">&gt;</span>
+    <span class="k">&lt;targetConfigs</span><span class="k">&gt;</span>
+        <span class="k">&lt;targetConfig</span><span class="a"> targets</span>=<span class="s">&quot;lightning__AppPage,lightning__HomePage&quot;</span><span class="k">&gt;</span>
+            <span class="k">&lt;property</span><span class="a"> name</span>=<span class="s">&quot;celsius&quot;</span><span class="a"> type</span>=<span class="s">&quot;Integer&quot;</span><span class="a"> label</span>=<span class="s">&quot;Temperature in Celsius&quot;</span><span class="a"> default</span>=<span class="s">&quot;25&quot;</span> <span class="k">/&gt;</span>
+        <span class="k">&lt;/targetConfig</span><span class="k">&gt;</span>
+    <span class="k">&lt;/targetConfigs</span><span class="k">&gt;</span>
+<span class="k">&lt;/LightningComponentBundle</span><span class="k">&gt;</span></code></pre></figure><h3 class="part p-output">Expected output</h3><pre class="screen">Parent sends celsius={35}:   35 °C = 95 °F    Turn on the fan.
+Parent sends celsius=&quot;abc&quot;:  0 °C = 32 °F</pre><p>A typical pattern on record pages is a setter that starts work when a value arrives:</p><figure class="code"><figcaption>Copy incoming data</figcaption><pre><code>_items = [];
+
+<span class="d">@api</span>
+<span class="k">get</span> items() {
+    <span class="k">return</span> <span class="k">this</span>._items;
+}
+<span class="k">set</span> items(value) {
+    <span class="c">// Make a copy that this component may change</span>
+    <span class="k">this</span>._items = (value ?? []).map((item) =&gt; ({ ...item, isSelected: <span class="k">false</span> }));
+}</code></pre></figure><h3 class="part p-java">Compare with Java and Apex</h3><p>Apex has properties with <code>get</code> and <code>set</code> blocks. The idea is the same. In JavaScript the stored value needs its own field, usually with an underscore: <code>_celsius</code>.</p><h3 class="part p-vs">Standard web vs LWC</h3><p>The syntax is standard JavaScript. Only <code>@api</code> and the use in the template are special to LWC.</p><h3 class="part p-mistakes">Common mistakes and fixes</h3><div class="tw"><table><thead><tr><th>Mistake</th><th>Fix</th></tr></thead><tbody><tr><td>Endless loop: <code>set name(v) { this.name = v; }</code></td><td>Store in another field: <code>this._name = v</code></td></tr><tr><td>Getter changes a field</td><td>A getter must only calculate. Changing a field in a getter causes extra renders or errors.</td></tr><tr><td>Heavy work in a getter</td><td>It runs at each render. Calculate once and store the result.</td></tr><tr><td>Using two <code>@api</code> values in one setter</td><td>The order in which they arrive is not guaranteed. Combine them in a getter or in <code>connectedCallback</code>.</td></tr></tbody></table></div><h3 class="part p-revise">Quick revision</h3><ul><li>Getter for calculated values, no side effects.</li><li><code>@api</code> setter to check or copy input.</li><li>Store the value in <code>_name</code>.</li></ul><h3 class="part p-practice">Practice questions</h3><ol><li>Write a getter <code>isSaveDisabled</code> that is true when <code>name</code> is empty or <code>isLoading</code> is true.</li><li>Why does the setter store the value in <code>_celsius</code> and not in <code>celsius</code>?</li></ol><h2 id="7-5-lifecycle-hooks">7.5 Lifecycle hooks</h2><h3 class="part p-what">What it is</h3><p>A <strong>lifecycle hook</strong> is a method that LWC calls at a certain moment in the life of a component. A <strong>callback</strong> in the name means &quot;LWC calls it, not you&quot;.</p><div class="tw"><table><thead><tr><th>Hook</th><th>When</th><th>Use it for</th><th>Do not</th></tr></thead><tbody><tr><td><code>constructor()</code></td><td>Object is created</td><td>Rarely needed. Call <code>super()</code> first.</td><td>Read <code>@api</code> values or the DOM</td></tr><tr><td><code>connectedCallback()</code></td><td>Component enters the page</td><td>Read <code>@api</code> values, start loading, subscribe, add listeners</td><td>Expect child elements to exist</td></tr><tr><td><code>render()</code></td><td>Before the template is chosen</td><td>Return another template, rare</td><td>Call it yourself</td></tr><tr><td><code>renderedCallback()</code></td><td>After <em>every</em> render</td><td>Work that needs the DOM: focus, chart library</td><td>Change reactive fields without a guard</td></tr><tr><td><code>disconnectedCallback()</code></td><td>Component leaves the page</td><td>Clean up timers, listeners, subscriptions</td><td>Forget it</td></tr><tr><td><code>errorCallback(error, stack)</code></td><td>A descendant component throws an error</td><td>Show a fallback message</td><td>Use it for your own errors</td></tr></tbody></table></div><h3 class="part p-diagram">Diagram</h3><p class="dcap">First display of a parent with one child</p><div class="diagram"><svg viewBox="0 0 377 516" width="377" role="img" aria-label="First display of a parent with one child"><defs><marker id="ah21" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahead"/></marker></defs><line x1="86" y1="40" x2="86" y2="508" class="life"/><rect x="8" y="8" width="156" height="32" rx="8" class="bx"/><text x="86" y="29" text-anchor="middle" class="tt">Parent</text><line x1="291" y1="40" x2="291" y2="508" class="life"/><rect x="213" y="8" width="156" height="32" rx="8" class="bx"/><text x="291" y="29" text-anchor="middle" class="tt">Child</text><path d="M86 60h26v22h-24" class="ln" fill="none" marker-end="url(#ah21)"/><text x="120" y="72" text-anchor="start" class="lab">1. constructor</text><path d="M86 104h26v30h-24" class="ln" fill="none" marker-end="url(#ah21)"/><text x="120" y="116" text-anchor="start" class="lab">2.</text><text x="120" y="134" text-anchor="start" class="lab">connectedCallback</text><text x="188.5" y="162" text-anchor="middle" class="lab halo">creates the child in</text><text x="188.5" y="180" text-anchor="middle" class="lab halo">its template</text><line x1="86" y1="189" x2="288" y2="189" class="ln" marker-end="url(#ah21)"/><path d="M291 213h-26v22h24" class="ln" fill="none" marker-end="url(#ah21)"/><text x="257" y="225" text-anchor="end" class="lab">3. constructor</text><path d="M291 257h-26v30h24" class="ln" fill="none" marker-end="url(#ah21)"/><text x="257" y="269" text-anchor="end" class="lab">4.</text><text x="257" y="287" text-anchor="end" class="lab">connectedCallback</text><path d="M291 309h-26v22h24" class="ln" fill="none" marker-end="url(#ah21)"/><text x="257" y="321" text-anchor="end" class="lab">5. renderedCallback</text><text x="188.5" y="359" text-anchor="middle" class="lab halo">the child is ready</text><line x1="291" y1="368" x2="89" y2="368" class="ln" marker-end="url(#ah21)" stroke-dasharray="5 4"/><path d="M86 392h26v22h-24" class="ln" fill="none" marker-end="url(#ah21)"/><text x="120" y="404" text-anchor="start" class="lab">6. renderedCallback</text><rect x="16" y="430" width="345" height="66" rx="6" class="nt"/><text x="188.5" y="450" text-anchor="middle" class="dt">Creation goes from the parent to the</text><text x="188.5" y="468" text-anchor="middle" class="dt">child. Rendered goes from the child to</text><text x="188.5" y="486" text-anchor="middle" class="dt">the parent.</text></svg></div><h3 class="part p-example">Working example</h3><figure class="code"><figcaption>lwc/lifecycleParent/lifecycleParent.html</figcaption><pre><code><span class="k">&lt;template</span><span class="k">&gt;</span>
+    <span class="k">&lt;lightning-card</span><span class="a"> title</span>=<span class="s">&quot;Lifecycle (open the browser console)&quot;</span><span class="k">&gt;</span>
+        <span class="k">&lt;div</span><span class="a"> class</span>=<span class="s">&quot;slds-p-horizontal_medium&quot;</span><span class="k">&gt;</span>
+            <span class="k">&lt;lightning-button</span><span class="a"> label</span>=<span class="s">&quot;Show or hide&quot;</span><span class="a"> onclick</span>=<span class="d">{handleToggle}</span><span class="k">&gt;</span><span class="k">&lt;/lightning-button</span><span class="k">&gt;</span>
+            <span class="k">&lt;lightning-button</span><span class="a"> label</span>=<span class="s">&quot;Change value&quot;</span><span class="a"> onclick</span>=<span class="d">{handleChange}</span><span class="k">&gt;</span><span class="k">&lt;/lightning-button</span><span class="k">&gt;</span>
+            <span class="k">&lt;template</span><span class="a"> lwc:if</span>=<span class="d">{isVisible}</span><span class="k">&gt;</span>
+                <span class="k">&lt;c-lifecycle-child</span><span class="a"> value</span>=<span class="d">{value}</span><span class="k">&gt;</span><span class="k">&lt;/c-lifecycle-child</span><span class="k">&gt;</span>
+            <span class="k">&lt;/template</span><span class="k">&gt;</span>
+        <span class="k">&lt;/div</span><span class="k">&gt;</span>
+    <span class="k">&lt;/lightning-card</span><span class="k">&gt;</span>
+<span class="k">&lt;/template</span><span class="k">&gt;</span></code></pre></figure>
+<figure class="code"><figcaption>lwc/lifecycleParent/lifecycleParent.js</figcaption><pre><code><span class="k">import</span> { LightningElement } <span class="k">from</span> <span class="s">'lwc'</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">class</span> LifecycleParent <span class="k">extends</span> LightningElement {
+    isVisible = <span class="k">true</span>;
+    value = <span class="n">1</span>;
+    windowWidth = <span class="n">0</span>;
+    isFocusSet = <span class="k">false</span>;
+
+    constructor() {
+        <span class="k">super</span>();
+        <span class="k">this</span>.log(<span class="s">'constructor'</span>);
+    }
+
+    connectedCallback() {
+        <span class="k">this</span>.log(<span class="s">'connectedCallback'</span>);
+        window.addEventListener(<span class="s">'resize'</span>, <span class="k">this</span>.handleResize);
+    }
+
+    renderedCallback() {
+        <span class="k">this</span>.log(<span class="s">'renderedCallback'</span>);
+        <span class="k">if</span> (<span class="k">this</span>.isFocusSet) {
+            <span class="k">return</span>; <span class="c">// guard: do the setup only once</span>
+        }
+        <span class="k">this</span>.isFocusSet = <span class="k">true</span>;
+        <span class="k">this</span>.template.querySelector(<span class="s">'lightning-button'</span>)?.focus();
+    }
+
+    disconnectedCallback() {
+        <span class="k">this</span>.log(<span class="s">'disconnectedCallback'</span>);
+        window.removeEventListener(<span class="s">'resize'</span>, <span class="k">this</span>.handleResize);
+    }
+
+    <span class="c">// An arrow function field, so that &quot;this&quot; is correct and</span>
+    <span class="c">// the same function can be removed later</span>
+    handleResize = () =&gt; {
+        <span class="k">this</span>.windowWidth = window.innerWidth;
+    };
+
+    handleToggle() {
+        <span class="k">this</span>.isVisible = !<span class="k">this</span>.isVisible;
+    }
+
+    handleChange() {
+        <span class="k">this</span>.value += <span class="n">1</span>;
+    }
+
+    log(hook) {
+         
+        console.log(<span class="s">`parent ${hook}`</span>);
+    }
+}</code></pre></figure>
+
+<figure class="code"><figcaption>lwc/lifecycleParent/lifecycleParent.js-meta.xml</figcaption><pre><code>&lt;?xml<span class="a"> version</span>=<span class="s">&quot;1.0&quot;</span><span class="a"> encoding</span>=<span class="s">&quot;UTF-8&quot;</span>?<span class="k">&gt;</span>
+<span class="k">&lt;LightningComponentBundle</span><span class="a"> xmlns</span>=<span class="s">&quot;http://soap.sforce.com/2006/04/metadata&quot;</span><span class="k">&gt;</span>
+    <span class="k">&lt;apiVersion</span><span class="k">&gt;</span>68.0<span class="k">&lt;/apiVersion</span><span class="k">&gt;</span>
+    <span class="k">&lt;isExposed</span><span class="k">&gt;</span>true<span class="k">&lt;/isExposed</span><span class="k">&gt;</span>
+    <span class="k">&lt;masterLabel</span><span class="k">&gt;</span>Lifecycle Parent<span class="k">&lt;/masterLabel</span><span class="k">&gt;</span>
+    <span class="k">&lt;description</span><span class="k">&gt;</span>Shows the order of the lifecycle hooks<span class="k">&lt;/description</span><span class="k">&gt;</span>
+    <span class="k">&lt;targets</span><span class="k">&gt;</span>
+        <span class="k">&lt;target</span><span class="k">&gt;</span>lightning__AppPage<span class="k">&lt;/target</span><span class="k">&gt;</span>
+        <span class="k">&lt;target</span><span class="k">&gt;</span>lightning__HomePage<span class="k">&lt;/target</span><span class="k">&gt;</span>
+    <span class="k">&lt;/targets</span><span class="k">&gt;</span>
+<span class="k">&lt;/LightningComponentBundle</span><span class="k">&gt;</span></code></pre></figure><figure class="code"><figcaption>lwc/lifecycleChild/lifecycleChild.html</figcaption><pre><code><span class="k">&lt;template</span><span class="k">&gt;</span>
+    <span class="k">&lt;p</span><span class="k">&gt;</span>Child value: <span class="d">{value}</span><span class="k">&lt;/p</span><span class="k">&gt;</span>
+<span class="k">&lt;/template</span><span class="k">&gt;</span></code></pre></figure>
+<figure class="code"><figcaption>lwc/lifecycleChild/lifecycleChild.js</figcaption><pre><code><span class="k">import</span> { LightningElement, api } <span class="k">from</span> <span class="s">'lwc'</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">class</span> LifecycleChild <span class="k">extends</span> LightningElement {
+    <span class="d">@api</span> value;
+
+    constructor() {
+        <span class="k">super</span>(); <span class="c">// always first</span>
+        <span class="c">// value is not set yet, so do not read it here</span>
+         
+        console.log(<span class="s">'child constructor'</span>);
+    }
+
+    connectedCallback() {
+        <span class="k">this</span>.report(<span class="s">'connectedCallback'</span>);
+    }
+
+    renderedCallback() {
+        <span class="k">this</span>.report(<span class="s">'renderedCallback'</span>);
+    }
+
+    disconnectedCallback() {
+        <span class="k">this</span>.report(<span class="s">'disconnectedCallback'</span>);
+    }
+
+    report(hook) {
+         
+        console.log(<span class="s">`child ${hook}, value = ${this.value}`</span>);
+    }
+}</code></pre></figure>
+
+<figure class="code"><figcaption>lwc/lifecycleChild/lifecycleChild.js-meta.xml</figcaption><pre><code>&lt;?xml<span class="a"> version</span>=<span class="s">&quot;1.0&quot;</span><span class="a"> encoding</span>=<span class="s">&quot;UTF-8&quot;</span>?<span class="k">&gt;</span>
+<span class="k">&lt;LightningComponentBundle</span><span class="a"> xmlns</span>=<span class="s">&quot;http://soap.sforce.com/2006/04/metadata&quot;</span><span class="k">&gt;</span>
+    <span class="k">&lt;apiVersion</span><span class="k">&gt;</span>68.0<span class="k">&lt;/apiVersion</span><span class="k">&gt;</span>
+    <span class="k">&lt;isExposed</span><span class="k">&gt;</span>false<span class="k">&lt;/isExposed</span><span class="k">&gt;</span>
+    <span class="k">&lt;masterLabel</span><span class="k">&gt;</span>Lifecycle Child<span class="k">&lt;/masterLabel</span><span class="k">&gt;</span>
+    <span class="k">&lt;description</span><span class="k">&gt;</span>Logs each lifecycle hook<span class="k">&lt;/description</span><span class="k">&gt;</span>
+<span class="k">&lt;/LightningComponentBundle</span><span class="k">&gt;</span></code></pre></figure><h3 class="part p-output">Expected output</h3><pre class="screen">Page opens:
+  parent constructor
+  parent connectedCallback
+  child constructor
+  child connectedCallback, value = 1
+  child renderedCallback, value = 1
+  parent renderedCallback
+Click &quot;Change value&quot;:
+  child renderedCallback, value = 2
+  parent renderedCallback
+Click &quot;Show or hide&quot;:
+  child disconnectedCallback, value = 2
+  parent renderedCallback</pre><p><strong>Error boundary.</strong> A component with <code>errorCallback</code> protects the rest of the page from errors in its child components. It catches errors in lifecycle hooks, in rendering, and in event handlers that are written in the template of a child (<code>onclick={...}</code>). It does <strong>not</strong> catch errors after an <code>await</code>, in <code>setTimeout</code>, or in handlers that were added with <code>addEventListener</code>. Use <code>try</code> and <code>catch</code> there.</p><figure class="code"><figcaption>lwc/errorBoundary/errorBoundary.html</figcaption><pre><code><span class="k">&lt;template</span><span class="k">&gt;</span>
+    <span class="k">&lt;template</span><span class="a"> lwc:if</span>=<span class="d">{error}</span><span class="k">&gt;</span>
+        <span class="k">&lt;div</span><span class="a"> class</span>=<span class="s">&quot;slds-box slds-theme_error&quot;</span><span class="a"> role</span>=<span class="s">&quot;alert&quot;</span><span class="k">&gt;</span>
+            This part of the page could not be shown: <span class="d">{error.message}</span>
+        <span class="k">&lt;/div</span><span class="k">&gt;</span>
+    <span class="k">&lt;/template</span><span class="k">&gt;</span>
+    <span class="k">&lt;template</span> lwc:else<span class="k">&gt;</span>
+        <span class="k">&lt;slot</span><span class="k">&gt;</span><span class="k">&lt;/slot</span><span class="k">&gt;</span>
+        <span class="k">&lt;c-risky-child</span><span class="a"> lwc:if</span>=<span class="d">{showRisky}</span><span class="k">&gt;</span><span class="k">&lt;/c-risky-child</span><span class="k">&gt;</span>
+        <span class="k">&lt;lightning-button</span><span class="a"> label</span>=<span class="s">&quot;Load risky part&quot;</span><span class="a"> onclick</span>=<span class="d">{handleLoad}</span><span class="k">&gt;</span><span class="k">&lt;/lightning-button</span><span class="k">&gt;</span>
+    <span class="k">&lt;/template</span><span class="k">&gt;</span>
+<span class="k">&lt;/template</span><span class="k">&gt;</span></code></pre></figure>
+<figure class="code"><figcaption>lwc/errorBoundary/errorBoundary.js</figcaption><pre><code><span class="k">import</span> { LightningElement } <span class="k">from</span> <span class="s">'lwc'</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">class</span> ErrorBoundary <span class="k">extends</span> LightningElement {
+    error;
+    showRisky = <span class="k">false</span>;
+
+    handleLoad() {
+        <span class="k">this</span>.showRisky = <span class="k">true</span>;
+    }
+
+    <span class="c">// Runs when a component inside this template throws an error in a</span>
+    <span class="c">// lifecycle hook, while it renders, or in a template event handler.</span>
+    <span class="c">// Errors after an &quot;await&quot; do not arrive here.</span>
+    errorCallback(error, stack) {
+        <span class="k">this</span>.error = error;
+         
+        console.error(<span class="s">'Component stack:'</span>, stack);
+    }
+}</code></pre></figure><pre class="screen">Before: [Load risky part]
+After:  This part of the page could not be shown: Settings are missing</pre><h3 class="part p-vs">Standard web vs LWC</h3><div class="tw"><table><thead><tr><th>Standard web component</th><th>LWC</th></tr></thead><tbody><tr><td><code>connectedCallback</code>, <code>disconnectedCallback</code></td><td>The same names and the same meaning</td></tr><tr><td>No hook after rendering</td><td><code>renderedCallback</code></td></tr><tr><td><code>attributeChangedCallback</code></td><td>Use an <code>@api</code> setter</td></tr><tr><td><code>window.onerror</code></td><td><code>errorCallback</code> for descendant components</td></tr></tbody></table></div><h3 class="part p-mistakes">Common mistakes and fixes</h3><div class="tw"><table><thead><tr><th>Mistake</th><th>Fix</th></tr></thead><tbody><tr><td>Endless loop: a field changes in <code>renderedCallback</code></td><td>Use a guard: <code>if (this.isReady) return; this.isReady = true;</code></td></tr><tr><td><code>this.template.querySelector</code> in <code>connectedCallback</code> gives <code>null</code></td><td>The DOM is not ready. Use <code>renderedCallback</code>.</td></tr><tr><td><code>recordId</code> is <code>undefined</code> in the constructor</td><td>Read it in <code>connectedCallback</code> or in a setter. In debug mode, LWC also logs an error when you read an <code>@api</code> value in the constructor.</td></tr><tr><td>Listener on <code>window</code> is never removed</td><td>Remove it in <code>disconnectedCallback</code> with the same function</td></tr><tr><td><code>connectedCallback</code> runs twice</td><td>This happens when the component is moved in the DOM. Write the code so that a second run does no harm.</td></tr></tbody></table></div><h3 class="part p-revise">Quick revision</h3><ul><li>constructor, connected, rendered, disconnected.</li><li>Connected: parent first. Rendered: child first.</li><li><code>renderedCallback</code> runs many times. Guard it.</li><li>What you start in <code>connectedCallback</code>, you stop in <code>disconnectedCallback</code>.</li></ul><h3 class="part p-practice">Practice questions</h3><ol><li>In which hook do you load a chart library that draws into a <code>div</code>, and why?</li><li>Write the order of hooks for a parent with one child.</li><li>An <code>async</code> button handler of a child fails after <code>await saveOrder()</code>. Does <code>errorCallback</code> of the parent run?</li></ol><h2 id="7-6-conditional-rendering">7.6 Conditional rendering</h2><h3 class="part p-what">What it is</h3><p><strong>Conditional rendering</strong> shows a part of the template only when a condition is true. Use <code>lwc:if</code>, <code>lwc:elseif</code> and <code>lwc:else</code>. A part with a false condition is not hidden. It does not exist in the DOM.</p><h3 class="part p-why">Why and when to use it</h3><div class="tw"><table><thead><tr><th>Method</th><th>Element in the DOM?</th><th>Use it for</th></tr></thead><tbody><tr><td><code>lwc:if</code></td><td>No, when false</td><td>Loading, error, data, empty states</td></tr><tr><td>CSS class <code>slds-hide</code></td><td>Yes, but not visible</td><td>Keep user input in a hidden part, for example in tabs</td></tr></tbody></table></div><h3 class="part p-example">Working example</h3><figure class="code"><figcaption>lwc/conditionalDemo/conditionalDemo.html</figcaption><pre><code><span class="k">&lt;template</span><span class="k">&gt;</span>
+    <span class="k">&lt;lightning-card</span><span class="a"> title</span>=<span class="s">&quot;Order status&quot;</span><span class="k">&gt;</span>
+        <span class="k">&lt;div</span><span class="a"> class</span>=<span class="s">&quot;slds-p-horizontal_medium&quot;</span><span class="k">&gt;</span>
+            <span class="c">&lt;!-- Only one of the three branches exists in the DOM --&gt;</span>
+            <span class="k">&lt;template</span><span class="a"> lwc:if</span>=<span class="d">{isLoading}</span><span class="k">&gt;</span>
+                <span class="k">&lt;p</span><span class="k">&gt;</span>Loading...<span class="k">&lt;/p</span><span class="k">&gt;</span>
+            <span class="k">&lt;/template</span><span class="k">&gt;</span>
+            <span class="k">&lt;template</span><span class="a"> lwc:elseif</span>=<span class="d">{isShipped}</span><span class="k">&gt;</span>
+                <span class="k">&lt;p</span><span class="k">&gt;</span>Your order is on its way.<span class="k">&lt;/p</span><span class="k">&gt;</span>
+            <span class="k">&lt;/template</span><span class="k">&gt;</span>
+            <span class="k">&lt;template</span> lwc:else<span class="k">&gt;</span>
+                <span class="k">&lt;p</span><span class="k">&gt;</span>Your order is being prepared.<span class="k">&lt;/p</span><span class="k">&gt;</span>
+            <span class="k">&lt;/template</span><span class="k">&gt;</span>
+            <span class="k">&lt;lightning-button</span><span class="a"> label</span>=<span class="s">&quot;Next step&quot;</span><span class="a"> onclick</span>=<span class="d">{handleNext}</span><span class="k">&gt;</span><span class="k">&lt;/lightning-button</span><span class="k">&gt;</span>
+        <span class="k">&lt;/div</span><span class="k">&gt;</span>
+    <span class="k">&lt;/lightning-card</span><span class="k">&gt;</span>
+<span class="k">&lt;/template</span><span class="k">&gt;</span></code></pre></figure>
+<figure class="code"><figcaption>lwc/conditionalDemo/conditionalDemo.js</figcaption><pre><code><span class="k">import</span> { LightningElement } <span class="k">from</span> <span class="s">'lwc'</span>;
+
+<span class="k">const</span> STEPS = [<span class="s">'loading'</span>, <span class="s">'prepared'</span>, <span class="s">'shipped'</span>];
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">class</span> ConditionalDemo <span class="k">extends</span> LightningElement {
+    stepIndex = <span class="n">0</span>;
+
+    <span class="k">get</span> isLoading() {
+        <span class="k">return</span> STEPS[<span class="k">this</span>.stepIndex] === <span class="s">'loading'</span>;
+    }
+
+    <span class="k">get</span> isShipped() {
+        <span class="k">return</span> STEPS[<span class="k">this</span>.stepIndex] === <span class="s">'shipped'</span>;
+    }
+
+    handleNext() {
+        <span class="k">this</span>.stepIndex = Math.min(<span class="k">this</span>.stepIndex + <span class="n">1</span>, STEPS.length - <span class="n">1</span>);
+    }
+}</code></pre></figure><h3 class="part p-output">Expected output</h3><pre class="screen">Loading...          -&gt; Next step -&gt;
+Your order is being prepared.   -&gt; Next step -&gt;
+Your order is on its way.</pre><p><strong>The four states of a data component.</strong> Use this pattern in all components that load data:</p><figure class="code"><figcaption>Loading, error, empty, data</figcaption><pre><code><span class="k">&lt;template</span><span class="a"> lwc:if</span>=<span class="d">{isLoading}</span><span class="k">&gt;</span>
+    <span class="k">&lt;lightning-spinner</span><span class="a"> alternative-text</span>=<span class="s">&quot;Loading&quot;</span><span class="k">&gt;</span><span class="k">&lt;/lightning-spinner</span><span class="k">&gt;</span>
+<span class="k">&lt;/template</span><span class="k">&gt;</span>
+<span class="k">&lt;template</span><span class="a"> lwc:elseif</span>=<span class="d">{error}</span><span class="k">&gt;</span>
+    <span class="k">&lt;c-error-panel</span><span class="a"> errors</span>=<span class="d">{error}</span><span class="k">&gt;</span><span class="k">&lt;/c-error-panel</span><span class="k">&gt;</span>
+<span class="k">&lt;/template</span><span class="k">&gt;</span>
+<span class="k">&lt;template</span><span class="a"> lwc:elseif</span>=<span class="d">{hasRows}</span><span class="k">&gt;</span>
+    <span class="c">&lt;!-- show the rows --&gt;</span>
+<span class="k">&lt;/template</span><span class="k">&gt;</span>
+<span class="k">&lt;template</span> lwc:else<span class="k">&gt;</span>
+    <span class="k">&lt;p</span><span class="k">&gt;</span>No records found.<span class="k">&lt;/p</span><span class="k">&gt;</span>
+<span class="k">&lt;/template</span><span class="k">&gt;</span></code></pre></figure><h3 class="part p-vs">Standard web vs LWC</h3><div class="tw"><table><thead><tr><th>Standard web</th><th>LWC</th></tr></thead><tbody><tr><td><code>if</code> in JavaScript plus <code>element.hidden = true</code></td><td><code>lwc:if</code> in the template</td></tr><tr><td>Hidden elements stay in the DOM</td><td>The element and its child components are destroyed and created again</td></tr></tbody></table></div><h3 class="part p-mistakes">Common mistakes and fixes</h3><div class="tw"><table><thead><tr><th>Mistake</th><th>Fix</th></tr></thead><tbody><tr><td><code>lwc:if={!isOpen}</code> or <code>lwc:if={count &gt; 0}</code></td><td>Use a getter</td></tr><tr><td><code>lwc:elseif</code> after another element</td><td>It must follow directly after <code>lwc:if</code> or <code>lwc:elseif</code></td></tr><tr><td>User input disappears after hide and show</td><td>The element was destroyed. Store the value in a field, or hide with CSS.</td></tr><tr><td><code>this.refs.x</code> is <code>undefined</code></td><td>The element is in a false branch. Check before use.</td></tr></tbody></table></div><aside class="box old"><p class="boxh">You may see this in old code</p><p><code>if:true={x}</code> and <code>if:false={x}</code> are no longer recommended. They may be removed in the future, and they are slower when you use several of them.</p></aside><h3 class="part p-revise">Quick revision</h3><ul><li><code>lwc:if</code> needs a simple property or getter.</li><li>False branch = not in the DOM.</li><li>Always plan four states: loading, error, empty, data.</li></ul><h3 class="part p-practice">Practice questions</h3><ol><li>When is <code>slds-hide</code> better than <code>lwc:if</code>?</li><li>Name the four states of a data component.</li></ol><h2 id="7-7-lists-for-each-iterator-and-key">7.7 Lists: for:each, iterator and key</h2><h3 class="part p-what">What it is</h3><p><code>for:each</code> repeats a part of the template for each item in an array. <code>iterator</code> does the same and also tells you if the item is the first or last. <strong>key</strong> is a unique value for each repeated element. LWC uses it to find out which row changed.</p><h3 class="part p-why">Why and when to use it</h3><div class="tw"><table><thead><tr><th>Directive</th><th>Use it when</th></tr></thead><tbody><tr><td><code>for:each={items} for:item=&quot;item&quot;</code></td><td>Normal lists</td></tr><tr><td><code>for:index=&quot;index&quot;</code></td><td>You need the position</td></tr><tr><td><code>iterator:it={items}</code></td><td>The first or last row is special. Use <code>it.value</code>, <code>it.index</code>, <code>it.first</code>, <code>it.last</code>.</td></tr></tbody></table></div><h3 class="part p-diagram">Diagram</h3><p class="dcap">Why the key matters</p><div class="diagram"><svg viewBox="0 0 470 282" width="470" role="img" aria-label="Why the key matters"><defs><marker id="ah22" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahead"/></marker></defs><rect x="20" y="10" width="430" height="54" rx="8" class="bx"/><text x="36" y="33" text-anchor="start" class="tt">Old list</text><text x="36" y="51" text-anchor="start" class="dt">A (key 1), B (key 2), C (key 3)</text><line x1="80" y1="64" x2="80" y2="94" class="ln" marker-end="url(#ah22)"/><text x="98" y="84" text-anchor="start" class="lab">A is removed</text><rect x="20" y="96" width="430" height="54" rx="8" class="bx"/><text x="36" y="119" text-anchor="start" class="tt">With record IDs as keys</text><text x="36" y="137" text-anchor="start" class="dt">LWC removes only row 1. Rows B and C stay as they are.</text><line x1="80" y1="150" x2="80" y2="180" class="ln" marker-end="url(#ah22)"/><text x="98" y="170" text-anchor="start" class="lab">with the index as key instead</text><rect x="20" y="182" width="430" height="90" rx="8" class="bx"/><text x="36" y="205" text-anchor="start" class="tt">Keys change from 0, 1, 2 to 0, 1</text><text x="36" y="223" text-anchor="start" class="dt">LWC thinks that the last row is gone, and rewrites A</text><text x="36" y="241" text-anchor="start" class="dt">to B and B to C. Input text and focus can end in the</text><text x="36" y="259" text-anchor="start" class="dt">wrong row.</text></svg></div><h3 class="part p-example">Working example</h3><figure class="code"><figcaption>lwc/listDemo/listDemo.html</figcaption><pre><code><span class="k">&lt;template</span><span class="k">&gt;</span>
+    <span class="k">&lt;lightning-card</span><span class="a"> title</span>=<span class="s">&quot;Contacts&quot;</span><span class="k">&gt;</span>
+        <span class="k">&lt;div</span><span class="a"> class</span>=<span class="s">&quot;slds-p-horizontal_medium&quot;</span><span class="k">&gt;</span>
+            <span class="c">&lt;!-- for:each: the normal loop --&gt;</span>
+            <span class="k">&lt;ul</span><span class="a"> lwc:if</span>=<span class="d">{hasContacts}</span><span class="k">&gt;</span>
+                <span class="k">&lt;template</span><span class="a"> for:each</span>=<span class="d">{rows}</span><span class="a"> for:item</span>=<span class="s">&quot;row&quot;</span><span class="a"> for:index</span>=<span class="s">&quot;index&quot;</span><span class="k">&gt;</span>
+                    <span class="k">&lt;li</span><span class="a"> key</span>=<span class="d">{row.Id}</span><span class="a"> data-index</span>=<span class="d">{index}</span><span class="k">&gt;</span>
+                        <span class="d">{row.position}</span>. <span class="d">{row.Name}</span>
+                        <span class="k">&lt;button</span><span class="a"> type</span>=<span class="s">&quot;button&quot;</span><span class="a"> data-id</span>=<span class="d">{row.Id}</span><span class="a"> onclick</span>=<span class="d">{handleRemove}</span><span class="k">&gt;</span>
+                            Remove <span class="d">{row.Name}</span>
+                        <span class="k">&lt;/button</span><span class="k">&gt;</span>
+                    <span class="k">&lt;/li</span><span class="k">&gt;</span>
+                <span class="k">&lt;/template</span><span class="k">&gt;</span>
+            <span class="k">&lt;/ul</span><span class="k">&gt;</span>
+            <span class="k">&lt;p</span> lwc:else<span class="k">&gt;</span>No contacts.<span class="k">&lt;/p</span><span class="k">&gt;</span>
+
+            <span class="c">&lt;!-- iterator: use it when the first or last item is special --&gt;</span>
+            <span class="k">&lt;p</span><span class="a"> class</span>=<span class="s">&quot;path&quot;</span><span class="k">&gt;</span>
+                <span class="k">&lt;template</span><span class="a"> iterator:it</span>=<span class="d">{contacts}</span><span class="k">&gt;</span>
+                    <span class="k">&lt;span</span><span class="a"> key</span>=<span class="d">{it.value.Id}</span><span class="k">&gt;</span><span class="d">{it.value.Name}</span><span class="k">&lt;template</span><span class="a"> lwc:if</span>=<span class="d">{it.last}</span><span class="k">&gt;</span>.<span class="k">&lt;/template</span><span class="k">&gt;</span><span class="k">&lt;template</span> lwc:else<span class="k">&gt;</span>, <span class="k">&lt;/template</span><span class="k">&gt;</span><span class="k">&lt;/span</span><span class="k">&gt;</span>
+                <span class="k">&lt;/template</span><span class="k">&gt;</span>
+            <span class="k">&lt;/p</span><span class="k">&gt;</span>
+        <span class="k">&lt;/div</span><span class="k">&gt;</span>
+    <span class="k">&lt;/lightning-card</span><span class="k">&gt;</span>
+<span class="k">&lt;/template</span><span class="k">&gt;</span></code></pre></figure>
+<figure class="code"><figcaption>lwc/listDemo/listDemo.js</figcaption><pre><code><span class="k">import</span> { LightningElement } <span class="k">from</span> <span class="s">'lwc'</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">class</span> ListDemo <span class="k">extends</span> LightningElement {
+    contacts = [
+        { Id: <span class="s">'003A'</span>, Name: <span class="s">'Asha'</span> },
+        { Id: <span class="s">'003B'</span>, Name: <span class="s">'Ravi'</span> },
+        { Id: <span class="s">'003C'</span>, Name: <span class="s">'Meera'</span> }
+    ];
+
+    <span class="k">get</span> hasContacts() {
+        <span class="k">return</span> <span class="k">this</span>.contacts.length &gt; <span class="n">0</span>;
+    }
+
+    <span class="k">get</span> rows() {
+        <span class="k">return</span> <span class="k">this</span>.contacts.map((contact, index) =&gt; ({
+            ...contact,
+            position: index + <span class="n">1</span>
+        }));
+    }
+
+    handleRemove(event) {
+        <span class="k">const</span> { id } = event.currentTarget.dataset;
+        <span class="k">this</span>.contacts = <span class="k">this</span>.contacts.filter((contact) =&gt; contact.Id !== id);
+    }
+}</code></pre></figure>
+
+<figure class="code"><figcaption>lwc/listDemo/listDemo.js-meta.xml</figcaption><pre><code>&lt;?xml<span class="a"> version</span>=<span class="s">&quot;1.0&quot;</span><span class="a"> encoding</span>=<span class="s">&quot;UTF-8&quot;</span>?<span class="k">&gt;</span>
+<span class="k">&lt;LightningComponentBundle</span><span class="a"> xmlns</span>=<span class="s">&quot;http://soap.sforce.com/2006/04/metadata&quot;</span><span class="k">&gt;</span>
+    <span class="k">&lt;apiVersion</span><span class="k">&gt;</span>68.0<span class="k">&lt;/apiVersion</span><span class="k">&gt;</span>
+    <span class="k">&lt;isExposed</span><span class="k">&gt;</span>true<span class="k">&lt;/isExposed</span><span class="k">&gt;</span>
+    <span class="k">&lt;masterLabel</span><span class="k">&gt;</span>List Demo<span class="k">&lt;/masterLabel</span><span class="k">&gt;</span>
+    <span class="k">&lt;description</span><span class="k">&gt;</span>for:each, iterator and key<span class="k">&lt;/description</span><span class="k">&gt;</span>
+    <span class="k">&lt;targets</span><span class="k">&gt;</span>
+        <span class="k">&lt;target</span><span class="k">&gt;</span>lightning__AppPage<span class="k">&lt;/target</span><span class="k">&gt;</span>
+        <span class="k">&lt;target</span><span class="k">&gt;</span>lightning__HomePage<span class="k">&lt;/target</span><span class="k">&gt;</span>
+    <span class="k">&lt;/targets</span><span class="k">&gt;</span>
+<span class="k">&lt;/LightningComponentBundle</span><span class="k">&gt;</span></code></pre></figure><h3 class="part p-output">Expected output</h3><pre class="screen">1. Asha   [Remove Asha]
+2. Ravi   [Remove Ravi]
+3. Meera  [Remove Meera]
+Asha, Ravi, Meera.</pre><h3 class="part p-java">Compare with Java and Apex</h3><p><code>&lt;template for:each={contacts} for:item=&quot;c&quot;&gt;</code> = <code>for (Contact c : contacts)</code></p><h3 class="part p-vs">Standard web vs LWC</h3><div class="tw"><table><thead><tr><th>Standard web</th><th>LWC</th></tr></thead><tbody><tr><td><code>list.innerHTML = items.map(...).join('')</code></td><td><code>for:each</code></td></tr><tr><td>No key</td><td><code>key</code> is required, and it must be text or a number</td></tr></tbody></table></div><h3 class="part p-mistakes">Common mistakes and fixes</h3><div class="tw"><table><thead><tr><th>Mistake</th><th>Fix</th></tr></thead><tbody><tr><td>Error &quot;Missing key for element inside of iterator&quot;</td><td>Add <code>key={item.Id}</code> to the first element inside the <code>template</code>. It is not placed on the <code>template</code> tag.</td></tr><tr><td>Key is an object or the index</td><td>The compiler refuses <code>key={index}</code>. Use the record ID or another stable, unique value.</td></tr><tr><td><code>{contacts[0].Name}</code> in a component below API 66.0</td><td>Use a getter</td></tr><tr><td><code>for:each</code> over <code>undefined</code></td><td>Give the field the default <code>[]</code></td></tr><tr><td>Calculation for each row in the template</td><td>Prepare the rows in a getter with <code>map</code></td></tr></tbody></table></div><h3 class="part p-revise">Quick revision</h3><ul><li><code>for:each</code>, <code>for:item</code>, <code>key</code>.</li><li>Key = stable and unique, usually <code>Id</code>.</li><li>Prepare row data in JavaScript.</li></ul><h3 class="part p-practice">Practice questions</h3><ol><li>Write a loop over <code>cases</code> that shows <code>Subject</code> in a list.</li><li>When do you use <code>iterator</code> instead of <code>for:each</code>?</li></ol><h2 id="7-8-dom-access-refs-and-queryselector">7.8 DOM access: refs and querySelector</h2><h3 class="part p-what">What it is</h3><p>Sometimes you need the element itself, for example to set the focus. LWC gives two ways:</p><ul><li><code>lwc:ref=&quot;name&quot;</code> in the template and <code>this.refs.name</code> in JavaScript. This is the recommended way for one element.</li><li><code>this.template.querySelector('selector')</code> and <code>querySelectorAll</code> for several elements.</li></ul><h3 class="part p-why">Why and when to use it</h3><p>Use DOM access for focus, validation of all inputs, calling a public method of a child, and libraries. Do not use it to read or write text that data binding can handle.</p><h3 class="part p-example">Working example</h3><figure class="code"><figcaption>lwc/domRefs/domRefs.html</figcaption><pre><code><span class="k">&lt;template</span><span class="k">&gt;</span>
+    <span class="k">&lt;lightning-card</span><span class="a"> title</span>=<span class="s">&quot;DOM access&quot;</span><span class="k">&gt;</span>
+        <span class="k">&lt;div</span><span class="a"> class</span>=<span class="s">&quot;slds-p-horizontal_medium&quot;</span><span class="k">&gt;</span>
+            <span class="k">&lt;lightning-input</span><span class="a"> lwc:ref</span>=<span class="s">&quot;email&quot;</span><span class="a"> type</span>=<span class="s">&quot;email&quot;</span><span class="a"> label</span>=<span class="s">&quot;Email&quot;</span><span class="k">&gt;</span><span class="k">&lt;/lightning-input</span><span class="k">&gt;</span>
+            <span class="k">&lt;template</span><span class="a"> for:each</span>=<span class="d">{colors}</span><span class="a"> for:item</span>=<span class="s">&quot;color&quot;</span><span class="k">&gt;</span>
+                <span class="k">&lt;span</span><span class="a"> key</span>=<span class="d">{color}</span><span class="a"> class</span>=<span class="s">&quot;chip&quot;</span><span class="a"> data-color</span>=<span class="d">{color}</span><span class="k">&gt;</span><span class="d">{color}</span><span class="k">&lt;/span</span><span class="k">&gt;</span>
+            <span class="k">&lt;/template</span><span class="k">&gt;</span>
+            <span class="k">&lt;lightning-button</span><span class="a"> label</span>=<span class="s">&quot;Focus email&quot;</span><span class="a"> onclick</span>=<span class="d">{handleFocus}</span><span class="k">&gt;</span><span class="k">&lt;/lightning-button</span><span class="k">&gt;</span>
+            <span class="k">&lt;lightning-button</span><span class="a"> label</span>=<span class="s">&quot;Count chips&quot;</span><span class="a"> onclick</span>=<span class="d">{handleCount}</span><span class="k">&gt;</span><span class="k">&lt;/lightning-button</span><span class="k">&gt;</span>
+            <span class="k">&lt;p</span><span class="k">&gt;</span><span class="d">{message}</span><span class="k">&lt;/p</span><span class="k">&gt;</span>
+        <span class="k">&lt;/div</span><span class="k">&gt;</span>
+    <span class="k">&lt;/lightning-card</span><span class="k">&gt;</span>
+<span class="k">&lt;/template</span><span class="k">&gt;</span></code></pre></figure>
+<figure class="code"><figcaption>lwc/domRefs/domRefs.js</figcaption><pre><code><span class="k">import</span> { LightningElement } <span class="k">from</span> <span class="s">'lwc'</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">class</span> DomRefs <span class="k">extends</span> LightningElement {
+    colors = [<span class="s">'red'</span>, <span class="s">'green'</span>, <span class="s">'blue'</span>];
+    message = <span class="s">''</span>;
+
+    handleFocus() {
+        <span class="k">this</span>.refs.email.focus(); <span class="c">// one element with lwc:ref</span>
+    }
+
+    handleCount() {
+        <span class="c">// lwc:ref does not work inside a loop, so query by class</span>
+        <span class="k">const</span> chips = <span class="k">this</span>.template.querySelectorAll(<span class="s">'.chip'</span>);
+        <span class="k">this</span>.message = <span class="s">`${chips.length} chips, first is ${chips[0].dataset.color}`</span>;
+    }
+}</code></pre></figure>
+
+<figure class="code"><figcaption>lwc/domRefs/domRefs.js-meta.xml</figcaption><pre><code>&lt;?xml<span class="a"> version</span>=<span class="s">&quot;1.0&quot;</span><span class="a"> encoding</span>=<span class="s">&quot;UTF-8&quot;</span>?<span class="k">&gt;</span>
+<span class="k">&lt;LightningComponentBundle</span><span class="a"> xmlns</span>=<span class="s">&quot;http://soap.sforce.com/2006/04/metadata&quot;</span><span class="k">&gt;</span>
+    <span class="k">&lt;apiVersion</span><span class="k">&gt;</span>68.0<span class="k">&lt;/apiVersion</span><span class="k">&gt;</span>
+    <span class="k">&lt;isExposed</span><span class="k">&gt;</span>true<span class="k">&lt;/isExposed</span><span class="k">&gt;</span>
+    <span class="k">&lt;masterLabel</span><span class="k">&gt;</span>DOM Refs<span class="k">&lt;/masterLabel</span><span class="k">&gt;</span>
+    <span class="k">&lt;description</span><span class="k">&gt;</span>lwc:ref and querySelector<span class="k">&lt;/description</span><span class="k">&gt;</span>
+    <span class="k">&lt;targets</span><span class="k">&gt;</span>
+        <span class="k">&lt;target</span><span class="k">&gt;</span>lightning__AppPage<span class="k">&lt;/target</span><span class="k">&gt;</span>
+        <span class="k">&lt;target</span><span class="k">&gt;</span>lightning__HomePage<span class="k">&lt;/target</span><span class="k">&gt;</span>
+    <span class="k">&lt;/targets</span><span class="k">&gt;</span>
+<span class="k">&lt;/LightningComponentBundle</span><span class="k">&gt;</span></code></pre></figure><h3 class="part p-output">Expected output</h3><pre class="screen">[Focus email]  -&gt; the cursor is in the Email input
+[Count chips]  -&gt; 3 chips, first is red</pre><div class="tw"><table><thead><tr><th>You want</th><th>Use</th></tr></thead><tbody><tr><td>One element of your template</td><td><code>this.refs.email</code></td></tr><tr><td>All inputs</td><td><code>this.template.querySelectorAll('lightning-input')</code></td></tr><tr><td>Content in your slot</td><td><code>this.querySelector('p')</code>, without <code>template</code></td></tr><tr><td>Your own component tag</td><td><code>this.template.host</code></td></tr><tr><td>An element of light DOM</td><td><code>this.querySelector(...)</code></td></tr></tbody></table></div><p><code>querySelectorAll</code> returns a <strong>NodeList</strong>. It has <code>forEach</code>, but not <code>map</code>. Convert it: <code>[...this.template.querySelectorAll('lightning-input')]</code>.</p><h3 class="part p-vs">Standard web vs LWC</h3><div class="tw"><table><thead><tr><th>Standard web</th><th>LWC</th></tr></thead><tbody><tr><td><code>document.querySelector('.x')</code> finds everything</td><td>It does not find elements inside your component. Use <code>this.template</code>.</td></tr><tr><td><code>document.getElementById('x')</code></td><td>Do not use IDs. Use <code>lwc:ref</code> or a class.</td></tr><tr><td><code>innerHTML = '...'</code></td><td>Not allowed for normal elements. Use the template, or <code>lwc:dom=&quot;manual&quot;</code> for a library (Module 12).</td></tr></tbody></table></div><h3 class="part p-mistakes">Common mistakes and fixes</h3><div class="tw"><table><thead><tr><th>Mistake</th><th>Fix</th></tr></thead><tbody><tr><td><code>lwc:ref</code> inside <code>for:each</code></td><td>Not supported. Use a class or <code>data-*</code> attribute with <code>querySelector</code>.</td></tr><tr><td><code>this.refs</code> in the constructor or in <code>connectedCallback</code></td><td>The template is not rendered yet. Use it in handlers or <code>renderedCallback</code>.</td></tr><tr><td>Reaching into a child: <code>this.template.querySelector('c-child p')</code></td><td>Not possible. Call a public method of the child.</td></tr></tbody></table></div><h3 class="part p-revise">Quick revision</h3><ul><li>One element: <code>lwc:ref</code>. Many: <code>querySelectorAll</code>.</li><li><code>this.template</code> = my Shadow DOM. <code>this</code> = content that the parent passed in.</li><li>Never use <code>document.querySelector</code> for your own elements.</li></ul><h3 class="part p-practice">Practice questions</h3><ol><li>Check all <code>lightning-input</code> elements and return true if all are valid.</li><li>Why is <code>this.refs.save</code> empty in <code>connectedCallback</code>?</li></ol><h2 id="7-9-composition-light-dom-and-scoped-slots">7.9 Composition, light DOM and scoped slots</h2><h3 class="part p-what">What it is</h3><ul><li><strong>Composition</strong> means to build a big component from small ones.</li><li><strong>Light DOM</strong> means that a component renders without a Shadow DOM. Its elements are normal parts of the page.</li><li>A <strong>scoped slot</strong> lets a child send data to the content that the parent wrote.</li></ul><h3 class="part p-why">Why and when to use it</h3><div class="tw"><table><thead><tr><th></th><th>Shadow DOM (default)</th><th>Light DOM</th></tr></thead><tbody><tr><td>CSS from outside</td><td>Blocked</td><td>Works</td></tr><tr><td>Query from outside</td><td>Blocked</td><td>Works</td></tr><tr><td>Use</td><td>Almost all components</td><td>Experience Cloud themes, tools that need access to the elements (analytics, search engines), scoped slots</td></tr><tr><td>Security</td><td>Protected</td><td>Less protected. Do not show sensitive data.</td></tr></tbody></table></div><h3 class="part p-example">Working example</h3><figure class="code"><figcaption>lwc/dataList/dataList.html</figcaption><pre><code><span class="k">&lt;template</span><span class="a"> lwc:render-mode</span>=<span class="s">&quot;light&quot;</span><span class="k">&gt;</span>
+    <span class="k">&lt;ul</span><span class="k">&gt;</span>
+        <span class="k">&lt;template</span><span class="a"> for:each</span>=<span class="d">{items}</span><span class="a"> for:item</span>=<span class="s">&quot;item&quot;</span><span class="k">&gt;</span>
+            <span class="k">&lt;li</span><span class="a"> key</span>=<span class="d">{item.id}</span><span class="k">&gt;</span>
+                <span class="c">&lt;!-- lwc:slot-bind gives the item to the parent --&gt;</span>
+                <span class="k">&lt;slot</span><span class="a"> lwc:slot-bind</span>=<span class="d">{item}</span><span class="k">&gt;</span><span class="k">&lt;/slot</span><span class="k">&gt;</span>
+            <span class="k">&lt;/li</span><span class="k">&gt;</span>
+        <span class="k">&lt;/template</span><span class="k">&gt;</span>
+    <span class="k">&lt;/ul</span><span class="k">&gt;</span>
+<span class="k">&lt;/template</span><span class="k">&gt;</span></code></pre></figure>
+<figure class="code"><figcaption>lwc/dataList/dataList.js</figcaption><pre><code><span class="k">import</span> { LightningElement, api } <span class="k">from</span> <span class="s">'lwc'</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">class</span> DataList <span class="k">extends</span> LightningElement {
+    <span class="c">// Light DOM: this component has no Shadow DOM</span>
+    <span class="k">static</span> renderMode = <span class="s">'light'</span>;
+
+    <span class="d">@api</span> items = [];
+}</code></pre></figure><figure class="code"><figcaption>lwc/dataListDemo/dataListDemo.html</figcaption><pre><code><span class="k">&lt;template</span><span class="k">&gt;</span>
+    <span class="k">&lt;lightning-card</span><span class="a"> title</span>=<span class="s">&quot;Scoped slot&quot;</span><span class="k">&gt;</span>
+        <span class="k">&lt;div</span><span class="a"> class</span>=<span class="s">&quot;slds-p-horizontal_medium&quot;</span><span class="k">&gt;</span>
+            <span class="c">&lt;!-- The parent decides how each item looks --&gt;</span>
+            <span class="k">&lt;c-data-list</span><span class="a"> items</span>=<span class="d">{cities}</span><span class="k">&gt;</span>
+                <span class="k">&lt;template</span><span class="a"> lwc:slot-data</span>=<span class="s">&quot;city&quot;</span><span class="k">&gt;</span>
+                    <span class="k">&lt;p</span><span class="k">&gt;</span><span class="k">&lt;strong</span><span class="k">&gt;</span><span class="d">{city.name}</span><span class="k">&lt;/strong</span><span class="k">&gt;</span> (<span class="d">{city.country}</span>)<span class="k">&lt;/p</span><span class="k">&gt;</span>
+                <span class="k">&lt;/template</span><span class="k">&gt;</span>
+            <span class="k">&lt;/c-data-list</span><span class="k">&gt;</span>
+        <span class="k">&lt;/div</span><span class="k">&gt;</span>
+    <span class="k">&lt;/lightning-card</span><span class="k">&gt;</span>
+<span class="k">&lt;/template</span><span class="k">&gt;</span></code></pre></figure>
+<figure class="code"><figcaption>lwc/dataListDemo/dataListDemo.js</figcaption><pre><code><span class="k">import</span> { LightningElement } <span class="k">from</span> <span class="s">'lwc'</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">class</span> DataListDemo <span class="k">extends</span> LightningElement {
+    cities = [
+        { id: <span class="s">'1'</span>, name: <span class="s">'Hyderabad'</span>, country: <span class="s">'India'</span> },
+        { id: <span class="s">'2'</span>, name: <span class="s">'Austin'</span>, country: <span class="s">'USA'</span> }
+    ];
+}</code></pre></figure>
+
+<figure class="code"><figcaption>lwc/dataListDemo/dataListDemo.js-meta.xml</figcaption><pre><code>&lt;?xml<span class="a"> version</span>=<span class="s">&quot;1.0&quot;</span><span class="a"> encoding</span>=<span class="s">&quot;UTF-8&quot;</span>?<span class="k">&gt;</span>
+<span class="k">&lt;LightningComponentBundle</span><span class="a"> xmlns</span>=<span class="s">&quot;http://soap.sforce.com/2006/04/metadata&quot;</span><span class="k">&gt;</span>
+    <span class="k">&lt;apiVersion</span><span class="k">&gt;</span>68.0<span class="k">&lt;/apiVersion</span><span class="k">&gt;</span>
+    <span class="k">&lt;isExposed</span><span class="k">&gt;</span>true<span class="k">&lt;/isExposed</span><span class="k">&gt;</span>
+    <span class="k">&lt;masterLabel</span><span class="k">&gt;</span>Data List Demo<span class="k">&lt;/masterLabel</span><span class="k">&gt;</span>
+    <span class="k">&lt;description</span><span class="k">&gt;</span>Uses the scoped slot of dataList<span class="k">&lt;/description</span><span class="k">&gt;</span>
+    <span class="k">&lt;targets</span><span class="k">&gt;</span>
+        <span class="k">&lt;target</span><span class="k">&gt;</span>lightning__AppPage<span class="k">&lt;/target</span><span class="k">&gt;</span>
+        <span class="k">&lt;target</span><span class="k">&gt;</span>lightning__HomePage<span class="k">&lt;/target</span><span class="k">&gt;</span>
+    <span class="k">&lt;/targets</span><span class="k">&gt;</span>
+<span class="k">&lt;/LightningComponentBundle</span><span class="k">&gt;</span></code></pre></figure><h3 class="part p-output">Expected output</h3><pre class="screen">• Hyderabad (India)
+• Austin (USA)</pre><p>How to read it: <code>dataList</code> makes the loop and gives each item with <code>lwc:slot-bind</code>. <code>dataListDemo</code> receives it under the name <code>city</code> with <code>lwc:slot-data</code> and decides the look.</p><p>To make a light DOM component, you need both parts:</p><ol><li><code>static renderMode = 'light';</code> in JavaScript</li><li><code>&lt;template lwc:render-mode=&quot;light&quot;&gt;</code> as the root in HTML</li></ol><h3 class="part p-vs">Standard web vs LWC</h3><div class="tw"><table><thead><tr><th>Standard web</th><th>LWC light DOM</th></tr></thead><tbody><tr><td>Normal page elements</td><td>The same, but LWC still controls and updates them</td></tr><tr><td><code>this.shadowRoot.querySelector</code></td><td><code>this.querySelector</code>, because there is no <code>this.template</code> content</td></tr></tbody></table></div><p>CSS of a light DOM component goes to the whole page. Name the file <code>name.scoped.css</code> to keep the styles inside the component.</p><h3 class="part p-mistakes">Common mistakes and fixes</h3><div class="tw"><table><thead><tr><th>Mistake</th><th>Fix</th></tr></thead><tbody><tr><td><code>this.template.querySelector</code> in light DOM returns <code>null</code></td><td>Use <code>this.querySelector</code> or <code>this.refs</code></td></tr><tr><td>Scoped slot in a Shadow DOM component</td><td>The child must use light DOM</td></tr><tr><td>One component with 1,000 lines</td><td>Split it into parts with one task each</td></tr></tbody></table></div><h3 class="part p-revise">Quick revision</h3><ul><li>Default is Shadow DOM. Choose light DOM only for a reason.</li><li>Light DOM needs <code>renderMode</code> and <code>lwc:render-mode</code>.</li><li><code>lwc:slot-bind</code> in the child, <code>lwc:slot-data</code> in the parent.</li></ul><h3 class="part p-practice">Practice questions</h3><ol><li>Name one good reason for light DOM.</li><li>Which file name keeps the CSS of a light DOM component inside?</li></ol><h2 id="7-10-dynamic-components-lwc-spread-and-lwc-on">7.10 Dynamic components, lwc:spread and lwc:on</h2><h3 class="part p-what">What it is</h3><ul><li>A <strong>dynamic component</strong> is chosen while the page runs: <code>&lt;lwc:component lwc:is={componentClass}&gt;</code>.</li><li><code>lwc:spread={object}</code> passes many properties at once.</li><li><code>lwc:on={object}</code> adds event listeners from an object. The key is the event name, and the value is the handler.</li></ul><h3 class="part p-why">Why and when to use it</h3><p>Use a dynamic component when the type depends on data, for example a dashboard where each user chooses the tiles, or to load a heavy component only when it is needed. If you know the two or three possible components, use <code>lwc:if</code>. It is simpler and faster.</p><h3 class="part p-example">Working example</h3><figure class="code"><figcaption>lwc/dynamicHost/dynamicHost.html</figcaption><pre><code><span class="k">&lt;template</span><span class="k">&gt;</span>
+    <span class="k">&lt;lightning-card</span><span class="a"> title</span>=<span class="s">&quot;Dynamic component&quot;</span><span class="k">&gt;</span>
+        <span class="k">&lt;div</span><span class="a"> class</span>=<span class="s">&quot;slds-p-horizontal_medium&quot;</span><span class="k">&gt;</span>
+            <span class="k">&lt;lightning-button</span><span class="a"> label</span>=<span class="s">&quot;Show product&quot;</span><span class="a"> onclick</span>=<span class="d">{handleProduct}</span><span class="k">&gt;</span><span class="k">&lt;/lightning-button</span><span class="k">&gt;</span>
+            <span class="k">&lt;lightning-button</span><span class="a"> label</span>=<span class="s">&quot;Show temperature&quot;</span><span class="a"> onclick</span>=<span class="d">{handleTemperature}</span><span class="k">&gt;</span><span class="k">&lt;/lightning-button</span><span class="k">&gt;</span>
+
+            <span class="c">&lt;!-- lwc:is chooses the component. lwc:spread passes its properties.
+                 lwc:on adds its event listeners. --&gt;</span>
+            <span class="k">&lt;lwc:component</span>
+               <span class="a"> lwc:is</span>=<span class="d">{componentClass}</span>
+               <span class="a"> lwc:spread</span>=<span class="d">{childProps}</span>
+               <span class="a"> lwc:on</span>=<span class="d">{childEvents}</span>
+            <span class="k">&gt;</span><span class="k">&lt;/lwc:component</span><span class="k">&gt;</span>
+            <span class="k">&lt;p</span><span class="k">&gt;</span><span class="d">{message}</span><span class="k">&lt;/p</span><span class="k">&gt;</span>
+        <span class="k">&lt;/div</span><span class="k">&gt;</span>
+    <span class="k">&lt;/lightning-card</span><span class="k">&gt;</span>
+<span class="k">&lt;/template</span><span class="k">&gt;</span></code></pre></figure>
+<figure class="code"><figcaption>lwc/dynamicHost/dynamicHost.js</figcaption><pre><code><span class="k">import</span> { LightningElement } <span class="k">from</span> <span class="s">'lwc'</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">class</span> DynamicHost <span class="k">extends</span> LightningElement {
+    componentClass; <span class="c">// undefined = nothing is shown</span>
+    childProps = {};
+    message = <span class="s">''</span>;
+
+    <span class="c">// Keys are event names. Values are handlers.</span>
+    childEvents = {
+        click: () =&gt; {
+            <span class="k">this</span>.message = <span class="s">'The child was clicked'</span>;
+        }
+    };
+
+    <span class="k">async</span> handleProduct() {
+        <span class="k">const</span> module = <span class="k">await</span> <span class="k">import</span>(<span class="s">'c/productTile'</span>);
+        <span class="k">this</span>.childProps = { name: <span class="s">'Router'</span>, price: <span class="n">250</span> };
+        <span class="k">this</span>.componentClass = module.<span class="k">default</span>;
+    }
+
+    <span class="k">async</span> handleTemperature() {
+        <span class="k">const</span> module = <span class="k">await</span> <span class="k">import</span>(<span class="s">'c/temperature'</span>);
+        <span class="k">this</span>.childProps = { celsius: <span class="n">35</span> };
+        <span class="k">this</span>.componentClass = module.<span class="k">default</span>;
+    }
+}</code></pre></figure>
+
+<figure class="code"><figcaption>lwc/dynamicHost/dynamicHost.js-meta.xml</figcaption><pre><code>&lt;?xml<span class="a"> version</span>=<span class="s">&quot;1.0&quot;</span><span class="a"> encoding</span>=<span class="s">&quot;UTF-8&quot;</span>?<span class="k">&gt;</span>
+<span class="k">&lt;LightningComponentBundle</span><span class="a"> xmlns</span>=<span class="s">&quot;http://soap.sforce.com/2006/04/metadata&quot;</span><span class="k">&gt;</span>
+    <span class="k">&lt;apiVersion</span><span class="k">&gt;</span>68.0<span class="k">&lt;/apiVersion</span><span class="k">&gt;</span>
+    <span class="k">&lt;isExposed</span><span class="k">&gt;</span>true<span class="k">&lt;/isExposed</span><span class="k">&gt;</span>
+    <span class="k">&lt;masterLabel</span><span class="k">&gt;</span>Dynamic Host<span class="k">&lt;/masterLabel</span><span class="k">&gt;</span>
+    <span class="k">&lt;description</span><span class="k">&gt;</span>lwc:component, lwc:is, lwc:spread and lwc:on<span class="k">&lt;/description</span><span class="k">&gt;</span>
+    <span class="k">&lt;targets</span><span class="k">&gt;</span>
+        <span class="k">&lt;target</span><span class="k">&gt;</span>lightning__AppPage<span class="k">&lt;/target</span><span class="k">&gt;</span>
+        <span class="k">&lt;target</span><span class="k">&gt;</span>lightning__HomePage<span class="k">&lt;/target</span><span class="k">&gt;</span>
+    <span class="k">&lt;/targets</span><span class="k">&gt;</span>
+    <span class="k">&lt;capabilities</span><span class="k">&gt;</span>
+        <span class="k">&lt;capability</span><span class="k">&gt;</span>lightning__dynamicComponent<span class="k">&lt;/capability</span><span class="k">&gt;</span>
+    <span class="k">&lt;/capabilities</span><span class="k">&gt;</span>
+<span class="k">&lt;/LightningComponentBundle</span><span class="k">&gt;</span></code></pre></figure><h3 class="part p-output">Expected output</h3><pre class="screen">Click &quot;Show product&quot;:      Router, Price: 250, Notes: none
+Click &quot;Show temperature&quot;:  35 °C = 95 °F, Turn on the fan.
+Click on the child:        The child was clicked</pre><p>Rules:</p><ul><li>The meta XML needs the capability <code>lightning__dynamicComponent</code>.</li><li>Lightning Web Security must be active in the org.</li><li><code>import('c/name')</code> with fixed text is best. Then Salesforce knows the dependency. <code>import(variable)</code> also works, but Salesforce cannot check it, and loading is slower.</li></ul><h3 class="part p-vs">Standard web vs LWC</h3><div class="tw"><table><thead><tr><th>Standard web</th><th>LWC</th></tr></thead><tbody><tr><td><code>document.createElement('my-tag')</code></td><td><code>lwc:component</code> with <code>lwc:is</code></td></tr><tr><td><code>Object.assign(element, props)</code></td><td><code>lwc:spread={props}</code></td></tr><tr><td><code>addEventListener</code> in a loop</td><td><code>lwc:on={handlers}</code></td></tr></tbody></table></div><h3 class="part p-mistakes">Common mistakes and fixes</h3><div class="tw"><table><thead><tr><th>Mistake</th><th>Fix</th></tr></thead><tbody><tr><td><code>lwc:is={'c-product-tile'}</code></td><td>It needs the class (<code>module.default</code>), not text</td></tr><tr><td>Handler in <code>lwc:on</code> without arrow function</td><td><code>this</code> can be wrong. Use an arrow function field.</td></tr><tr><td>Changing one key inside the <code>childProps</code> object</td><td>Create a new object</td></tr></tbody></table></div><h3 class="part p-revise">Quick revision</h3><ul><li><code>await import('c/x')</code>, then <code>module.default</code>, then <code>lwc:is</code>.</li><li>Capability in the meta XML.</li><li>Prefer <code>lwc:if</code> for a few known components.</li></ul><h3 class="part p-practice">Practice questions</h3><ol><li>Which value does <code>lwc:is</code> need?</li><li>When is <code>lwc:if</code> better than a dynamic component?</li></ol><h2 id="answers-for-module-7">Answers for Module 7</h2><p><strong>7.1</strong></p><ol><li>Once. LWC collects the changes and renders after the method is finished.</li><li>Its private fields.</li></ol><p><strong>7.2</strong></p><ol><li>Use <code>@track items</code>, or make a new array: <code>this.items = this.items.map((item, i) =&gt; (i === 0 ? { ...item, done: true } : item));</code></li><li>No. It is a simple value.</li></ol><p><strong>7.3</strong></p><ol><li>A setter or <code>connectedCallback</code> that stores a copy: <code>this.draft = { ...this.record };</code></li><li>In HTML, a parent can only write the attribute (true) or leave it out. With the default <code>true</code>, it cannot be switched off without a binding.</li></ol><p><strong>7.4</strong></p><ol><li><code>get isSaveDisabled() { return !this.name || this.isLoading; }</code></li><li>Assigning to <code>celsius</code> inside its own setter would call the setter again without end.</li></ol><p><strong>7.5</strong></p><ol><li>In <code>renderedCallback</code> with a guard, because the <code>div</code> exists only after the first render.</li><li>Parent constructor, parent connected, child constructor, child connected, child rendered, parent rendered.</li><li>No. The error happens later, inside a promise. <code>errorCallback</code> gets only errors of lifecycle hooks, rendering and direct (synchronous) code of template handlers. Use <code>try</code> and <code>catch</code>.</li></ol><p><strong>7.6</strong></p><ol><li>When the hidden part must keep its state, for example text in inputs.</li><li>Loading, error, empty, data.</li></ol><p><strong>7.7</strong></p><ol><li><code>&lt;template for:each={cases} for:item=&quot;c&quot;&gt;&lt;li key={c.Id}&gt;{c.Subject}&lt;/li&gt;&lt;/template&gt;</code></li><li>When the first or last item needs special treatment.</li></ol><p><strong>7.8</strong></p><ol><li><code>return [...this.template.querySelectorAll('lightning-input')].map((i) =&gt; i.reportValidity()).every(Boolean);</code></li><li>The template was not rendered yet.</li></ol><p><strong>7.9</strong></p><ol><li>A site theme must style the content of the component, or an external tool must read the elements.</li><li><code>name.scoped.css</code></li></ol><p><strong>7.10</strong></p><ol><li>A component class, usually <code>module.default</code> from <code>import()</code>.</li><li>When you know the few possible components in advance.</li></ol><section class="cheat" id="cheat-sheet"><h2>Module 7 cheat sheet</h2><div class="cheatcols"><div class="g"><h3>Data</h3><div class="tw"><table><thead><tr><th>Code</th><th>Meaning</th></tr></thead><tbody><tr><td><code>count = 0</code></td><td>Private, reactive</td></tr><tr><td><code>@api name</code></td><td>Public, parent sets it</td></tr><tr><td><code>@track list</code></td><td>Also watches inside</td></tr></tbody></table></div></div><div class="g"><h3>New value, not change</h3><figure class="code"><pre><code><span class="k">this</span>.obj = { ...<span class="k">this</span>.obj, city: <span class="s">'Pune'</span> };
+<span class="k">this</span>.list = [...<span class="k">this</span>.list, item];
+<span class="k">this</span>.<span class="k">set</span> = <span class="k">new</span> Set([...<span class="k">this</span>.<span class="k">set</span>, id]);</code></pre></figure></div><div class="g"><h3>Setter pattern</h3><figure class="code"><pre><code>_v;
+<span class="d">@api</span> <span class="k">get</span> value() { <span class="k">return</span> <span class="k">this</span>._v; }
+<span class="k">set</span> value(x) { <span class="k">this</span>._v = x; }</code></pre></figure></div><div class="g"><h3>Lifecycle</h3><div class="tw"><table><thead><tr><th>Hook</th><th>Use</th></tr></thead><tbody><tr><td><code>constructor</code></td><td><code>super()</code> first</td></tr><tr><td><code>connectedCallback</code></td><td>Load, subscribe</td></tr><tr><td><code>renderedCallback</code></td><td>DOM work with guard</td></tr><tr><td><code>disconnectedCallback</code></td><td>Clean up</td></tr><tr><td><code>errorCallback</code></td><td>Errors of descendants</td></tr></tbody></table></div><p>Order: P-constructor, P-connected, C-constructor, C-connected, C-rendered, P-rendered</p></div><div class="g"><h3>Template</h3><figure class="code"><pre><code><span class="k">&lt;p</span><span class="a"> lwc:if</span>=<span class="d">{a}</span><span class="k">&gt;</span>A<span class="k">&lt;/p</span><span class="k">&gt;</span>
+<span class="k">&lt;p</span><span class="a"> lwc:elseif</span>=<span class="d">{b}</span><span class="k">&gt;</span>B<span class="k">&lt;/p</span><span class="k">&gt;</span>
+<span class="k">&lt;p</span> lwc:else<span class="k">&gt;</span>C<span class="k">&lt;/p</span><span class="k">&gt;</span>
+
+<span class="k">&lt;template</span><span class="a"> for:each</span>=<span class="d">{rows}</span><span class="a"> for:item</span>=<span class="s">&quot;row&quot;</span><span class="k">&gt;</span>
+  <span class="k">&lt;li</span><span class="a"> key</span>=<span class="d">{row.Id}</span><span class="k">&gt;</span><span class="d">{row.Name}</span><span class="k">&lt;/li</span><span class="k">&gt;</span>
+<span class="k">&lt;/template</span><span class="k">&gt;</span></code></pre></figure></div><div class="g"><h3>DOM</h3><ul><li><code>lwc:ref=&quot;x&quot;</code> and <code>this.refs.x</code></li><li><code>this.template.querySelectorAll('...')</code></li><li>Not in <code>connectedCallback</code></li></ul></div><div class="g"><h3>Light DOM</h3><ul><li><code>static renderMode = 'light'</code></li><li><code>&lt;template lwc:render-mode=&quot;light&quot;&gt;</code></li></ul></div><div class="g"><h3>Dynamic</h3><figure class="code"><pre><code><span class="k">&lt;lwc:component</span><span class="a"> lwc:is</span>=<span class="d">{cls}</span>
+ <span class="a"> lwc:spread</span>=<span class="d">{props}</span><span class="a"> lwc:on</span>=<span class="d">{events}</span><span class="k">&gt;</span>
+<span class="k">&lt;/lwc:component</span><span class="k">&gt;</span></code></pre></figure></div></div></section><nav class="pager" aria-label="Previous and next"><a href="06-slds.html">← Module 6: SLDS and base components</a><a href="08-communication.html">Module 8: Communication between components →</a></nav></main></body></html>

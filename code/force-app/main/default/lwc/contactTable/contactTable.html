@@ -1,0 +1,19 @@
+<template>
+    <lightning-card title="Contacts">
+        <div class="slds-p-horizontal_medium">
+            <c-error-panel lwc:if={error} errors={error}></c-error-panel>
+            <lightning-datatable
+                key-field="Id"
+                data={rows}
+                columns={columns}
+                draft-values={draftValues}
+                sorted-by={sortedBy}
+                sorted-direction={sortedDirection}
+                hide-checkbox-column
+                onsort={handleSort}
+                onsave={handleSave}
+                onrowaction={handleRowAction}
+            ></lightning-datatable>
+        </div>
+    </lightning-card>
+</template>

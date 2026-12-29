@@ -1,0 +1,9 @@
+<template>
+    <lightning-card title="Destructuring and spread">
+        <div class="slds-p-horizontal_medium">
+            <template for:each={lines} for:item="line">
+                <p key={line}>{line}</p>
+            </template>
+        </div>
+    </lightning-card>
+</template>

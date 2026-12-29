@@ -1,0 +1,21 @@
+<template>
+    <lightning-card title="Account search">
+        <div class="slds-p-horizontal_medium">
+            <lightning-input
+                type="search"
+                label="Account name"
+                onchange={handleKeyChange}
+            ></lightning-input>
+            <template lwc:if={isLoading}>
+                <lightning-spinner alternative-text="Searching" size="small"></lightning-spinner>
+            </template>
+            <ul>
+                <template for:each={accounts} for:item="account">
+                    <li key={account.Id}>{account.Name}</li>
+                </template>
+            </ul>
+            <p lwc:if={isEmpty}>No match for "{searchKey}".</p>
+            <c-error-panel lwc:if={error} errors={error}></c-error-panel>
+        </div>
+    </lightning-card>
+</template>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomLabels xmlns="http://soap.sforce.com/2006/04/metadata">
+    <labels>
+        <fullName>Cart_Title</fullName>
+        <categories>LWC Notes</categories>
+        <language>en_US</language>
+        <protected>true</protected>
+        <shortDescription>Title of the cart</shortDescription>
+        <value>Your cart</value>
+    </labels>
+    <labels>
+        <fullName>Cart_Items</fullName>
+        <categories>LWC Notes</categories>
+        <language>en_US</language>
+        <protected>true</protected>
+        <shortDescription>Number of items with a placeholder</shortDescription>
+        <value>{0} items in the cart</value>
+    </labels>
+</CustomLabels>

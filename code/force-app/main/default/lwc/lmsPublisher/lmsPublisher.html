@@ -1,0 +1,14 @@
+<template>
+    <lightning-card title="LMS publisher">
+        <div class="slds-p-horizontal_medium">
+            <template for:each={accounts} for:item="account">
+                <lightning-button
+                    key={account.id}
+                    label={account.name}
+                    data-id={account.id}
+                    onclick={handleSelect}
+                ></lightning-button>
+            </template>
+        </div>
+    </lightning-card>
+</template>

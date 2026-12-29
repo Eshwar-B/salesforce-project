@@ -1,0 +1,38 @@
+<template>
+    <lightning-card title="Order summary" icon-name="standard:orders">
+        <lightning-button
+            slot="actions"
+            label="Approve"
+            variant="brand"
+            onclick={handleApprove}
+            disabled={isApproved}
+        ></lightning-button>
+
+        <div class="slds-p-horizontal_medium">
+            <lightning-layout multiple-rows>
+                <lightning-layout-item size="12" medium-device-size="6" padding="around-small">
+                    <p class="slds-text-title">Amount</p>
+                    <lightning-formatted-number
+                        value={amount}
+                        format-style="currency"
+                        currency-code="USD"
+                    ></lightning-formatted-number>
+                </lightning-layout-item>
+                <lightning-layout-item size="12" medium-device-size="6" padding="around-small">
+                    <p class="slds-text-title">Status</p>
+                    <lightning-badge label={status}></lightning-badge>
+                    <lightning-icon
+                        icon-name={statusIcon}
+                        alternative-text={status}
+                        size="x-small"
+                    ></lightning-icon>
+                </lightning-layout-item>
+            </lightning-layout>
+
+            <lightning-tabset>
+                <lightning-tab label="Notes">Deliver before noon.</lightning-tab>
+                <lightning-tab label="History">Created yesterday.</lightning-tab>
+            </lightning-tabset>
+        </div>
+    </lightning-card>
+</template>

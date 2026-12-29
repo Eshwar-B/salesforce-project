@@ -1,0 +1,18 @@
+<template>
+    <lightning-card title="Events and debounce">
+        <div class="slds-p-horizontal_medium">
+            <lightning-input
+                type="search"
+                label="Search"
+                onchange={handleSearch}
+            ></lightning-input>
+            <p>Typed events: {typedCount}</p>
+            <p>Searches sent: {searchCount} (last: {lastSearch})</p>
+
+            <!-- One handler for two buttons. data-color says which one. -->
+            <button type="button" data-color="red" onclick={handleColor}>Red</button>
+            <button type="button" data-color="blue" onclick={handleColor}>Blue</button>
+            <p>Color: {color}</p>
+        </div>
+    </lightning-card>
+</template>

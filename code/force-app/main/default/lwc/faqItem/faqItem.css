@@ -1,0 +1,12 @@
+button {
+    width: 100%;
+    padding: 0.75rem;
+    text-align: left;
+    background: none;
+    border: 1px solid var(--slds-g-color-border-2, #747474);
+}
+/* Never remove the focus outline without a replacement */
+button:focus-visible {
+    outline: 2px solid var(--slds-g-color-brand-base-50, #0176d3);
+    outline-offset: 2px;
+}

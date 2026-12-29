@@ -1,0 +1,10 @@
+<template>
+    <template for:each={products} for:item="product">
+        <lightning-button
+            key={product.id}
+            label={product.name}
+            data-id={product.id}
+            onclick={handleAdd}
+        ></lightning-button>
+    </template>
+</template>

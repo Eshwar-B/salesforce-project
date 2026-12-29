@@ -1,0 +1,6 @@
+/* A CSS module: a component folder with only a CSS file and the meta XML */
+.status-pill {
+    border-radius: 1rem;
+    padding: 0.125rem 0.75rem;
+    border: 1px solid currentcolor;
+}

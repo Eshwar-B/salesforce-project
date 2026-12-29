@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Module 11: Platform user interface | LWC Notes</title><style>:root{--ink:#1a2530;--soft:#51606e;--line:#d8dfe6;--paper:#fff;--wash:#f4f7fa;--blue:#0b5cab;--blue-w:#e9f2fb;--green:#1f6b45;--green-w:#eaf6ef;--amber:#8a5300;--amber-w:#fdf4e3;--red:#a32a22;--red-w:#fdeeec;--violet:#5b3fa0;--violet-w:#f2eefb}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:1rem}
+body{margin:0;color:var(--ink);background:var(--paper);font:16.5px/1.65 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;display:grid;grid-template-columns:290px minmax(0,1fr)}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:#fff;padding:8px;z-index:9}
+.side{position:sticky;top:0;height:100vh;overflow:auto;background:var(--wash);border-right:1px solid var(--line);padding:20px 16px;font-size:14px;line-height:1.4}
+.brand{font-weight:700;font-size:18px;margin:0 0 12px}.side ul,.side ol{list-style:none;margin:0;padding:0}.side li{margin:2px 0}.side a{display:block;color:var(--soft);text-decoration:none;padding:5px 8px;border-radius:6px}
+.side a:hover{background:#e6ecf2;color:var(--ink)}.side .on>a{background:var(--blue);color:#fff;font-weight:600}.side ol{margin:4px 0 8px 10px;border-left:2px solid var(--line);padding-left:6px}.side ol a{padding:3px 8px;font-size:13px}
+main{max-width:900px;width:100%;padding:36px 44px 80px;margin:0 auto}
+h1{font-size:34px;line-height:1.2;margin:0 0 18px;letter-spacing:-.01em}h2{font-size:26px;line-height:1.25;margin:64px 0 12px;padding-top:18px;border-top:3px solid var(--ink)}
+h3{font-size:19px;margin:30px 0 8px}h4{font-size:16.5px;margin:22px 0 6px}p{margin:0 0 14px}li{margin:4px 0}a{color:var(--blue)}
+h3.part{display:flex;align-items:center;gap:10px;color:var(--blue)}h3.p-output{color:var(--green)}h3.p-mistakes{color:var(--red)}h3.p-revise,h3.p-practice{color:var(--violet)}
+code{font:.9em "Cascadia Code",Consolas,ui-monospace,monospace;background:#eef2f6;padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.code{margin:14px 0 18px;border:1px solid var(--line);border-radius:8px;overflow:hidden}.code figcaption{background:#e9eef3;font:600 13px "Cascadia Code",Consolas,monospace;padding:7px 14px;border-bottom:1px solid var(--line)}
+pre{margin:0;overflow:auto;padding:14px 16px;background:#fbfcfd;font:13.6px/1.55 "Cascadia Code",Consolas,ui-monospace,monospace;tab-size:4}pre code{background:none;padding:0;font:inherit;overflow-wrap:normal}
+.c{color:#5f7182;font-style:italic}.s{color:#1d6b3f}.k{color:#0b5cab}.d{color:#8a3ea0}.n{color:#a04a00}.a{color:#8a5300}
+pre.screen{border:1px solid #b9dcc8;background:var(--green-w);border-radius:8px;margin:10px 0 18px;white-space:pre-wrap}
+.tw{overflow-x:auto;margin:14px 0 20px}table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.5}th,td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}th{background:var(--wash);font-weight:650}
+.box{border:1px solid var(--line);border-left:5px solid var(--blue);background:var(--blue-w);border-radius:6px;padding:12px 16px;margin:18px 0}.box p:last-child,.box ul:last-child{margin-bottom:0}.boxh{font-weight:700;margin:0 0 4px!important;font-size:14.5px}
+.box.old{border-left-color:#77808a;background:#f3f4f6}.box.beta{border-left-color:var(--violet);background:var(--violet-w)}.box.warn{border-left-color:var(--red);background:var(--red-w)}.box.tip,.box.fact{border-left-color:var(--green);background:var(--green-w)}.box.unv{border-left-color:var(--amber);background:var(--amber-w)}
+.diagram{overflow-x:auto;margin:10px 0 20px;padding:12px;border:1px solid var(--line);border-radius:8px;background:#fff;text-align:center}.diagram svg{max-width:100%;height:auto;min-width:min(100%,420px)}.dcap{font-weight:600;margin:14px 0 4px}
+.bx{fill:var(--blue-w);stroke:#6f9fcd;stroke-width:1.3}.bx.l1{fill:#fff}.bx.l2{fill:var(--green-w);stroke:#7fb598}.bx.l3{fill:var(--amber-w);stroke:#d2a963}.nt{fill:var(--amber-w);stroke:#d2a963}.ln{stroke:#3c5062;stroke-width:1.5}.life{stroke:#a9b6c2;stroke-width:1.2;stroke-dasharray:4 4}.ahead{fill:#3c5062}
+.diagram text{font:14px "Segoe UI",system-ui,sans-serif;fill:var(--ink)}.diagram .tt{font-weight:650}.diagram .dt{font-size:13px;fill:#3f4e5c}.diagram .lab{font-size:13px;fill:#28465f}.diagram .halo{paint-order:stroke;stroke:#fff;stroke-width:4px}
+math{font-size:1.15em;margin:14px 0;display:block;overflow-x:auto}
+.demo{border:1px dashed #9fb0bf;border-radius:8px;padding:12px;margin:12px 0;background:#fff}.demo b{background:var(--blue);color:#fff;padding:8px 12px;border-radius:5px;font-size:14px;text-align:center}
+.pager{display:flex;justify-content:space-between;gap:20px;margin-top:60px;border-top:1px solid var(--line);padding-top:18px}
+.cheat{margin-top:64px;border:2px solid var(--ink);border-radius:10px;padding:4px 22px 18px}.cheat h2{border:0;margin:14px 0 8px;padding:0}.cheatcols{columns:2;column-gap:26px;font-size:14px;line-height:1.45}.cheatcols>*,.cheatcols .g>*{break-inside:avoid}.cheatcols .g{margin-bottom:10px}.cheatcols h3{font-size:15.5px;margin:12px 0 4px;color:var(--blue)}.cheatcols ul{padding-left:18px;margin:0 0 8px}.cheatcols table{font-size:13px}.cheatcols th,.cheatcols td{padding:4px 7px}.cheatcols .tw{margin:6px 0 10px}.cheatcols pre{font-size:12px;padding:8px 10px;white-space:pre-wrap}.cheatcols .code{margin:6px 0 10px}
+@media(max-width:900px){body{display:block}.side{position:static;height:auto;max-height:240px}main{padding:24px 18px 60px}.cheatcols{columns:1}}
+@media print{body{display:block;font-size:10.5pt}.side,.pager,.skip{display:none}main{max-width:none;padding:0}h2,h3{break-after:avoid}.code,.box,.diagram,tr{break-inside:avoid}pre{white-space:pre-wrap;font-size:8.5pt}.cheat{break-before:page;border-width:1px;padding:0 12px}.cheatcols{font-size:8pt;line-height:1.3;columns:2}.cheatcols pre{font-size:7.2pt}}
+code,pre,figcaption{font-variant-ligatures:none}
+@media screen and (min-width:900px){main table:not(.cheat table) td:first-child code{white-space:nowrap;overflow-wrap:normal;word-break:normal}}
+</style></head>
+<body><a class="skip" href="#main">Skip to content</a><nav class="side" aria-label="Modules"><p class="brand">LWC Notes</p><ul><li><a href="index.html">LWC Notes: Roadmap</a></li><li><a href="01-setup.html">1. Setup and first component</a></li><li><a href="02-html.html">2. HTML for LWC</a></li><li><a href="03-javascript-1.html">3. JavaScript for LWC, part 1</a></li><li><a href="04-javascript-2.html">4. JavaScript for LWC, part 2</a></li><li><a href="05-css.html">5. CSS for LWC</a></li><li><a href="06-slds.html">6. SLDS and base components</a></li><li><a href="07-core.html">7. LWC core</a></li><li><a href="08-communication.html">8. Communication between components</a></li><li><a href="09-lds.html">9. Data with Lightning Data Service</a></li><li><a href="10-apex-graphql.html">10. Data with Apex and GraphQL</a></li><li class="on"><a href="11-platform-ui.html">11. Platform user interface</a><ol><li><a href="#11-1-navigation">11.1 Navigation</a></li><li><a href="#11-2-toasts-alerts-confirm-and-prompt">11.2 Toasts, alerts, confirm and prompt</a></li><li><a href="#11-3-modals">11.3 Modals</a></li><li><a href="#11-4-datatable">11.4 Datatable</a></li><li><a href="#11-5-record-picker-and-file-upload">11.5 Record picker and file upload</a></li><li><a href="#11-6-labels-and-internationalization">11.6 Labels and internationalization</a></li><li><a href="#11-7-permissions-and-the-current-user">11.7 Permissions and the current user</a></li><li><a href="#answers-for-module-11">Answers for Module 11</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li></ol></li><li><a href="12-platform-integration.html">12. Platform integration</a></li><li><a href="13-quality.html">13. Quality</a></li><li><a href="14-practice.html">14. Practice</a></li><li><a href="15-aura.html">15. Aura for LWC developers</a></li><li><a href="16-master-cheat-sheet.html">Master cheat sheet</a></li><li><a href="17-skills-checklist.html">Final skills checklist</a></li><li><a href="18-sources.html">Sources and verification</a></li></ul></nav>
+<main id="main"><h1 id="module-11-platform-user-interface">Module 11: Platform user interface</h1><p>This module covers the features that nearly every project needs: navigation, messages, windows, tables, file upload, translations and permissions.</p><h2 id="11-1-navigation">11.1 Navigation</h2><h3 class="part p-what">What it is</h3><p><code>NavigationMixin</code> adds navigation functions to your class. A <strong>mixin</strong> is a function that takes a class and returns a class with more features.</p><p>A <strong>page reference</strong> is an object that describes a target page. It has a <code>type</code>, <code>attributes</code> and sometimes <code>state</code> (parameters in the URL).</p><h3 class="part p-why">Why and when to use it</h3><p>Do not write Lightning URLs by hand. URL formats can change, and they are different in the mobile app and in sites. A page reference works in all of them.</p><div class="tw"><table><thead><tr><th>Function</th><th>Use</th></tr></thead><tbody><tr><td><code>this[NavigationMixin.Navigate](pageReference)</code></td><td>Open the page now</td></tr><tr><td><code>this[NavigationMixin.GenerateUrl](pageReference)</code></td><td>Get the URL for a link. It returns a promise.</td></tr></tbody></table></div><h3 class="part p-diagram">Diagram</h3><p class="dcap">From click to page</p><div class="diagram"><svg viewBox="0 0 470 228" width="470" role="img" aria-label="From click to page"><defs><marker id="ah35" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahead"/></marker></defs><rect x="20" y="10" width="430" height="54" rx="8" class="bx"/><text x="36" y="33" text-anchor="start" class="tt">Button click</text><text x="36" y="51" text-anchor="start" class="dt">openRecord()</text><line x1="80" y1="64" x2="80" y2="94" class="ln" marker-end="url(#ah35)"/><text x="98" y="84" text-anchor="start" class="lab">page reference</text><rect x="20" y="96" width="430" height="54" rx="8" class="bx"/><text x="36" y="119" text-anchor="start" class="tt">NavigationMixin.Navigate</text><text x="36" y="137" text-anchor="start" class="dt">type, attributes, state</text><line x1="80" y1="150" x2="80" y2="180" class="ln" marker-end="url(#ah35)"/><text x="98" y="170" text-anchor="start" class="lab">Lightning decides the correct URL</text><rect x="20" y="182" width="430" height="36" rx="8" class="bx"/><text x="36" y="205" text-anchor="start" class="tt">Record page opens</text></svg></div><h3 class="part p-example">Working example</h3><figure class="code"><figcaption>lwc/navDemo/navDemo.html</figcaption><pre><code><span class="k">&lt;template</span><span class="k">&gt;</span>
+    <span class="k">&lt;lightning-card</span><span class="a"> title</span>=<span class="s">&quot;Navigation&quot;</span><span class="k">&gt;</span>
+        <span class="k">&lt;div</span><span class="a"> class</span>=<span class="s">&quot;slds-p-horizontal_medium&quot;</span><span class="k">&gt;</span>
+            <span class="k">&lt;lightning-button</span><span class="a"> label</span>=<span class="s">&quot;Open record&quot;</span><span class="a"> onclick</span>=<span class="d">{openRecord}</span><span class="k">&gt;</span><span class="k">&lt;/lightning-button</span><span class="k">&gt;</span>
+            <span class="k">&lt;lightning-button</span><span class="a"> label</span>=<span class="s">&quot;New contact&quot;</span><span class="a"> onclick</span>=<span class="d">{newContact}</span><span class="k">&gt;</span><span class="k">&lt;/lightning-button</span><span class="k">&gt;</span>
+            <span class="k">&lt;lightning-button</span><span class="a"> label</span>=<span class="s">&quot;Account list&quot;</span><span class="a"> onclick</span>=<span class="d">{openList}</span><span class="k">&gt;</span><span class="k">&lt;/lightning-button</span><span class="k">&gt;</span>
+            <span class="k">&lt;lightning-button</span><span class="a"> label</span>=<span class="s">&quot;Salesforce help&quot;</span><span class="a"> onclick</span>=<span class="d">{openWebPage}</span><span class="k">&gt;</span><span class="k">&lt;/lightning-button</span><span class="k">&gt;</span>
+            <span class="k">&lt;p</span><span class="a"> lwc:if</span>=<span class="d">{recordUrl}</span><span class="k">&gt;</span><span class="k">&lt;a</span><span class="a"> href</span>=<span class="d">{recordUrl}</span><span class="k">&gt;</span>Link to this record<span class="k">&lt;/a</span><span class="k">&gt;</span><span class="k">&lt;/p</span><span class="k">&gt;</span>
+        <span class="k">&lt;/div</span><span class="k">&gt;</span>
+    <span class="k">&lt;/lightning-card</span><span class="k">&gt;</span>
+<span class="k">&lt;/template</span><span class="k">&gt;</span></code></pre></figure>
+<figure class="code"><figcaption>lwc/navDemo/navDemo.js</figcaption><pre><code><span class="k">import</span> { LightningElement, api } <span class="k">from</span> <span class="s">'lwc'</span>;
+<span class="k">import</span> { NavigationMixin } <span class="k">from</span> <span class="s">'lightning/navigation'</span>;
+<span class="k">import</span> { encodeDefaultFieldValues } <span class="k">from</span> <span class="s">'lightning/pageReferenceUtils'</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">class</span> NavDemo <span class="k">extends</span> NavigationMixin(LightningElement) {
+    <span class="d">@api</span> recordId;
+    recordUrl;
+
+    <span class="c">// The page reference is a normal object that describes the target page</span>
+    <span class="k">get</span> recordPage() {
+        <span class="k">return</span> {
+            type: <span class="s">'standard__recordPage'</span>,
+            attributes: { recordId: <span class="k">this</span>.recordId, actionName: <span class="s">'view'</span> }
+        };
+    }
+
+    <span class="c">// GenerateUrl gives a URL for a real link (right click, new tab)</span>
+    <span class="k">async</span> connectedCallback() {
+        <span class="k">if</span> (<span class="k">this</span>.recordId) {
+            <span class="k">this</span>.recordUrl = <span class="k">await</span> <span class="k">this</span>[NavigationMixin.GenerateUrl](<span class="k">this</span>.recordPage);
+        }
+    }
+
+    openRecord() {
+        <span class="k">this</span>[NavigationMixin.Navigate](<span class="k">this</span>.recordPage);
+    }
+
+    newContact() {
+        <span class="k">this</span>[NavigationMixin.Navigate]({
+            type: <span class="s">'standard__objectPage'</span>,
+            attributes: { objectApiName: <span class="s">'Contact'</span>, actionName: <span class="s">'new'</span> },
+            state: {
+                <span class="c">// Fields that are already filled in the new form</span>
+                defaultFieldValues: encodeDefaultFieldValues({
+                    AccountId: <span class="k">this</span>.recordId,
+                    LeadSource: <span class="s">'Web'</span>
+                })
+            }
+        });
+    }
+
+    openList() {
+        <span class="k">this</span>[NavigationMixin.Navigate]({
+            type: <span class="s">'standard__objectPage'</span>,
+            attributes: { objectApiName: <span class="s">'Account'</span>, actionName: <span class="s">'list'</span> },
+            state: { filterName: <span class="s">'AllAccounts'</span> } <span class="c">// API name of the list view</span>
+        });
+    }
+
+    openWebPage() {
+        <span class="k">this</span>[NavigationMixin.Navigate]({
+            type: <span class="s">'standard__webPage'</span>,
+            attributes: { url: <span class="s">'https://help.salesforce.com'</span> }
+        });
+    }
+}</code></pre></figure>
+
+<figure class="code"><figcaption>lwc/navDemo/navDemo.js-meta.xml</figcaption><pre><code>&lt;?xml<span class="a"> version</span>=<span class="s">&quot;1.0&quot;</span><span class="a"> encoding</span>=<span class="s">&quot;UTF-8&quot;</span>?<span class="k">&gt;</span>
+<span class="k">&lt;LightningComponentBundle</span><span class="a"> xmlns</span>=<span class="s">&quot;http://soap.sforce.com/2006/04/metadata&quot;</span><span class="k">&gt;</span>
+    <span class="k">&lt;apiVersion</span><span class="k">&gt;</span>68.0<span class="k">&lt;/apiVersion</span><span class="k">&gt;</span>
+    <span class="k">&lt;isExposed</span><span class="k">&gt;</span>true<span class="k">&lt;/isExposed</span><span class="k">&gt;</span>
+    <span class="k">&lt;masterLabel</span><span class="k">&gt;</span>Navigation Demo<span class="k">&lt;/masterLabel</span><span class="k">&gt;</span>
+    <span class="k">&lt;description</span><span class="k">&gt;</span>NavigationMixin examples<span class="k">&lt;/description</span><span class="k">&gt;</span>
+    <span class="k">&lt;targets</span><span class="k">&gt;</span>
+        <span class="k">&lt;target</span><span class="k">&gt;</span>lightning__RecordPage<span class="k">&lt;/target</span><span class="k">&gt;</span>
+    <span class="k">&lt;/targets</span><span class="k">&gt;</span>
+    <span class="k">&lt;targetConfigs</span><span class="k">&gt;</span>
+        <span class="k">&lt;targetConfig</span><span class="a"> targets</span>=<span class="s">&quot;lightning__RecordPage&quot;</span><span class="k">&gt;</span>
+            <span class="k">&lt;objects</span><span class="k">&gt;</span>
+                <span class="k">&lt;object</span><span class="k">&gt;</span>Account<span class="k">&lt;/object</span><span class="k">&gt;</span>
+            <span class="k">&lt;/objects</span><span class="k">&gt;</span>
+        <span class="k">&lt;/targetConfig</span><span class="k">&gt;</span>
+    <span class="k">&lt;/targetConfigs</span><span class="k">&gt;</span>
+<span class="k">&lt;/LightningComponentBundle</span><span class="k">&gt;</span></code></pre></figure><h3 class="part p-output">Expected output</h3><pre class="screen">[Open record]      the record page
+[New contact]      new contact form with Account and Lead Source filled in
+[Account list]     list view &quot;All Accounts&quot;
+[Salesforce help]  a new browser tab</pre><div class="tw"><table><thead><tr><th><code>type</code></th><th>Target</th><th>Important attributes</th></tr></thead><tbody><tr><td><code>standard__recordPage</code></td><td>Record</td><td><code>recordId</code>, <code>actionName</code>: view, edit, clone</td></tr><tr><td><code>standard__objectPage</code></td><td>List or new record</td><td><code>objectApiName</code>, <code>actionName</code>: list, new, home</td></tr><tr><td><code>standard__recordRelationshipPage</code></td><td>Full related list</td><td><code>recordId</code>, <code>relationshipApiName</code></td></tr><tr><td><code>standard__navItemPage</code></td><td>Custom tab</td><td><code>apiName</code></td></tr><tr><td><code>standard__namedPage</code></td><td>Home, file preview</td><td><code>pageName</code>: home, filePreview</td></tr><tr><td><code>standard__component</code></td><td>LWC with its own URL (topic 12.6)</td><td><code>componentName</code></td></tr><tr><td><code>standard__webPage</code></td><td>Any URL</td><td><code>url</code></td></tr><tr><td><code>comm__namedPage</code></td><td>Page in an Experience Cloud site</td><td><code>name</code></td></tr></tbody></table></div><h3 class="part p-vs">Standard web vs LWC</h3><div class="tw"><table><thead><tr><th>Standard web</th><th>LWC</th></tr></thead><tbody><tr><td><code>window.location.href = '...'</code></td><td><code>NavigationMixin.Navigate</code></td></tr><tr><td><code>&lt;a href=&quot;/fixed/path&quot;&gt;</code></td><td><code>href</code> from <code>GenerateUrl</code></td></tr><tr><td><code>window.open(url)</code></td><td>Navigate to a <code>standard__webPage</code></td></tr></tbody></table></div><aside class="box warn"><p class="boxh">Watch out</p><p>With Lightning Web Security, <code>window.open()</code> for a page of the same origin into a new tab will throw an error from Spring '27. Use <code>NavigationMixin</code>. Details are in topic 13.5.</p></aside><h3 class="part p-mistakes">Common mistakes and fixes</h3><div class="tw"><table><thead><tr><th>Mistake</th><th>Fix</th></tr></thead><tbody><tr><td><code>this.NavigationMixin.Navigate(...)</code></td><td>Use square brackets: <code>this[NavigationMixin.Navigate](...)</code></td></tr><tr><td><code>extends LightningElement</code> without the mixin</td><td><code>extends NavigationMixin(LightningElement)</code></td></tr><tr><td><code>GenerateUrl</code> result is shown as <code>[object Promise]</code></td><td>Use <code>await</code></td></tr><tr><td>Testing it in a page outside Lightning</td><td>Navigation works only in supported containers</td></tr></tbody></table></div><h3 class="part p-revise">Quick revision</h3><ul><li>Mixin + square brackets + page reference.</li><li><code>Navigate</code> opens, <code>GenerateUrl</code> returns a promise with the URL.</li></ul><h3 class="part p-practice">Practice questions</h3><ol><li>Write the page reference to edit the record <code>this.recordId</code>.</li><li>Why is a real link with <code>GenerateUrl</code> better than a button for opening a record?</li></ol><h2 id="11-2-toasts-alerts-confirm-and-prompt">11.2 Toasts, alerts, confirm and prompt</h2><h3 class="part p-what">What it is</h3><div class="tw"><table><thead><tr><th>Message</th><th>Module</th><th>Result</th></tr></thead><tbody><tr><td><strong>Toast</strong>: short message at the top</td><td><code>lightning/platformShowToastEvent</code></td><td>None</td></tr><tr><td><strong>Alert</strong>: the user must click OK</td><td><code>lightning/alert</code></td><td>Promise ends after OK</td></tr><tr><td><strong>Confirm</strong>: OK or Cancel</td><td><code>lightning/confirm</code></td><td><code>true</code> or <code>false</code></td></tr><tr><td><strong>Prompt</strong>: text input</td><td><code>lightning/prompt</code></td><td>Text, or <code>null</code> for Cancel</td></tr></tbody></table></div><h3 class="part p-why">Why and when to use it</h3><ul><li>Toast: &quot;saved&quot; and other results that need no answer.</li><li>Confirm: before you delete something.</li><li>An error next to the input is better than a toast, if the user must correct a field.</li></ul><h3 class="part p-example">Working example</h3><figure class="code"><figcaption>lwc/messagesDemo/messagesDemo.html</figcaption><pre><code><span class="k">&lt;template</span><span class="k">&gt;</span>
+    <span class="k">&lt;lightning-card</span><span class="a"> title</span>=<span class="s">&quot;Messages&quot;</span><span class="k">&gt;</span>
+        <span class="k">&lt;div</span><span class="a"> class</span>=<span class="s">&quot;slds-p-horizontal_medium&quot;</span><span class="k">&gt;</span>
+            <span class="k">&lt;lightning-button</span><span class="a"> label</span>=<span class="s">&quot;Toast&quot;</span><span class="a"> onclick</span>=<span class="d">{handleToast}</span><span class="k">&gt;</span><span class="k">&lt;/lightning-button</span><span class="k">&gt;</span>
+            <span class="k">&lt;lightning-button</span><span class="a"> label</span>=<span class="s">&quot;Alert&quot;</span><span class="a"> onclick</span>=<span class="d">{handleAlert}</span><span class="k">&gt;</span><span class="k">&lt;/lightning-button</span><span class="k">&gt;</span>
+            <span class="k">&lt;lightning-button</span><span class="a"> label</span>=<span class="s">&quot;Confirm&quot;</span><span class="a"> onclick</span>=<span class="d">{handleConfirm}</span><span class="k">&gt;</span><span class="k">&lt;/lightning-button</span><span class="k">&gt;</span>
+            <span class="k">&lt;lightning-button</span><span class="a"> label</span>=<span class="s">&quot;Prompt&quot;</span><span class="a"> onclick</span>=<span class="d">{handlePrompt}</span><span class="k">&gt;</span><span class="k">&lt;/lightning-button</span><span class="k">&gt;</span>
+            <span class="k">&lt;p</span><span class="k">&gt;</span><span class="d">{result}</span><span class="k">&lt;/p</span><span class="k">&gt;</span>
+        <span class="k">&lt;/div</span><span class="k">&gt;</span>
+    <span class="k">&lt;/lightning-card</span><span class="k">&gt;</span>
+<span class="k">&lt;/template</span><span class="k">&gt;</span></code></pre></figure>
+<figure class="code"><figcaption>lwc/messagesDemo/messagesDemo.js</figcaption><pre><code><span class="k">import</span> { LightningElement } <span class="k">from</span> <span class="s">'lwc'</span>;
+<span class="k">import</span> { ShowToastEvent } <span class="k">from</span> <span class="s">'lightning/platformShowToastEvent'</span>;
+<span class="k">import</span> LightningAlert <span class="k">from</span> <span class="s">'lightning/alert'</span>;
+<span class="k">import</span> LightningConfirm <span class="k">from</span> <span class="s">'lightning/confirm'</span>;
+<span class="k">import</span> LightningPrompt <span class="k">from</span> <span class="s">'lightning/prompt'</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">class</span> MessagesDemo <span class="k">extends</span> LightningElement {
+    result = <span class="s">''</span>;
+
+    <span class="c">// Short information. The user can continue to work.</span>
+    handleToast() {
+        <span class="k">this</span>.dispatchEvent(
+            <span class="k">new</span> ShowToastEvent({
+                title: <span class="s">'Saved'</span>,
+                message: <span class="s">'The record is saved.'</span>,
+                variant: <span class="s">'success'</span> <span class="c">// info, success, warning, error</span>
+            })
+        );
+    }
+
+    <span class="c">// The user must read it and click OK</span>
+    <span class="k">async</span> handleAlert() {
+        <span class="k">await</span> LightningAlert.open({
+            label: <span class="s">'Please note'</span>, <span class="c">// title of the window</span>
+            message: <span class="s">'The order is closed.'</span>,
+            theme: <span class="s">'warning'</span>
+        });
+        <span class="k">this</span>.result = <span class="s">'Alert closed'</span>;
+    }
+
+    <span class="c">// OK = true, Cancel = false</span>
+    <span class="k">async</span> handleConfirm() {
+        <span class="k">const</span> confirmed = <span class="k">await</span> LightningConfirm.open({
+            label: <span class="s">'Delete the order?'</span>,
+            message: <span class="s">'You cannot undo this.'</span>,
+            variant: <span class="s">'header'</span>
+        });
+        <span class="k">this</span>.result = confirmed ? <span class="s">'Deleted'</span> : <span class="s">'Nothing changed'</span>;
+    }
+
+    <span class="c">// OK = the text, Cancel = null</span>
+    <span class="k">async</span> handlePrompt() {
+        <span class="k">const</span> reason = <span class="k">await</span> LightningPrompt.open({
+            label: <span class="s">'Reason'</span>,
+            message: <span class="s">'Why do you reject the order?'</span>,
+            defaultValue: <span class="s">'Price'</span>
+        });
+        <span class="k">this</span>.result = reason === <span class="k">null</span> ? <span class="s">'Cancelled'</span> : <span class="s">`Reason: ${reason}`</span>;
+    }
+}</code></pre></figure><h3 class="part p-output">Expected output</h3><pre class="screen">[Toast]    green box at the top: Saved. The record is saved.
+[Confirm]  window: Delete the order? You cannot undo this.
+           OK: &quot;Deleted&quot;   Cancel: &quot;Nothing changed&quot;
+[Prompt]   Cancel: &quot;Cancelled&quot;   OK: &quot;Reason: Price&quot;</pre><p>Options of a toast: <code>variant</code> is info, success, warning or error. <code>mode</code> is dismissible (default), pester or sticky. An error that the user must read should be <code>sticky</code>.</p><p><strong>In LWR sites</strong> (a type of Experience Cloud site) <code>ShowToastEvent</code> does nothing, and you get no error. Use the other toast module there:</p><figure class="code"><figcaption>Toast that also works in LWR sites</figcaption><pre><code><span class="k">import</span> Toast <span class="k">from</span> <span class="s">'lightning/toast'</span>;
+
+Toast.show({ label: <span class="s">'Saved'</span>, message: <span class="s">'The record is saved.'</span>, variant: <span class="s">'success'</span> }, <span class="k">this</span>);</code></pre></figure><aside class="box fact"><p class="boxh">Verified fact</p><p><code>ShowToastEvent</code> uses <code>title</code>. <code>Toast.show</code> uses <code>label</code>. The position and the maximum number of toasts are settings of <code>lightning/toastContainer</code>.</p></aside><h3 class="part p-vs">Standard web vs LWC</h3><div class="tw"><table><thead><tr><th>Standard web</th><th>LWC</th></tr></thead><tbody><tr><td><code>alert('text')</code></td><td><code>await LightningAlert.open({...})</code></td></tr><tr><td><code>if (confirm('Delete?'))</code></td><td><code>if (await LightningConfirm.open({...}))</code></td></tr></tbody></table></div><h3 class="part p-mistakes">Common mistakes and fixes</h3><div class="tw"><table><thead><tr><th>Mistake</th><th>Fix</th></tr></thead><tbody><tr><td><code>if (LightningConfirm.open(...))</code> without <code>await</code></td><td>A promise is always truthy, so the code always continues</td></tr><tr><td>Toast in a site is not visible</td><td>Use <code>lightning/toast</code></td></tr><tr><td>Toast for every small action</td><td>Use it only for results that matter</td></tr></tbody></table></div><h3 class="part p-revise">Quick revision</h3><ul><li>Toast: event. Alert, confirm, prompt: <code>await X.open()</code>.</li><li>LWR sites: <code>lightning/toast</code>.</li></ul><h3 class="part p-practice">Practice questions</h3><ol><li>What is wrong with <code>const ok = LightningConfirm.open({...}); if (ok) { delete... }</code>?</li><li>Which variant and mode do you use for a serious error?</li></ol><h2 id="11-3-modals">11.3 Modals</h2><h3 class="part p-what">What it is</h3><p>A <strong>modal</strong> is a window above the page. The rest of the page is blocked until the user closes it. In LWC, a modal is its own component that extends <code>LightningModal</code>.</p><h3 class="part p-why">Why and when to use it</h3><p>Use it for a short task that must be finished or cancelled: a small form, a choice, a detail view. For long work, open a page.</p><h3 class="part p-diagram">Diagram</h3><p class="dcap">Open and close</p><div class="diagram"><svg viewBox="0 0 582 314" width="582" role="img" aria-label="Open and close"><defs><marker id="ah36" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahead"/></marker></defs><line x1="86" y1="40" x2="86" y2="306" class="life"/><rect x="8" y="8" width="156" height="32" rx="8" class="bx"/><text x="86" y="29" text-anchor="middle" class="tt">c-modal-demo</text><line x1="291" y1="40" x2="291" y2="306" class="life"/><rect x="213" y="8" width="156" height="32" rx="8" class="bx"/><text x="291" y="29" text-anchor="middle" class="tt">c-discount-modal</text><line x1="496" y1="40" x2="496" y2="306" class="life"/><rect x="418" y="8" width="156" height="32" rx="8" class="bx"/><text x="496" y="29" text-anchor="middle" class="tt">User</text><text x="188.5" y="66" text-anchor="middle" class="lab halo">open({ size,</text><text x="188.5" y="84" text-anchor="middle" class="lab halo">productName })</text><line x1="86" y1="93" x2="288" y2="93" class="ln" marker-end="url(#ah36)"/><text x="393.5" y="123" text-anchor="middle" class="lab halo">shows the window</text><line x1="291" y1="132" x2="493" y2="132" class="ln" marker-end="url(#ah36)"/><text x="393.5" y="162" text-anchor="middle" class="lab halo">enters 15 and clicks</text><text x="393.5" y="180" text-anchor="middle" class="lab halo">Apply</text><line x1="496" y1="189" x2="294" y2="189" class="ln" marker-end="url(#ah36)" stroke-dasharray="5 4"/><text x="188.5" y="219" text-anchor="middle" class="lab halo">close(15) ends the</text><text x="188.5" y="237" text-anchor="middle" class="lab halo">promise</text><line x1="291" y1="246" x2="89" y2="246" class="ln" marker-end="url(#ah36)" stroke-dasharray="5 4"/><rect x="16" y="264" width="550" height="30" rx="6" class="nt"/><text x="291" y="284" text-anchor="middle" class="dt">The X button also closes the window. Then the result is undefined.</text></svg></div><h3 class="part p-example">Working example</h3><figure class="code"><figcaption>lwc/discountModal/discountModal.html</figcaption><pre><code><span class="k">&lt;template</span><span class="k">&gt;</span>
+    <span class="k">&lt;lightning-modal-header</span><span class="a"> label</span>=<span class="d">{headerText}</span><span class="k">&gt;</span><span class="k">&lt;/lightning-modal-header</span><span class="k">&gt;</span>
+    <span class="k">&lt;lightning-modal-body</span><span class="k">&gt;</span>
+        <span class="k">&lt;lightning-input</span>
+           <span class="a"> lwc:ref</span>=<span class="s">&quot;discount&quot;</span>
+           <span class="a"> type</span>=<span class="s">&quot;number&quot;</span>
+           <span class="a"> label</span>=<span class="s">&quot;Discount in percent&quot;</span>
+           <span class="a"> min</span>=<span class="s">&quot;1&quot;</span>
+           <span class="a"> max</span>=<span class="s">&quot;50&quot;</span>
+           <span class="a"> value</span>=<span class="d">{startValue}</span>
+            required
+        <span class="k">&gt;</span><span class="k">&lt;/lightning-input</span><span class="k">&gt;</span>
+    <span class="k">&lt;/lightning-modal-body</span><span class="k">&gt;</span>
+    <span class="k">&lt;lightning-modal-footer</span><span class="k">&gt;</span>
+        <span class="k">&lt;lightning-button</span><span class="a"> label</span>=<span class="s">&quot;Cancel&quot;</span><span class="a"> onclick</span>=<span class="d">{handleCancel}</span><span class="k">&gt;</span><span class="k">&lt;/lightning-button</span><span class="k">&gt;</span>
+        <span class="k">&lt;lightning-button</span><span class="a"> variant</span>=<span class="s">&quot;brand&quot;</span><span class="a"> label</span>=<span class="s">&quot;Apply&quot;</span><span class="a"> onclick</span>=<span class="d">{handleApply}</span><span class="k">&gt;</span><span class="k">&lt;/lightning-button</span><span class="k">&gt;</span>
+    <span class="k">&lt;/lightning-modal-footer</span><span class="k">&gt;</span>
+<span class="k">&lt;/template</span><span class="k">&gt;</span></code></pre></figure>
+<figure class="code"><figcaption>lwc/discountModal/discountModal.js</figcaption><pre><code><span class="k">import</span> { api } <span class="k">from</span> <span class="s">'lwc'</span>;
+<span class="k">import</span> LightningModal <span class="k">from</span> <span class="s">'lightning/modal'</span>;
+
+<span class="c">// A modal extends LightningModal and not LightningElement</span>
+<span class="k">export</span> <span class="k">default</span> <span class="k">class</span> DiscountModal <span class="k">extends</span> LightningModal {
+    <span class="d">@api</span> productName; <span class="c">// values from open()</span>
+    <span class="d">@api</span> startValue;
+
+    <span class="k">get</span> headerText() {
+        <span class="k">return</span> <span class="s">`Discount for ${this.productName}`</span>;
+    }
+
+    handleCancel() {
+        <span class="k">this</span>.close(); <span class="c">// result: undefined</span>
+    }
+
+    handleApply() {
+        <span class="k">const</span> input = <span class="k">this</span>.refs.discount;
+        <span class="k">if</span> (input.reportValidity()) {
+            <span class="k">this</span>.close(Number(input.value)); <span class="c">// result: the number</span>
+        }
+    }
+}</code></pre></figure><figure class="code"><figcaption>lwc/modalDemo/modalDemo.html</figcaption><pre><code><span class="k">&lt;template</span><span class="k">&gt;</span>
+    <span class="k">&lt;lightning-card</span><span class="a"> title</span>=<span class="s">&quot;Modal&quot;</span><span class="k">&gt;</span>
+        <span class="k">&lt;div</span><span class="a"> class</span>=<span class="s">&quot;slds-p-horizontal_medium&quot;</span><span class="k">&gt;</span>
+            <span class="k">&lt;lightning-button</span><span class="a"> label</span>=<span class="s">&quot;Give a discount&quot;</span><span class="a"> onclick</span>=<span class="d">{handleOpen}</span><span class="k">&gt;</span><span class="k">&lt;/lightning-button</span><span class="k">&gt;</span>
+            <span class="k">&lt;p</span><span class="k">&gt;</span><span class="d">{result}</span><span class="k">&lt;/p</span><span class="k">&gt;</span>
+        <span class="k">&lt;/div</span><span class="k">&gt;</span>
+    <span class="k">&lt;/lightning-card</span><span class="k">&gt;</span>
+<span class="k">&lt;/template</span><span class="k">&gt;</span></code></pre></figure>
+<figure class="code"><figcaption>lwc/modalDemo/modalDemo.js</figcaption><pre><code><span class="k">import</span> { LightningElement } <span class="k">from</span> <span class="s">'lwc'</span>;
+<span class="k">import</span> DiscountModal <span class="k">from</span> <span class="s">'c/discountModal'</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">class</span> ModalDemo <span class="k">extends</span> LightningElement {
+    result = <span class="s">'No discount yet'</span>;
+
+    <span class="k">async</span> handleOpen() {
+        <span class="c">// open() waits until the user closes the window</span>
+        <span class="k">const</span> discount = <span class="k">await</span> DiscountModal.open({
+            size: <span class="s">'small'</span>, <span class="c">// small, medium, large, full</span>
+            description: <span class="s">'Window to enter a discount'</span>, <span class="c">// for screen readers</span>
+            productName: <span class="s">'Router'</span>, <span class="c">// @api properties of the modal</span>
+            startValue: <span class="n">10</span>
+        });
+        <span class="k">this</span>.result =
+            discount === <span class="k">undefined</span> ? <span class="s">'Cancelled'</span> : <span class="s">`Discount: ${discount}%`</span>;
+    }
+}</code></pre></figure><h3 class="part p-output">Expected output</h3><pre class="screen">[Give a discount] opens: &quot;Discount for Router&quot;  [10]  [Cancel] [Apply]
+Apply with 15:       Discount: 15%
+Cancel or X button:  Cancelled</pre><p>While you save data, set <code>this.disableClose = true</code> so that the user cannot close the window. Set it back to <code>false</code> as soon as possible.</p><aside class="box old"><p class="boxh">You may see this in old code</p><p>Before <code>LightningModal</code>, developers built modals with SLDS classes such as <code>slds-modal</code> and <code>slds-backdrop</code>. You then had to handle focus, keyboard and screen readers yourself. Use <code>LightningModal</code>.</p></aside><h3 class="part p-vs">Standard web vs LWC</h3><div class="tw"><table><thead><tr><th>Standard web</th><th>LWC</th></tr></thead><tbody><tr><td><code>&lt;dialog&gt;</code> with <code>showModal()</code></td><td><code>LightningModal</code> with <code>open()</code></td></tr><tr><td>Result with your own events</td><td>Result of the promise</td></tr></tbody></table></div><h3 class="part p-mistakes">Common mistakes and fixes</h3><div class="tw"><table><thead><tr><th>Mistake</th><th>Fix</th></tr></thead><tbody><tr><td><code>&lt;c-discount-modal&gt;</code> in a template</td><td>A modal is opened only with <code>.open()</code></td></tr><tr><td><code>extends LightningElement</code></td><td><code>extends LightningModal</code></td></tr><tr><td>No <code>label</code> in the header or in <code>open()</code></td><td>Screen readers need a name for the window</td></tr><tr><td>Result <code>0</code> is handled as &quot;cancelled&quot; with <code>if (!result)</code></td><td>Compare with <code>undefined</code></td></tr></tbody></table></div><h3 class="part p-revise">Quick revision</h3><ul><li><code>extends LightningModal</code>, <code>this.close(result)</code>.</li><li><code>const result = await MyModal.open({ size, ...values })</code>.</li><li>X = <code>undefined</code>.</li></ul><h3 class="part p-practice">Practice questions</h3><ol><li>How does the modal get the product name?</li><li>How does the parent know that the user cancelled?</li></ol><h2 id="11-4-datatable">11.4 Datatable</h2><h3 class="part p-what">What it is</h3><p><code>lightning-datatable</code> shows rows and columns. It has sorting events, inline editing, row actions, selection and loading of more rows.</p><h3 class="part p-why">Why and when to use it</h3><p>Use it for records in a table. If you need another layout inside the cells, use a <strong>custom data type</strong> first, and your own <code>table</code> only if this is not enough.</p><h3 class="part p-diagram">Diagram</h3><p class="dcap">Inline edit</p><div class="diagram"><svg viewBox="0 0 470 314" width="470" role="img" aria-label="Inline edit"><defs><marker id="ah37" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahead"/></marker></defs><rect x="20" y="10" width="430" height="54" rx="8" class="bx"/><text x="36" y="33" text-anchor="start" class="tt">User changes a cell</text><text x="36" y="51" text-anchor="start" class="dt">the datatable stores it as a draft value</text><line x1="80" y1="64" x2="80" y2="94" class="ln" marker-end="url(#ah37)"/><text x="98" y="84" text-anchor="start" class="lab">click on Save</text><rect x="20" y="96" width="430" height="54" rx="8" class="bx"/><text x="36" y="119" text-anchor="start" class="tt">onsave event</text><text x="36" y="137" text-anchor="start" class="dt">event.detail.draftValues = [{ Id, Phone }]</text><line x1="80" y1="150" x2="80" y2="180" class="ln" marker-end="url(#ah37)"/><text x="98" y="170" text-anchor="start" class="lab">Apex or updateRecord</text><rect x="20" y="182" width="430" height="36" rx="8" class="bx"/><text x="36" y="205" text-anchor="start" class="tt">Server saves</text><line x1="80" y1="218" x2="80" y2="248" class="ln" marker-end="url(#ah37)"/><text x="98" y="238" text-anchor="start" class="lab">success</text><rect x="20" y="250" width="430" height="54" rx="8" class="bx"/><text x="36" y="273" text-anchor="start" class="tt">draftValues = [] and refresh</text><text x="36" y="291" text-anchor="start" class="dt">the buttons disappear</text></svg></div><h3 class="part p-example">Working example</h3><figure class="code"><figcaption>classes/ContactController.cls</figcaption><pre><code><span class="c">/** Contact data for the datatable and the Contact Manager project. */</span>
+<span class="k">public</span> <span class="k">with</span> <span class="k">sharing</span> <span class="k">class</span> ContactController {
+    <span class="d">@AuraEnabled</span>(cacheable=<span class="k">true</span>)
+    <span class="k">public</span> <span class="k">static</span> <span class="k">List</span>&lt;Contact&gt; getContacts(<span class="k">Id</span> accountId) {
+        <span class="k">return</span> [
+            <span class="k">SELECT</span> <span class="k">Id</span>, Name, FirstName, LastName, Email, Phone
+            <span class="k">FROM</span> Contact
+            <span class="k">WHERE</span> AccountId = :accountId
+            <span class="k">WITH</span> <span class="k">USER_MODE</span>
+            <span class="k">ORDER</span> <span class="k">BY</span> LastName, FirstName
+            <span class="k">LIMIT</span> <span class="n">200</span>
+        ];
+    }
+
+    <span class="c">// One transaction for all rows: all are saved, or none</span>
+    <span class="d">@AuraEnabled</span>
+    <span class="k">public</span> <span class="k">static</span> <span class="k">void</span> updateContacts(<span class="k">List</span>&lt;Contact&gt; contacts) {
+        <span class="k">try</span> {
+            <span class="k">update</span> <span class="k">as</span> <span class="k">user</span> contacts;
+        } <span class="k">catch</span> (DmlException e) {
+            <span class="k">throw</span> <span class="k">new</span> AuraHandledException(e.getDmlMessage(<span class="n">0</span>));
+        }
+    }
+
+    <span class="d">@AuraEnabled</span>
+    <span class="k">public</span> <span class="k">static</span> <span class="k">void</span> deleteContact(<span class="k">Id</span> contactId) {
+        <span class="k">try</span> {
+            <span class="k">delete</span> <span class="k">as</span> <span class="k">user</span> <span class="k">new</span> Contact(<span class="k">Id</span> = contactId);
+        } <span class="k">catch</span> (DmlException e) {
+            <span class="k">throw</span> <span class="k">new</span> AuraHandledException(e.getDmlMessage(<span class="n">0</span>));
+        }
+    }
+}</code></pre></figure><figure class="code"><figcaption>lwc/contactTable/contactTable.html</figcaption><pre><code><span class="k">&lt;template</span><span class="k">&gt;</span>
+    <span class="k">&lt;lightning-card</span><span class="a"> title</span>=<span class="s">&quot;Contacts&quot;</span><span class="k">&gt;</span>
+        <span class="k">&lt;div</span><span class="a"> class</span>=<span class="s">&quot;slds-p-horizontal_medium&quot;</span><span class="k">&gt;</span>
+            <span class="k">&lt;c-error-panel</span><span class="a"> lwc:if</span>=<span class="d">{error}</span><span class="a"> errors</span>=<span class="d">{error}</span><span class="k">&gt;</span><span class="k">&lt;/c-error-panel</span><span class="k">&gt;</span>
+            <span class="k">&lt;lightning-datatable</span>
+               <span class="a"> key-field</span>=<span class="s">&quot;Id&quot;</span>
+               <span class="a"> data</span>=<span class="d">{rows}</span>
+               <span class="a"> columns</span>=<span class="d">{columns}</span>
+               <span class="a"> draft-values</span>=<span class="d">{draftValues}</span>
+               <span class="a"> sorted-by</span>=<span class="d">{sortedBy}</span>
+               <span class="a"> sorted-direction</span>=<span class="d">{sortedDirection}</span>
+                hide-checkbox-column
+               <span class="a"> onsort</span>=<span class="d">{handleSort}</span>
+               <span class="a"> onsave</span>=<span class="d">{handleSave}</span>
+               <span class="a"> onrowaction</span>=<span class="d">{handleRowAction}</span>
+            <span class="k">&gt;</span><span class="k">&lt;/lightning-datatable</span><span class="k">&gt;</span>
+        <span class="k">&lt;/div</span><span class="k">&gt;</span>
+    <span class="k">&lt;/lightning-card</span><span class="k">&gt;</span>
+<span class="k">&lt;/template</span><span class="k">&gt;</span></code></pre></figure>
+<figure class="code"><figcaption>lwc/contactTable/contactTable.js</figcaption><pre><code><span class="k">import</span> { LightningElement, api, wire } <span class="k">from</span> <span class="s">'lwc'</span>;
+<span class="k">import</span> { refreshApex } <span class="k">from</span> <span class="s">'@salesforce/apex'</span>;
+<span class="k">import</span> { ShowToastEvent } <span class="k">from</span> <span class="s">'lightning/platformShowToastEvent'</span>;
+<span class="k">import</span> LightningConfirm <span class="k">from</span> <span class="s">'lightning/confirm'</span>;
+<span class="k">import</span> getContacts <span class="k">from</span> <span class="s">'@salesforce/apex/ContactController.getContacts'</span>;
+<span class="k">import</span> updateContacts <span class="k">from</span> <span class="s">'@salesforce/apex/ContactController.updateContacts'</span>;
+<span class="k">import</span> deleteContact <span class="k">from</span> <span class="s">'@salesforce/apex/ContactController.deleteContact'</span>;
+
+<span class="k">const</span> COLUMNS = [
+    {
+        label: <span class="s">'Name'</span>,
+        fieldName: <span class="s">'recordUrl'</span>,
+        type: <span class="s">'url'</span>,
+        typeAttributes: { label: { fieldName: <span class="s">'Name'</span> } } <span class="c">// show Name, open recordUrl</span>
+    },
+    { label: <span class="s">'Email'</span>, fieldName: <span class="s">'Email'</span>, type: <span class="s">'email'</span>, sortable: <span class="k">true</span> },
+    { label: <span class="s">'Phone'</span>, fieldName: <span class="s">'Phone'</span>, type: <span class="s">'phone'</span>, editable: <span class="k">true</span> },
+    {
+        type: <span class="s">'action'</span>,
+        typeAttributes: { rowActions: [{ label: <span class="s">'Delete'</span>, name: <span class="s">'delete'</span> }] }
+    }
+];
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">class</span> ContactTable <span class="k">extends</span> LightningElement {
+    <span class="d">@api</span> recordId;
+    columns = COLUMNS;
+    rows = [];
+    draftValues = [];
+    sortedBy;
+    sortedDirection = <span class="s">'asc'</span>;
+    error;
+    wiredResult;
+
+    <span class="d">@wire</span>(getContacts, { accountId: <span class="s">'$recordId'</span> })
+    wiredContacts(result) {
+        <span class="k">this</span>.wiredResult = result;
+        <span class="k">if</span> (result.data) {
+            <span class="c">// Wire data is read-only, so make new row objects</span>
+            <span class="k">this</span>.rows = result.data.map((contact) =&gt; ({
+                ...contact,
+                recordUrl: <span class="s">`/${contact.Id}`</span>
+            }));
+            <span class="k">this</span>.error = <span class="k">undefined</span>;
+        } <span class="k">else</span> <span class="k">if</span> (result.error) {
+            <span class="k">this</span>.rows = [];
+            <span class="k">this</span>.error = result.error;
+        }
+    }
+
+    handleSort(event) {
+        <span class="k">const</span> { fieldName, sortDirection } = event.detail;
+        <span class="k">const</span> factor = sortDirection === <span class="s">'asc'</span> ? <span class="n">1</span> : -<span class="n">1</span>;
+        <span class="k">this</span>.rows = [...<span class="k">this</span>.rows].sort(
+            (a, b) =&gt;
+                factor * (a[fieldName] ?? <span class="s">''</span>).localeCompare(b[fieldName] ?? <span class="s">''</span>)
+        );
+        <span class="k">this</span>.sortedBy = fieldName;
+        <span class="k">this</span>.sortedDirection = sortDirection;
+    }
+
+    <span class="k">async</span> handleSave(event) {
+        <span class="c">// draftValues = [{ Id: '003...', Phone: '555-0100' }], only the changes</span>
+        <span class="k">this</span>.draftValues = event.detail.draftValues;
+        <span class="k">try</span> {
+            <span class="k">await</span> updateContacts({ contacts: <span class="k">this</span>.draftValues });
+            <span class="k">this</span>.draftValues = []; <span class="c">// hides the Save and Cancel buttons</span>
+            <span class="k">this</span>.showSuccess(<span class="s">'Contacts saved'</span>);
+            <span class="k">await</span> refreshApex(<span class="k">this</span>.wiredResult);
+        } <span class="k">catch</span> (error) {
+            <span class="k">this</span>.error = error; <span class="c">// the draft values stay, so no input is lost</span>
+        }
+    }
+
+    <span class="k">async</span> handleRowAction(event) {
+        <span class="k">const</span> { action, row } = event.detail;
+        <span class="k">if</span> (action.name !== <span class="s">'delete'</span>) {
+            <span class="k">return</span>;
+        }
+        <span class="k">const</span> confirmed = <span class="k">await</span> LightningConfirm.open({
+            label: <span class="s">'Delete contact'</span>,
+            message: <span class="s">`Delete ${row.Name}?`</span>
+        });
+        <span class="k">if</span> (!confirmed) {
+            <span class="k">return</span>;
+        }
+        <span class="k">try</span> {
+            <span class="k">await</span> deleteContact({ contactId: row.Id });
+            <span class="k">this</span>.showSuccess(<span class="s">'Contact deleted'</span>);
+            <span class="k">await</span> refreshApex(<span class="k">this</span>.wiredResult);
+        } <span class="k">catch</span> (error) {
+            <span class="k">this</span>.error = error;
+        }
+    }
+
+    showSuccess(title) {
+        <span class="k">this</span>.dispatchEvent(<span class="k">new</span> ShowToastEvent({ title, variant: <span class="s">'success'</span> }));
+    }
+}</code></pre></figure>
+
+<figure class="code"><figcaption>lwc/contactTable/contactTable.js-meta.xml</figcaption><pre><code>&lt;?xml<span class="a"> version</span>=<span class="s">&quot;1.0&quot;</span><span class="a"> encoding</span>=<span class="s">&quot;UTF-8&quot;</span>?<span class="k">&gt;</span>
+<span class="k">&lt;LightningComponentBundle</span><span class="a"> xmlns</span>=<span class="s">&quot;http://soap.sforce.com/2006/04/metadata&quot;</span><span class="k">&gt;</span>
+    <span class="k">&lt;apiVersion</span><span class="k">&gt;</span>68.0<span class="k">&lt;/apiVersion</span><span class="k">&gt;</span>
+    <span class="k">&lt;isExposed</span><span class="k">&gt;</span>true<span class="k">&lt;/isExposed</span><span class="k">&gt;</span>
+    <span class="k">&lt;masterLabel</span><span class="k">&gt;</span>Contact Table<span class="k">&lt;/masterLabel</span><span class="k">&gt;</span>
+    <span class="k">&lt;description</span><span class="k">&gt;</span>Datatable with sort, inline edit and row actions<span class="k">&lt;/description</span><span class="k">&gt;</span>
+    <span class="k">&lt;targets</span><span class="k">&gt;</span>
+        <span class="k">&lt;target</span><span class="k">&gt;</span>lightning__RecordPage<span class="k">&lt;/target</span><span class="k">&gt;</span>
+    <span class="k">&lt;/targets</span><span class="k">&gt;</span>
+    <span class="k">&lt;targetConfigs</span><span class="k">&gt;</span>
+        <span class="k">&lt;targetConfig</span><span class="a"> targets</span>=<span class="s">&quot;lightning__RecordPage&quot;</span><span class="k">&gt;</span>
+            <span class="k">&lt;objects</span><span class="k">&gt;</span>
+                <span class="k">&lt;object</span><span class="k">&gt;</span>Account<span class="k">&lt;/object</span><span class="k">&gt;</span>
+            <span class="k">&lt;/objects</span><span class="k">&gt;</span>
+        <span class="k">&lt;/targetConfig</span><span class="k">&gt;</span>
+    <span class="k">&lt;/targetConfigs</span><span class="k">&gt;</span>
+<span class="k">&lt;/LightningComponentBundle</span><span class="k">&gt;</span></code></pre></figure><p>The test class is <code>ContactControllerTest</code> in the code folder.</p><h3 class="part p-output">Expected output</h3><pre class="screen">Name (link)   Email (sort)          Phone (edit)
+Ravi Kumar    ravi@example.com      555-0101      [v] Delete
+Asha Rao      asha@example.com      555-0102      [v] Delete
+After a change of a phone number:   [Cancel] [Save]</pre><p>Important column types: <code>text</code>, <code>number</code>, <code>currency</code>, <code>percent</code>, <code>date</code>, <code>boolean</code>, <code>email</code>, <code>phone</code>, <code>url</code>, <code>button</code>, <code>button-icon</code>, <code>action</code>.</p><p><strong>Fields of a parent record.</strong> The datatable cannot read <code>Owner.Name</code>. Make a flat row first:</p><figure class="code"><figcaption>Flat rows</figcaption><pre><code><span class="k">this</span>.rows = data.map((row) =&gt; ({ ...row, ownerName: row.Owner?.Name }));
+<span class="c">// column: { label: 'Owner', fieldName: 'ownerName' }</span></code></pre></figure><p><strong>More rows with scrolling.</strong> Give the table a parent with a fixed height:</p><figure class="code"><figcaption>Infinite loading</figcaption><pre><code><span class="k">&lt;div</span><span class="a"> style</span>=<span class="s">&quot;height: 300px&quot;</span><span class="k">&gt;</span>
+    <span class="k">&lt;lightning-datatable</span><span class="a"> key-field</span>=<span class="s">&quot;Id&quot;</span><span class="a"> data</span>=<span class="d">{rows}</span><span class="a"> columns</span>=<span class="d">{columns}</span>
+        enable-infinite-loading<span class="a"> onloadmore</span>=<span class="d">{loadMore}</span><span class="k">&gt;</span><span class="k">&lt;/lightning-datatable</span><span class="k">&gt;</span>
+<span class="k">&lt;/div</span><span class="k">&gt;</span></code></pre></figure><figure class="code"><pre><code><span class="k">async</span> loadMore(event) {
+    <span class="k">const</span> table = event.target;      <span class="c">// read it before the first await</span>
+    table.isLoading = <span class="k">true</span>;
+    <span class="k">const</span> more = <span class="k">await</span> getPage({ lastId: <span class="k">this</span>.rows.at(-<span class="n">1</span>).Id });
+    <span class="k">this</span>.rows = [...<span class="k">this</span>.rows, ...more];
+    table.enableInfiniteLoading = more.length &gt; <span class="n">0</span>; <span class="c">// stop at the end</span>
+    table.isLoading = <span class="k">false</span>;
+}</code></pre></figure><p><strong>Custom data type.</strong> Make a class that extends the datatable and gives a name to an own cell template:</p><figure class="code"><figcaption>customTable.js</figcaption><pre><code><span class="k">import</span> LightningDatatable <span class="k">from</span> <span class="s">'lightning/datatable'</span>;
+<span class="k">import</span> ratingCell <span class="k">from</span> <span class="s">'./ratingCell.html'</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">class</span> CustomTable <span class="k">extends</span> LightningDatatable {
+    <span class="k">static</span> customTypes = {
+        rating: { template: ratingCell, typeAttributes: [<span class="s">'max'</span>] }
+    };
+}</code></pre></figure><h3 class="part p-vs">Standard web vs LWC</h3><div class="tw"><table><thead><tr><th>HTML <code>table</code></th><th><code>lightning-datatable</code></th></tr></thead><tbody><tr><td>You write each row and cell</td><td>You give <code>data</code> and <code>columns</code></td></tr><tr><td>No sorting, no editing</td><td>Included as events. You write the logic.</td></tr></tbody></table></div><h3 class="part p-mistakes">Common mistakes and fixes</h3><div class="tw"><table><thead><tr><th>Mistake</th><th>Fix</th></tr></thead><tbody><tr><td>Wrong or missing <code>key-field</code></td><td>It must be a unique field. It is case-sensitive: <code>Id</code> for Apex data.</td></tr><tr><td>Clicking on a header does nothing</td><td>You must sort in <code>onsort</code></td></tr><tr><td>Sorting changes the old array</td><td><code>this.rows = [...this.rows].sort(...)</code></td></tr><tr><td>Save buttons stay after saving</td><td>Set <code>this.draftValues = []</code></td></tr><tr><td>One <code>updateRecord</code> for each of 50 rows</td><td>Use one Apex method with a list</td></tr><tr><td>5,000 rows at once</td><td>Load pages. Salesforce recommends the table for up to about 1,000 rows and 5 columns.</td></tr></tbody></table></div><h3 class="part p-revise">Quick revision</h3><ul><li><code>key-field</code>, <code>data</code>, <code>columns</code>.</li><li><code>onsort</code>, <code>onsave</code> + <code>draft-values</code>, <code>onrowaction</code>.</li><li>Flat rows for parent fields.</li></ul><h3 class="part p-practice">Practice questions</h3><ol><li>What does <code>event.detail.draftValues</code> contain?</li><li>How do you show the account name of a contact in a column?</li></ol><h2 id="11-5-record-picker-and-file-upload">11.5 Record picker and file upload</h2><h3 class="part p-what">What it is</h3><ul><li><code>lightning-record-picker</code> lets the user search and choose a record.</li><li><code>lightning-file-upload</code> uploads files and connects them to a record.</li></ul><h3 class="part p-why">Why and when to use it</h3><p>They replace much code that developers wrote themselves in the past: a lookup component with Apex search, and file upload with Base64 text.</p><h3 class="part p-example">Working example</h3><figure class="code"><figcaption>lwc/pickAndUpload/pickAndUpload.html</figcaption><pre><code><span class="k">&lt;template</span><span class="k">&gt;</span>
+    <span class="k">&lt;lightning-card</span><span class="a"> title</span>=<span class="s">&quot;Record picker and file upload&quot;</span><span class="k">&gt;</span>
+        <span class="k">&lt;div</span><span class="a"> class</span>=<span class="s">&quot;slds-p-horizontal_medium&quot;</span><span class="k">&gt;</span>
+            <span class="k">&lt;lightning-record-picker</span>
+               <span class="a"> label</span>=<span class="s">&quot;Account&quot;</span>
+               <span class="a"> placeholder</span>=<span class="s">&quot;Search accounts&quot;</span>
+               <span class="a"> object-api-name</span>=<span class="s">&quot;Account&quot;</span>
+               <span class="a"> filter</span>=<span class="d">{filter}</span>
+               <span class="a"> display-info</span>=<span class="d">{displayInfo}</span>
+               <span class="a"> matching-info</span>=<span class="d">{matchingInfo}</span>
+               <span class="a"> onchange</span>=<span class="d">{handlePick}</span>
+            <span class="k">&gt;</span><span class="k">&lt;/lightning-record-picker</span><span class="k">&gt;</span>
+
+            <span class="k">&lt;lightning-file-upload</span>
+               <span class="a"> lwc:if</span>=<span class="d">{accountId}</span>
+               <span class="a"> label</span>=<span class="s">&quot;Contract&quot;</span>
+               <span class="a"> record-id</span>=<span class="d">{accountId}</span>
+               <span class="a"> accept</span>=<span class="d">{acceptedFormats}</span>
+                multiple
+               <span class="a"> onuploadfinished</span>=<span class="d">{handleUpload}</span>
+            <span class="k">&gt;</span><span class="k">&lt;/lightning-file-upload</span><span class="k">&gt;</span>
+            <span class="k">&lt;p</span><span class="k">&gt;</span><span class="d">{message}</span><span class="k">&lt;/p</span><span class="k">&gt;</span>
+        <span class="k">&lt;/div</span><span class="k">&gt;</span>
+    <span class="k">&lt;/lightning-card</span><span class="k">&gt;</span>
+<span class="k">&lt;/template</span><span class="k">&gt;</span></code></pre></figure>
+<figure class="code"><figcaption>lwc/pickAndUpload/pickAndUpload.js</figcaption><pre><code><span class="k">import</span> { LightningElement } <span class="k">from</span> <span class="s">'lwc'</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">class</span> PickAndUpload <span class="k">extends</span> LightningElement {
+    accountId;
+    message = <span class="s">''</span>;
+    acceptedFormats = [<span class="s">'.pdf'</span>, <span class="s">'.png'</span>];
+
+    <span class="c">// Only accounts of two industries. &quot;1 OR 2&quot; uses the order of the criteria.</span>
+    filter = {
+        criteria: [
+            { fieldPath: <span class="s">'Industry'</span>, operator: <span class="s">'eq'</span>, value: <span class="s">'Energy'</span> },
+            { fieldPath: <span class="s">'Industry'</span>, operator: <span class="s">'eq'</span>, value: <span class="s">'Banking'</span> }
+        ],
+        filterLogic: <span class="s">'1 OR 2'</span>
+    };
+    displayInfo = { primaryField: <span class="s">'Name'</span>, additionalFields: [<span class="s">'Industry'</span>] };
+    matchingInfo = {
+        primaryField: { fieldPath: <span class="s">'Name'</span> },
+        additionalFields: [{ fieldPath: <span class="s">'Phone'</span> }]
+    };
+
+    handlePick(event) {
+        <span class="k">this</span>.accountId = event.detail.recordId; <span class="c">// null when the user clears it</span>
+        <span class="k">this</span>.message = <span class="s">''</span>;
+    }
+
+    handleUpload(event) {
+        <span class="k">const</span> names = event.detail.files.map((file) =&gt; file.name);
+        <span class="k">this</span>.message = <span class="s">`Uploaded: ${names.join(', ')}`</span>;
+    }
+}</code></pre></figure><h3 class="part p-output">Expected output</h3><pre class="screen">Account: [Search accounts]     only Energy and Banking accounts
+After the choice: [Upload Files] Or drop files
+After the upload: Uploaded: contract.pdf</pre><div class="tw"><table><thead><tr><th>Subject</th><th>Record picker</th></tr></thead><tbody><tr><td><code>filter</code></td><td>Operators: <code>eq</code>, <code>ne</code>, <code>lt</code>, <code>gt</code>, <code>lte</code>, <code>gte</code>, <code>like</code>, <code>in</code>, <code>nin</code>, <code>includes</code>, <code>excludes</code></td></tr><tr><td><code>display-info</code></td><td>Main field and one more field in the result list</td></tr><tr><td><code>matching-info</code></td><td>Fields in which the user's text is searched</td></tr><tr><td><code>value</code></td><td>ID of the selected record</td></tr><tr><td>Limits</td><td>Encrypted fields are not supported. It needs a connection to the server.</td></tr></tbody></table></div><h3 class="part p-vs">Standard web vs LWC</h3><div class="tw"><table><thead><tr><th>Standard web</th><th>LWC</th></tr></thead><tbody><tr><td><code>&lt;input type=&quot;file&quot;&gt;</code> + own upload code</td><td><code>lightning-file-upload</code> stores the file in Salesforce</td></tr><tr><td>Search field with own requests</td><td><code>lightning-record-picker</code></td></tr></tbody></table></div><aside class="box old"><p class="boxh">You may see this in old code</p><p>Old projects have a &quot;custom lookup&quot; component with an Apex SOSL search. For new work, use the record picker.</p></aside><h3 class="part p-mistakes">Common mistakes and fixes</h3><div class="tw"><table><thead><tr><th>Mistake</th><th>Fix</th></tr></thead><tbody><tr><td>Filter object is created in a template expression</td><td>Use a field, or a getter if the value changes</td></tr><tr><td>Upload before a record exists</td><td><code>record-id</code> is needed. Create the record first.</td></tr><tr><td>Clearing is ignored</td><td><code>event.detail.recordId</code> is <code>null</code> then. Handle it.</td></tr></tbody></table></div><h3 class="part p-revise">Quick revision</h3><ul><li>Picker: <code>object-api-name</code>, <code>filter</code>, <code>display-info</code>, <code>matching-info</code>, <code>onchange</code>.</li><li>Upload: <code>record-id</code>, <code>accept</code>, <code>multiple</code>, <code>onuploadfinished</code>.</li></ul><h3 class="part p-practice">Practice questions</h3><ol><li>Write a filter for contacts of the account <code>this.accountId</code>.</li><li>What does the upload event contain?</li></ol><h2 id="11-6-labels-and-internationalization">11.6 Labels and internationalization</h2><h3 class="part p-what">What it is</h3><p>A <strong>custom label</strong> is a text that an admin can translate. <strong>Internationalization</strong> (i18n) means that texts, numbers and dates follow the language and region of the user.</p><h3 class="part p-why">Why and when to use it</h3><p>Texts in the code cannot be translated or changed without a deployment. Numbers also differ: 1,250.50 in the USA is 1.250,50 in Germany.</p><h3 class="part p-example">Working example</h3><figure class="code"><figcaption>labels/CustomLabels.labels-meta.xml</figcaption><pre><code>&lt;?xml<span class="a"> version</span>=<span class="s">&quot;1.0&quot;</span><span class="a"> encoding</span>=<span class="s">&quot;UTF-8&quot;</span>?<span class="k">&gt;</span>
+<span class="k">&lt;CustomLabels</span><span class="a"> xmlns</span>=<span class="s">&quot;http://soap.sforce.com/2006/04/metadata&quot;</span><span class="k">&gt;</span>
+    <span class="k">&lt;labels</span><span class="k">&gt;</span>
+        <span class="k">&lt;fullName</span><span class="k">&gt;</span>Cart_Title<span class="k">&lt;/fullName</span><span class="k">&gt;</span>
+        <span class="k">&lt;categories</span><span class="k">&gt;</span>LWC Notes<span class="k">&lt;/categories</span><span class="k">&gt;</span>
+        <span class="k">&lt;language</span><span class="k">&gt;</span>en_US<span class="k">&lt;/language</span><span class="k">&gt;</span>
+        <span class="k">&lt;protected</span><span class="k">&gt;</span>true<span class="k">&lt;/protected</span><span class="k">&gt;</span>
+        <span class="k">&lt;shortDescription</span><span class="k">&gt;</span>Title of the cart<span class="k">&lt;/shortDescription</span><span class="k">&gt;</span>
+        <span class="k">&lt;value</span><span class="k">&gt;</span>Your cart<span class="k">&lt;/value</span><span class="k">&gt;</span>
+    <span class="k">&lt;/labels</span><span class="k">&gt;</span>
+    <span class="k">&lt;labels</span><span class="k">&gt;</span>
+        <span class="k">&lt;fullName</span><span class="k">&gt;</span>Cart_Items<span class="k">&lt;/fullName</span><span class="k">&gt;</span>
+        <span class="k">&lt;categories</span><span class="k">&gt;</span>LWC Notes<span class="k">&lt;/categories</span><span class="k">&gt;</span>
+        <span class="k">&lt;language</span><span class="k">&gt;</span>en_US<span class="k">&lt;/language</span><span class="k">&gt;</span>
+        <span class="k">&lt;protected</span><span class="k">&gt;</span>true<span class="k">&lt;/protected</span><span class="k">&gt;</span>
+        <span class="k">&lt;shortDescription</span><span class="k">&gt;</span>Number of items with a placeholder<span class="k">&lt;/shortDescription</span><span class="k">&gt;</span>
+        <span class="k">&lt;value</span><span class="k">&gt;</span><span class="d">{0}</span> items in the cart<span class="k">&lt;/value</span><span class="k">&gt;</span>
+    <span class="k">&lt;/labels</span><span class="k">&gt;</span>
+<span class="k">&lt;/CustomLabels</span><span class="k">&gt;</span></code></pre></figure><figure class="code"><figcaption>lwc/labelsDemo/labelsDemo.html</figcaption><pre><code><span class="k">&lt;template</span><span class="k">&gt;</span>
+    <span class="k">&lt;lightning-card</span><span class="a"> title</span>=<span class="d">{label.title}</span><span class="k">&gt;</span>
+        <span class="k">&lt;div</span><span class="a"> class</span>=<span class="s">&quot;slds-p-horizontal_medium&quot;</span><span class="k">&gt;</span>
+            <span class="k">&lt;p</span><span class="k">&gt;</span><span class="d">{itemsText}</span><span class="k">&lt;/p</span><span class="k">&gt;</span>
+            <span class="c">&lt;!-- Base components use the locale of the user automatically --&gt;</span>
+            <span class="k">&lt;p</span><span class="k">&gt;</span>
+                <span class="k">&lt;lightning-formatted-number</span>
+                   <span class="a"> value</span>=<span class="d">{total}</span>
+                   <span class="a"> format-style</span>=<span class="s">&quot;currency&quot;</span>
+                   <span class="a"> currency-code</span>=<span class="d">{currency}</span>
+                <span class="k">&gt;</span><span class="k">&lt;/lightning-formatted-number</span><span class="k">&gt;</span>
+            <span class="k">&lt;/p</span><span class="k">&gt;</span>
+            <span class="c">&lt;!-- In JavaScript, use Intl with the locale of the user --&gt;</span>
+            <span class="k">&lt;p</span><span class="k">&gt;</span><span class="d">{deliveryText}</span><span class="k">&lt;/p</span><span class="k">&gt;</span>
+        <span class="k">&lt;/div</span><span class="k">&gt;</span>
+    <span class="k">&lt;/lightning-card</span><span class="k">&gt;</span>
+<span class="k">&lt;/template</span><span class="k">&gt;</span></code></pre></figure>
+<figure class="code"><figcaption>lwc/labelsDemo/labelsDemo.js</figcaption><pre><code><span class="k">import</span> { LightningElement } <span class="k">from</span> <span class="s">'lwc'</span>;
+<span class="k">import</span> CART_TITLE <span class="k">from</span> <span class="s">'@salesforce/label/c.Cart_Title'</span>;
+<span class="k">import</span> CART_ITEMS <span class="k">from</span> <span class="s">'@salesforce/label/c.Cart_Items'</span>;
+<span class="k">import</span> LOCALE <span class="k">from</span> <span class="s">'@salesforce/i18n/locale'</span>; <span class="c">// for example en-IN</span>
+<span class="k">import</span> CURRENCY <span class="k">from</span> <span class="s">'@salesforce/i18n/currency'</span>; <span class="c">// for example INR</span>
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">class</span> LabelsDemo <span class="k">extends</span> LightningElement {
+    label = { title: CART_TITLE };
+    currency = CURRENCY;
+    itemCount = <span class="n">3</span>;
+    total = <span class="n">1250</span>;
+    delivery = <span class="k">new</span> Date(<span class="n">2027</span>, <span class="n">0</span>, <span class="n">15</span>); <span class="c">// month 0 = January</span>
+
+    <span class="k">get</span> itemsText() {
+        <span class="k">return</span> CART_ITEMS.replace(<span class="s">'{0}'</span>, <span class="k">this</span>.itemCount);
+    }
+
+    <span class="k">get</span> deliveryText() {
+        <span class="k">return</span> <span class="k">new</span> Intl.DateTimeFormat(LOCALE, { dateStyle: <span class="s">'long'</span> }).format(
+            <span class="k">this</span>.delivery
+        );
+    }
+}</code></pre></figure><h3 class="part p-output">Expected output</h3><pre class="screen">Your cart
+3 items in the cart
+₹1,250.00
+15 January 2027          (user with the locale en-IN)</pre><div class="tw"><table><thead><tr><th>Import</th><th>Value</th></tr></thead><tbody><tr><td><code>@salesforce/label/c.Cart_Title</code></td><td>Custom label in the language of the user. <code>c</code> is the namespace.</td></tr><tr><td><code>@salesforce/i18n/locale</code></td><td>For example <code>en-IN</code></td></tr><tr><td><code>@salesforce/i18n/lang</code></td><td>For example <code>en-US</code></td></tr><tr><td><code>@salesforce/i18n/currency</code></td><td>For example <code>INR</code></td></tr><tr><td><code>@salesforce/i18n/timeZone</code></td><td>For example <code>Asia/Kolkata</code></td></tr></tbody></table></div><h3 class="part p-java">Compare with Java and Apex</h3><p>In Apex you write <code>System.Label.Cart_Title</code> and <code>UserInfo.getLocale()</code>. In LWC you import them.</p><h3 class="part p-vs">Standard web vs LWC</h3><div class="tw"><table><thead><tr><th>Standard web</th><th>LWC</th></tr></thead><tbody><tr><td><code>Intl.NumberFormat('de-DE')</code></td><td>The same class, with the imported locale</td></tr><tr><td>JSON files with translations</td><td>Custom labels and Translation Workbench</td></tr></tbody></table></div><h3 class="part p-mistakes">Common mistakes and fixes</h3><div class="tw"><table><thead><tr><th>Mistake</th><th>Fix</th></tr></thead><tbody><tr><td>Label name built at runtime</td><td>Imports are fixed. Import all labels, and choose one with an object.</td></tr><tr><td>Label directly in the template</td><td>Assign the import to a field first</td></tr><tr><td>Joining text pieces: <code>count + ' items'</code></td><td>Use one label with a placeholder. The word order differs between languages.</td></tr></tbody></table></div><h3 class="part p-revise">Quick revision</h3><ul><li>Import label, assign it to a field, use the field.</li><li>Base components format automatically. In JavaScript use <code>Intl</code> with the imported locale.</li></ul><h3 class="part p-practice">Practice questions</h3><ol><li>Why is one label &quot;{0} of {1} done&quot; better than two labels?</li><li>Which base component shows a date in the format of the user?</li></ol><h2 id="11-7-permissions-and-the-current-user">11.7 Permissions and the current user</h2><h3 class="part p-what">What it is</h3><p>You can import facts about the user:</p><div class="tw"><table><thead><tr><th>Import</th><th>Value</th></tr></thead><tbody><tr><td><code>@salesforce/user/Id</code></td><td>ID of the user</td></tr><tr><td><code>@salesforce/user/isGuest</code></td><td><code>true</code> for a visitor of a site without login</td></tr><tr><td><code>@salesforce/userPermission/ViewSetup</code></td><td><code>true</code> or <code>undefined</code></td></tr><tr><td><code>@salesforce/customPermission/Approve_Discount</code></td><td><code>true</code> or <code>undefined</code></td></tr></tbody></table></div><p>A <strong>custom permission</strong> is a permission that you create for your own feature.</p><h3 class="part p-why">Why and when to use it</h3><p>Show a button only to users who may use it. This makes the page simpler for all others.</p><aside class="box warn"><p class="boxh">Watch out</p><p>Hiding a button is not security. A user can call your Apex method without the button. Always check the permission also in Apex, for example with <code>FeatureManagement.checkPermission('Approve_Discount')</code>.</p></aside><h3 class="part p-example">Working example</h3><figure class="code"><figcaption>customPermissions/Approve_Discount.customPermission-meta.xml</figcaption><pre><code>&lt;?xml<span class="a"> version</span>=<span class="s">&quot;1.0&quot;</span><span class="a"> encoding</span>=<span class="s">&quot;UTF-8&quot;</span>?<span class="k">&gt;</span>
+<span class="k">&lt;CustomPermission</span><span class="a"> xmlns</span>=<span class="s">&quot;http://soap.sforce.com/2006/04/metadata&quot;</span><span class="k">&gt;</span>
+    <span class="k">&lt;isLicensed</span><span class="k">&gt;</span>false<span class="k">&lt;/isLicensed</span><span class="k">&gt;</span>
+    <span class="k">&lt;label</span><span class="k">&gt;</span>Approve Discount<span class="k">&lt;/label</span><span class="k">&gt;</span>
+<span class="k">&lt;/CustomPermission</span><span class="k">&gt;</span></code></pre></figure><figure class="code"><figcaption>lwc/permissionDemo/permissionDemo.html</figcaption><pre><code><span class="k">&lt;template</span><span class="k">&gt;</span>
+    <span class="k">&lt;lightning-card</span><span class="a"> title</span>=<span class="s">&quot;User and permissions&quot;</span><span class="k">&gt;</span>
+        <span class="k">&lt;div</span><span class="a"> class</span>=<span class="s">&quot;slds-p-horizontal_medium&quot;</span><span class="k">&gt;</span>
+            <span class="k">&lt;p</span><span class="k">&gt;</span>User: <span class="d">{userName}</span><span class="k">&lt;/p</span><span class="k">&gt;</span>
+            <span class="k">&lt;lightning-button</span>
+               <span class="a"> lwc:if</span>=<span class="d">{canApprove}</span>
+               <span class="a"> label</span>=<span class="s">&quot;Approve discount&quot;</span>
+            <span class="k">&gt;</span><span class="k">&lt;/lightning-button</span><span class="k">&gt;</span>
+            <span class="k">&lt;p</span> lwc:else<span class="k">&gt;</span>You cannot approve discounts.<span class="k">&lt;/p</span><span class="k">&gt;</span>
+        <span class="k">&lt;/div</span><span class="k">&gt;</span>
+    <span class="k">&lt;/lightning-card</span><span class="k">&gt;</span>
+<span class="k">&lt;/template</span><span class="k">&gt;</span></code></pre></figure>
+<figure class="code"><figcaption>lwc/permissionDemo/permissionDemo.js</figcaption><pre><code><span class="k">import</span> { LightningElement, wire } <span class="k">from</span> <span class="s">'lwc'</span>;
+<span class="k">import</span> USER_ID <span class="k">from</span> <span class="s">'@salesforce/user/Id'</span>;
+<span class="k">import</span> CAN_APPROVE <span class="k">from</span> <span class="s">'@salesforce/customPermission/Approve_Discount'</span>;
+<span class="k">import</span> USER_NAME_FIELD <span class="k">from</span> <span class="s">'@salesforce/schema/User.Name'</span>;
+<span class="k">import</span> { getRecord, getFieldValue } <span class="k">from</span> <span class="s">'lightning/uiRecordApi'</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">class</span> PermissionDemo <span class="k">extends</span> LightningElement {
+    <span class="d">@wire</span>(getRecord, { recordId: USER_ID, fields: [USER_NAME_FIELD] })
+    user;
+
+    <span class="k">get</span> userName() {
+        <span class="k">return</span> getFieldValue(<span class="k">this</span>.user.data, USER_NAME_FIELD);
+    }
+
+    <span class="c">// The import is true, or undefined if the user does not have it</span>
+    <span class="k">get</span> canApprove() {
+        <span class="k">return</span> CAN_APPROVE === <span class="k">true</span>;
+    }
+}</code></pre></figure><h3 class="part p-output">Expected output</h3><pre class="screen">User: Asha Rao
+[Approve discount]                       with the custom permission
+You cannot approve discounts.            without it</pre><p>The permission set <code>LWC_Notes_User</code> in the code folder contains the custom permission and the access to the Apex classes.</p><h3 class="part p-vs">Standard web vs LWC</h3><p>Standard web applications ask their server which rights a user has. In LWC the import gives the answer.</p><h3 class="part p-mistakes">Common mistakes and fixes</h3><div class="tw"><table><thead><tr><th>Mistake</th><th>Fix</th></tr></thead><tbody><tr><td>Check of the profile name</td><td>Use a custom permission. Profile names can change.</td></tr><tr><td><code>CAN_APPROVE === false</code></td><td>The value is <code>undefined</code>, not <code>false</code>. Use <code>!CAN_APPROVE</code>.</td></tr><tr><td>Check only in LWC</td><td>Check in Apex too</td></tr></tbody></table></div><h3 class="part p-revise">Quick revision</h3><ul><li>Permission import = <code>true</code> or <code>undefined</code>.</li><li>UI check = comfort. Server check = security.</li></ul><h3 class="part p-practice">Practice questions</h3><ol><li>Why is a custom permission better than a profile name?</li><li>A user without the permission opens the browser tools and calls the Apex method. What must stop the user?</li></ol><h2 id="answers-for-module-11">Answers for Module 11</h2><p><strong>11.1</strong></p><ol><li><code>{ type: 'standard__recordPage', attributes: { recordId: this.recordId, actionName: 'edit' } }</code></li><li>The user can open it in a new tab, copy it and see the target. Keyboards and screen readers also support links.</li></ol><p><strong>11.2</strong></p><ol><li><code>await</code> is missing. <code>ok</code> is a promise, and a promise is truthy, so the record is always deleted.</li><li><code>variant: 'error'</code> and <code>mode: 'sticky'</code></li></ol><p><strong>11.3</strong></p><ol><li>As an option of <code>open()</code>, which sets the <code>@api</code> property with the same name.</li><li>The result is <code>undefined</code>.</li></ol><p><strong>11.4</strong></p><ol><li>An array with one object for each changed row. Each object has the key field and only the changed fields.</li><li>Add a flat field in the row, for example <code>accountName: row.Account?.Name</code>, and use it as <code>fieldName</code>.</li></ol><p><strong>11.5</strong></p><ol><li><code>{ criteria: [{ fieldPath: 'AccountId', operator: 'eq', value: this.accountId }] }</code></li><li><code>event.detail.files</code>, an array with <code>name</code> and <code>documentId</code> for each file.</li></ol><p><strong>11.6</strong></p><ol><li>The translator can change the word order.</li><li><code>lightning-formatted-date-time</code></li></ol><p><strong>11.7</strong></p><ol><li>It describes the feature, can be given with permission sets, and does not depend on a name.</li><li>The check in Apex, plus user mode for the data.</li></ol><section class="cheat" id="cheat-sheet"><h2>Module 11 cheat sheet</h2><div class="cheatcols"><div class="g"><h3>Navigation</h3><figure class="code"><pre><code><span class="k">class</span> X <span class="k">extends</span> NavigationMixin(LightningElement)
+<span class="k">this</span>[NavigationMixin.Navigate]({
+  type: <span class="s">'standard__recordPage'</span>,
+  attributes: { recordId, actionName: <span class="s">'view'</span> } });
+<span class="k">const</span> url = <span class="k">await</span>
+  <span class="k">this</span>[NavigationMixin.GenerateUrl](page);</code></pre></figure></div><div class="g"><h3>Messages</h3><figure class="code"><pre><code><span class="k">this</span>.dispatchEvent(<span class="k">new</span> ShowToastEvent({
+  title, message, variant: <span class="s">'success'</span> }));
+<span class="k">const</span> ok = <span class="k">await</span> LightningConfirm.open({
+  label, message });</code></pre></figure></div><div class="g"><h3>Modal</h3><figure class="code"><pre><code><span class="k">class</span> M <span class="k">extends</span> LightningModal {
+  <span class="d">@api</span> name;
+  save() { <span class="k">this</span>.close(<span class="k">this</span>.value); } }
+<span class="k">const</span> r = <span class="k">await</span> M.open({
+  size: <span class="s">'small'</span>, name: <span class="s">'x'</span> });</code></pre></figure><ul><li><code>undefined</code> = cancelled</li></ul></div><div class="g"><h3>Datatable</h3><figure class="code"><pre><code><span class="k">&lt;lightning-datatable</span><span class="a"> key-field</span>=<span class="s">&quot;Id&quot;</span>
+ <span class="a"> data</span>=<span class="d">{rows}</span><span class="a"> columns</span>=<span class="d">{columns}</span>
+ <span class="a"> draft-values</span>=<span class="d">{draftValues}</span>
+ <span class="a"> onsave</span>=<span class="d">{handleSave}</span><span class="a"> onsort</span>=<span class="d">{handleSort}</span>
+ <span class="a"> onrowaction</span>=<span class="d">{handleRowAction}</span><span class="k">&gt;</span>
+<span class="k">&lt;/lightning-datatable</span><span class="k">&gt;</span></code></pre></figure><ul><li><code>event.detail.draftValues</code></li><li><code>event.detail.action.name</code>, <code>event.detail.row</code></li></ul></div><div class="g"><h3>Imports</h3><div class="tw"><table><thead><tr><th>Module</th><th>Value</th></tr></thead><tbody><tr><td><code>@salesforce/label/c.X</code></td><td>Label</td></tr><tr><td><code>@salesforce/i18n/locale</code></td><td>Locale</td></tr><tr><td><code>@salesforce/user/Id</code></td><td>User ID</td></tr><tr><td><code>@salesforce/customPermission/X</code></td><td><code>true</code> or <code>undefined</code></td></tr></tbody></table></div></div></div></section><nav class="pager" aria-label="Previous and next"><a href="10-apex-graphql.html">← Module 10: Data with Apex and GraphQL</a><a href="12-platform-integration.html">Module 12: Platform integration →</a></nav></main></body></html>

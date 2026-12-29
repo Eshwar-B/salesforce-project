@@ -1,0 +1,16 @@
+.toolbar {
+    display: flex; /* children go in a row */
+    align-items: center; /* center them from top to bottom */
+    gap: 1rem; /* space between them */
+    flex-wrap: wrap; /* move to a new line on a narrow screen */
+}
+
+.title {
+    flex: 1; /* take all free space, and push the actions to the right */
+    font-size: 1.25rem;
+}
+
+.actions {
+    display: flex;
+    gap: 0.5rem;
+}

@@ -1,0 +1,17 @@
+<template>
+    <lightning-card title="Order status">
+        <div class="slds-p-horizontal_medium">
+            <!-- Only one of the three branches exists in the DOM -->
+            <template lwc:if={isLoading}>
+                <p>Loading...</p>
+            </template>
+            <template lwc:elseif={isShipped}>
+                <p>Your order is on its way.</p>
+            </template>
+            <template lwc:else>
+                <p>Your order is being prepared.</p>
+            </template>
+            <lightning-button label="Next step" onclick={handleNext}></lightning-button>
+        </div>
+    </lightning-card>
+</template>

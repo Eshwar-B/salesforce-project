@@ -1,0 +1,20 @@
+/* The number of columns depends on the width of the container.
+   Each column is at least 10rem wide. */
+.tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: 1rem;
+}
+
+.tile {
+    border: 1px solid #c9c9c9;
+    border-radius: 0.25rem;
+    padding: 1rem;
+}
+
+/* A media query looks at the width of the browser window */
+@media (max-width: 480px) {
+    .tile {
+        padding: 0.5rem;
+    }
+}

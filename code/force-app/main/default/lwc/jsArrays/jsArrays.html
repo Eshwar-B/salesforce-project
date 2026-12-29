@@ -1,0 +1,12 @@
+<template>
+    <lightning-card title="Open opportunities">
+        <div class="slds-p-horizontal_medium">
+            <template for:each={openDeals} for:item="deal">
+                <p key={deal.id}>{deal.label}</p>
+            </template>
+            <p>Total open: {totalOpen}</p>
+            <p>First big deal: {firstBigDealName}</p>
+            <p>Any lost? {hasLostDeal}</p>
+        </div>
+    </lightning-card>
+</template>

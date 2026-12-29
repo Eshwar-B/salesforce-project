@@ -1,0 +1,16 @@
+<template>
+    <div class="slds-grid slds-grid_vertical-align-center">
+        <lightning-button-icon
+            icon-name="utility:dash"
+            alternative-text="Less"
+            onclick={handleLess}
+            disabled={isMinimum}
+        ></lightning-button-icon>
+        <span class="slds-p-horizontal_small" aria-live="polite">{quantity}</span>
+        <lightning-button-icon
+            icon-name="utility:add"
+            alternative-text="More"
+            onclick={handleMore}
+        ></lightning-button-icon>
+    </div>
+</template>

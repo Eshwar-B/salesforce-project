@@ -1,0 +1,12 @@
+<template>
+    <lightning-card title="Scoped slot">
+        <div class="slds-p-horizontal_medium">
+            <!-- The parent decides how each item looks -->
+            <c-data-list items={cities}>
+                <template lwc:slot-data="city">
+                    <p><strong>{city.name}</strong> ({city.country})</p>
+                </template>
+            </c-data-list>
+        </div>
+    </lightning-card>
+</template>

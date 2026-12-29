@@ -1,0 +1,19 @@
+<template>
+    <lightning-card title="Data binding">
+        <div class="slds-p-horizontal_medium">
+            <!-- Text binding -->
+            <p>Product: {product.name}</p>
+            <p>Total: {total}</p>
+
+            <!-- Attribute binding: no quotes around a simple {property} -->
+            <a href={helpUrl} title={helpTitle}>Help</a>
+
+            <!-- Event binding -->
+            <lightning-button
+                label="Add one"
+                onclick={handleAdd}
+                disabled={isMaxReached}
+            ></lightning-button>
+        </div>
+    </lightning-card>
+</template>

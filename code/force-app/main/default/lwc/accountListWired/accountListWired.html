@@ -1,0 +1,27 @@
+<template>
+    <lightning-card title="Accounts from wired Apex">
+        <lightning-button slot="actions" label="Refresh" onclick={handleRefresh}></lightning-button>
+        <div class="slds-p-horizontal_medium">
+            <template lwc:if={hasAccounts}>
+                <ul>
+                    <template for:each={accounts} for:item="account">
+                        <li key={account.Id}>
+                            {account.Name}
+                            <lightning-button
+                                label="Mark as hot"
+                                data-id={account.Id}
+                                onclick={handleHot}
+                            ></lightning-button>
+                        </li>
+                    </template>
+                </ul>
+            </template>
+            <template lwc:elseif={error}>
+                <c-error-panel errors={error}></c-error-panel>
+            </template>
+            <template lwc:elseif={isEmpty}>
+                <p>No accounts found.</p>
+            </template>
+        </div>
+    </lightning-card>
+</template>

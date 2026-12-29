@@ -1,0 +1,44 @@
+<template>
+    <lightning-card title="Feedback">
+        <div class="slds-p-horizontal_medium">
+            <lightning-input
+                name="fullName"
+                label="Full name"
+                required
+                value={form.fullName}
+                onchange={handleChange}
+            ></lightning-input>
+            <lightning-input
+                name="email"
+                type="email"
+                label="Email"
+                value={form.email}
+                onchange={handleChange}
+            ></lightning-input>
+            <lightning-combobox
+                name="topic"
+                label="Topic"
+                required
+                options={topicOptions}
+                value={form.topic}
+                onchange={handleChange}
+            ></lightning-combobox>
+            <lightning-input
+                name="agree"
+                type="checkbox"
+                label="You may contact me"
+                checked={form.agree}
+                onchange={handleChange}
+            ></lightning-input>
+
+            <div class="slds-m-top_medium">
+                <lightning-button
+                    variant="brand"
+                    label="Send"
+                    onclick={handleSend}
+                ></lightning-button>
+            </div>
+            <p class="slds-m-top_small" role="status">{message}</p>
+        </div>
+    </lightning-card>
+</template>

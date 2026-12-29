@@ -1,0 +1,13 @@
+<template>
+    <lightning-card title="Hello World" icon-name="standard:user">
+        <div class="slds-p-horizontal_medium">
+            <!-- {greeting} is replaced by the value of the greeting getter -->
+            <p class="message">{greeting}</p>
+            <lightning-input
+                label="Your name"
+                value={name}
+                onchange={handleNameChange}
+            ></lightning-input>
+        </div>
+    </lightning-card>
+</template>

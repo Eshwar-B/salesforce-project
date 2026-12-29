@@ -1,0 +1,14 @@
+/* Changes the parent paragraph only. The child paragraph is protected. */
+p {
+    color: #a32a22;
+}
+
+/* A custom property does pass into the child */
+.themed {
+    --scope-child-color: #0b5cab;
+}
+
+/* The parent owns the slotted content, so the parent styles it */
+em {
+    font-weight: 700;
+}

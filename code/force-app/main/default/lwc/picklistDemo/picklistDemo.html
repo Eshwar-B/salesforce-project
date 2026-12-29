@@ -1,0 +1,14 @@
+<template>
+    <lightning-card title="Object info and picklist">
+        <div class="slds-p-horizontal_medium">
+            <p>Label of the field: {industryLabel}</p>
+            <lightning-combobox
+                label="Industry"
+                options={industryOptions}
+                value={industry}
+                placeholder="Choose an industry"
+                onchange={handleChange}
+            ></lightning-combobox>
+        </div>
+    </lightning-card>
+</template>

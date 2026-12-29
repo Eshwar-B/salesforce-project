@@ -1,0 +1,11 @@
+<template>
+    <lightning-card title="Console tabs">
+        <div class="slds-p-horizontal_medium">
+            <p lwc:if={isNotConsole}>This app has no console navigation.</p>
+            <template lwc:else>
+                <lightning-button label="Rename this tab" onclick={handleRename}></lightning-button>
+                <lightning-button label="Close this tab" onclick={handleClose}></lightning-button>
+            </template>
+        </div>
+    </lightning-card>
+</template>

@@ -1,0 +1,11 @@
+<template>
+    <lightning-card title="Navigation">
+        <div class="slds-p-horizontal_medium">
+            <lightning-button label="Open record" onclick={openRecord}></lightning-button>
+            <lightning-button label="New contact" onclick={newContact}></lightning-button>
+            <lightning-button label="Account list" onclick={openList}></lightning-button>
+            <lightning-button label="Salesforce help" onclick={openWebPage}></lightning-button>
+            <p lwc:if={recordUrl}><a href={recordUrl}>Link to this record</a></p>
+        </div>
+    </lightning-card>
+</template>

@@ -1,0 +1,11 @@
+<template>
+    <lightning-card title="Objects">
+        <div class="slds-p-horizontal_medium">
+            <p>{contact.name}, {contact.address.city}</p>
+            <template for:each={rows} for:item="row">
+                <p key={row.key}>{row.key}: {row.value}</p>
+            </template>
+            <lightning-button label="Move to Pune" onclick={handleMove}></lightning-button>
+        </div>
+    </lightning-card>
+</template>

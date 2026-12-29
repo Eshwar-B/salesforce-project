@@ -1,0 +1,14 @@
+<template>
+    <fieldset class="slds-form-element">
+        <legend class="slds-form-element__legend">{label}</legend>
+        <lightning-radio-group
+            name="rating"
+            label={label}
+            variant="label-hidden"
+            type="button"
+            options={options}
+            value={selected}
+            onchange={handleChange}
+        ></lightning-radio-group>
+    </fieldset>
+</template>

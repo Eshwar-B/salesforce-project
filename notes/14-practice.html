@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Module 14: Practice | LWC Notes</title><style>:root{--ink:#1a2530;--soft:#51606e;--line:#d8dfe6;--paper:#fff;--wash:#f4f7fa;--blue:#0b5cab;--blue-w:#e9f2fb;--green:#1f6b45;--green-w:#eaf6ef;--amber:#8a5300;--amber-w:#fdf4e3;--red:#a32a22;--red-w:#fdeeec;--violet:#5b3fa0;--violet-w:#f2eefb}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:1rem}
+body{margin:0;color:var(--ink);background:var(--paper);font:16.5px/1.65 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;display:grid;grid-template-columns:290px minmax(0,1fr)}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:#fff;padding:8px;z-index:9}
+.side{position:sticky;top:0;height:100vh;overflow:auto;background:var(--wash);border-right:1px solid var(--line);padding:20px 16px;font-size:14px;line-height:1.4}
+.brand{font-weight:700;font-size:18px;margin:0 0 12px}.side ul,.side ol{list-style:none;margin:0;padding:0}.side li{margin:2px 0}.side a{display:block;color:var(--soft);text-decoration:none;padding:5px 8px;border-radius:6px}
+.side a:hover{background:#e6ecf2;color:var(--ink)}.side .on>a{background:var(--blue);color:#fff;font-weight:600}.side ol{margin:4px 0 8px 10px;border-left:2px solid var(--line);padding-left:6px}.side ol a{padding:3px 8px;font-size:13px}
+main{max-width:900px;width:100%;padding:36px 44px 80px;margin:0 auto}
+h1{font-size:34px;line-height:1.2;margin:0 0 18px;letter-spacing:-.01em}h2{font-size:26px;line-height:1.25;margin:64px 0 12px;padding-top:18px;border-top:3px solid var(--ink)}
+h3{font-size:19px;margin:30px 0 8px}h4{font-size:16.5px;margin:22px 0 6px}p{margin:0 0 14px}li{margin:4px 0}a{color:var(--blue)}
+h3.part{display:flex;align-items:center;gap:10px;color:var(--blue)}h3.p-output{color:var(--green)}h3.p-mistakes{color:var(--red)}h3.p-revise,h3.p-practice{color:var(--violet)}
+code{font:.9em "Cascadia Code",Consolas,ui-monospace,monospace;background:#eef2f6;padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.code{margin:14px 0 18px;border:1px solid var(--line);border-radius:8px;overflow:hidden}.code figcaption{background:#e9eef3;font:600 13px "Cascadia Code",Consolas,monospace;padding:7px 14px;border-bottom:1px solid var(--line)}
+pre{margin:0;overflow:auto;padding:14px 16px;background:#fbfcfd;font:13.6px/1.55 "Cascadia Code",Consolas,ui-monospace,monospace;tab-size:4}pre code{background:none;padding:0;font:inherit;overflow-wrap:normal}
+.c{color:#5f7182;font-style:italic}.s{color:#1d6b3f}.k{color:#0b5cab}.d{color:#8a3ea0}.n{color:#a04a00}.a{color:#8a5300}
+pre.screen{border:1px solid #b9dcc8;background:var(--green-w);border-radius:8px;margin:10px 0 18px;white-space:pre-wrap}
+.tw{overflow-x:auto;margin:14px 0 20px}table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.5}th,td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}th{background:var(--wash);font-weight:650}
+.box{border:1px solid var(--line);border-left:5px solid var(--blue);background:var(--blue-w);border-radius:6px;padding:12px 16px;margin:18px 0}.box p:last-child,.box ul:last-child{margin-bottom:0}.boxh{font-weight:700;margin:0 0 4px!important;font-size:14.5px}
+.box.old{border-left-color:#77808a;background:#f3f4f6}.box.beta{border-left-color:var(--violet);background:var(--violet-w)}.box.warn{border-left-color:var(--red);background:var(--red-w)}.box.tip,.box.fact{border-left-color:var(--green);background:var(--green-w)}.box.unv{border-left-color:var(--amber);background:var(--amber-w)}
+.diagram{overflow-x:auto;margin:10px 0 20px;padding:12px;border:1px solid var(--line);border-radius:8px;background:#fff;text-align:center}.diagram svg{max-width:100%;height:auto;min-width:min(100%,420px)}.dcap{font-weight:600;margin:14px 0 4px}
+.bx{fill:var(--blue-w);stroke:#6f9fcd;stroke-width:1.3}.bx.l1{fill:#fff}.bx.l2{fill:var(--green-w);stroke:#7fb598}.bx.l3{fill:var(--amber-w);stroke:#d2a963}.nt{fill:var(--amber-w);stroke:#d2a963}.ln{stroke:#3c5062;stroke-width:1.5}.life{stroke:#a9b6c2;stroke-width:1.2;stroke-dasharray:4 4}.ahead{fill:#3c5062}
+.diagram text{font:14px "Segoe UI",system-ui,sans-serif;fill:var(--ink)}.diagram .tt{font-weight:650}.diagram .dt{font-size:13px;fill:#3f4e5c}.diagram .lab{font-size:13px;fill:#28465f}.diagram .halo{paint-order:stroke;stroke:#fff;stroke-width:4px}
+math{font-size:1.15em;margin:14px 0;display:block;overflow-x:auto}
+.demo{border:1px dashed #9fb0bf;border-radius:8px;padding:12px;margin:12px 0;background:#fff}.demo b{background:var(--blue);color:#fff;padding:8px 12px;border-radius:5px;font-size:14px;text-align:center}
+.pager{display:flex;justify-content:space-between;gap:20px;margin-top:60px;border-top:1px solid var(--line);padding-top:18px}
+.cheat{margin-top:64px;border:2px solid var(--ink);border-radius:10px;padding:4px 22px 18px}.cheat h2{border:0;margin:14px 0 8px;padding:0}.cheatcols{columns:2;column-gap:26px;font-size:14px;line-height:1.45}.cheatcols>*,.cheatcols .g>*{break-inside:avoid}.cheatcols .g{margin-bottom:10px}.cheatcols h3{font-size:15.5px;margin:12px 0 4px;color:var(--blue)}.cheatcols ul{padding-left:18px;margin:0 0 8px}.cheatcols table{font-size:13px}.cheatcols th,.cheatcols td{padding:4px 7px}.cheatcols .tw{margin:6px 0 10px}.cheatcols pre{font-size:12px;padding:8px 10px;white-space:pre-wrap}.cheatcols .code{margin:6px 0 10px}
+@media(max-width:900px){body{display:block}.side{position:static;height:auto;max-height:240px}main{padding:24px 18px 60px}.cheatcols{columns:1}}
+@media print{body{display:block;font-size:10.5pt}.side,.pager,.skip{display:none}main{max-width:none;padding:0}h2,h3{break-after:avoid}.code,.box,.diagram,tr{break-inside:avoid}pre{white-space:pre-wrap;font-size:8.5pt}.cheat{break-before:page;border-width:1px;padding:0 12px}.cheatcols{font-size:8pt;line-height:1.3;columns:2}.cheatcols pre{font-size:7.2pt}}
+code,pre,figcaption{font-variant-ligatures:none}
+@media screen and (min-width:900px){main table:not(.cheat table) td:first-child code{white-space:nowrap;overflow-wrap:normal;word-break:normal}}
+</style></head>
+<body><a class="skip" href="#main">Skip to content</a><nav class="side" aria-label="Modules"><p class="brand">LWC Notes</p><ul><li><a href="index.html">LWC Notes: Roadmap</a></li><li><a href="01-setup.html">1. Setup and first component</a></li><li><a href="02-html.html">2. HTML for LWC</a></li><li><a href="03-javascript-1.html">3. JavaScript for LWC, part 1</a></li><li><a href="04-javascript-2.html">4. JavaScript for LWC, part 2</a></li><li><a href="05-css.html">5. CSS for LWC</a></li><li><a href="06-slds.html">6. SLDS and base components</a></li><li><a href="07-core.html">7. LWC core</a></li><li><a href="08-communication.html">8. Communication between components</a></li><li><a href="09-lds.html">9. Data with Lightning Data Service</a></li><li><a href="10-apex-graphql.html">10. Data with Apex and GraphQL</a></li><li><a href="11-platform-ui.html">11. Platform user interface</a></li><li><a href="12-platform-integration.html">12. Platform integration</a></li><li><a href="13-quality.html">13. Quality</a></li><li class="on"><a href="14-practice.html">14. Practice</a><ol><li><a href="#14-1-common-mistakes-symptom-reason-fix">14.1 Common mistakes: symptom, reason, fix</a></li><li><a href="#14-2-real-project-scenarios">14.2 Real project scenarios</a></li><li><a href="#14-3-interview-questions">14.3 Interview questions</a></li><li><a href="#14-4-mini-project-1-contact-manager">14.4 Mini project 1: Contact Manager</a></li><li><a href="#14-5-mini-project-2-opportunity-board">14.5 Mini project 2: Opportunity Board</a></li><li><a href="#14-6-three-more-projects">14.6 Three more projects</a></li><li><a href="#answers-for-module-14">Answers for Module 14</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li></ol></li><li><a href="15-aura.html">15. Aura for LWC developers</a></li><li><a href="16-master-cheat-sheet.html">Master cheat sheet</a></li><li><a href="17-skills-checklist.html">Final skills checklist</a></li><li><a href="18-sources.html">Sources and verification</a></li></ul></nav>
+<main id="main"><h1 id="module-14-practice">Module 14: Practice</h1><p>Reading is not enough. In this module you find errors, solve typical project tasks, prepare for interviews and build two complete applications.</p><h2 id="14-1-common-mistakes-symptom-reason-fix">14.1 Common mistakes: symptom, reason, fix</h2><h3 class="part p-what">What it is</h3><p>This table collects the errors that developers meet most often. Start with what you see on the screen.</p><h3 class="part p-example">Working example</h3><p><strong>Template and rendering</strong></p><div class="tw"><table><thead><tr><th>You see</th><th>Reason</th><th>Fix</th></tr></thead><tbody><tr><td>Deployment error: &quot;Missing key&quot;</td><td>No <code>key</code> in a loop</td><td><code>key={item.id}</code> on the first element</td></tr><tr><td><code>{item.name}</code> is empty</td><td>Wrong path, for example Apex data and UI API data mixed</td><td>Apex: <code>row.Name</code>. UI API: <code>row.fields.Name.value</code>.</td></tr><tr><td>Value changes in the code, but not on the screen</td><td>The object was changed inside</td><td>New object: <code>{ ...this.row, x: 1 }</code></td></tr><tr><td><code>lwc:if={count &gt; 0}</code> is refused</td><td>Only simple expressions are allowed in this directive</td><td>Getter <code>hasItems</code></td></tr><tr><td>Error LWC1055: &quot;All attributes name should be all lowercase&quot;</td><td>camelCase attribute in the template, <code>maxRows={x}</code></td><td><code>max-rows={x}</code> for the property <code>maxRows</code></td></tr><tr><td>Text &quot;undefined&quot; on the page</td><td>Data is not loaded</td><td><code>lwc:if={data}</code> around it</td></tr></tbody></table></div><p><strong>JavaScript</strong></p><div class="tw"><table><thead><tr><th>You see</th><th>Reason</th><th>Fix</th></tr></thead><tbody><tr><td>&quot;Cannot read properties of undefined&quot;</td><td>The object before the dot does not exist yet</td><td><code>?.</code> or <code>lwc:if</code></td></tr><tr><td><code>this</code> is undefined in a callback</td><td><code>function () {}</code> was used</td><td>Arrow function</td></tr><tr><td><code>[object Promise]</code></td><td><code>await</code> is missing</td><td><code>await</code></td></tr><tr><td>&quot;Invalid mutation: ... is read-only&quot; or &quot;'set' on proxy&quot;</td><td>Change of <code>@api</code> or wire data</td><td>Copy first</td></tr><tr><td><code>5 + '5'</code> gives <code>55</code></td><td>Value of an input is text</td><td><code>Number(value)</code></td></tr><tr><td><code>[10, 9, 1].sort()</code> is wrong</td><td>It sorts as text</td><td><code>.sort((a, b) =&gt; a - b)</code></td></tr></tbody></table></div><p><strong>Data</strong></p><div class="tw"><table><thead><tr><th>You see</th><th>Reason</th><th>Fix</th></tr></thead><tbody><tr><td>Wire never runs</td><td>A <code>$</code> parameter is <code>undefined</code></td><td>Check <code>recordId</code>, use <code>null</code> for optional values</td></tr><tr><td>Old data after saving with Apex</td><td>The cache does not know the change</td><td><code>refreshApex</code> or <code>notifyRecordUpdateAvailable</code></td></tr><tr><td>Apex parameter is <code>null</code></td><td>Different names</td><td><code>{ accountId: this.recordId }</code> as in Apex</td></tr><tr><td>&quot;Limit Exceeded&quot; or &quot;Too many DML statements&quot; with <code>cacheable=true</code></td><td>DML is not allowed there</td><td>Remove <code>cacheable=true</code>, call imperatively</td></tr><tr><td>&quot;You do not have access to the Apex class&quot;</td><td>Permission is missing</td><td>Permission set</td></tr></tbody></table></div><p><strong>Events and page</strong></p><div class="tw"><table><thead><tr><th>You see</th><th>Reason</th><th>Fix</th></tr></thead><tbody><tr><td>Parent does not hear the event</td><td>Name has capital letters, or the listener has another name</td><td><code>rowselect</code> and <code>onrowselect</code></td></tr><tr><td>Error LWC1208: &quot;Template expression doesn't allow CallExpression&quot;</td><td><code>onclick={handleClick()}</code> calls the function</td><td>Without brackets: <code>onclick={handleClick}</code>. Send values with <code>data-id</code>.</td></tr><tr><td><code>event.target.dataset.id</code> is <code>undefined</code></td><td>The click was on an icon inside the button</td><td><code>event.currentTarget.dataset.id</code></td></tr><tr><td>CSS has no effect on a base component</td><td>Shadow DOM</td><td>Styling hooks, <code>class</code> with SLDS utilities</td></tr><tr><td>Component is not in App Builder</td><td>XML</td><td><code>isExposed</code>, target, deployment</td></tr></tbody></table></div><h3 class="part p-practice">Practice questions</h3><p>Find the errors. Each piece of code has one or more.</p><p><strong>A</strong></p><figure class="code"><pre><code><span class="k">&lt;template</span><span class="a"> for:each</span>=<span class="d">{accounts}</span><span class="a"> for:item</span>=<span class="s">&quot;acc&quot;</span><span class="k">&gt;</span>
+    <span class="k">&lt;li</span><span class="a"> onclick</span>=<span class="d">{handleClick(acc.Id)}</span><span class="k">&gt;</span><span class="d">{acc.Name}</span><span class="k">&lt;/li</span><span class="k">&gt;</span>
+<span class="k">&lt;/template</span><span class="k">&gt;</span></code></pre></figure><p><strong>B</strong></p><figure class="code"><pre><code><span class="d">@wire</span>(getContacts, { accountId: <span class="s">'recordId'</span> })
+wiredContacts({ data, error }) {
+    data.forEach((c) =&gt; { c.selected = <span class="k">false</span>; });
+    <span class="k">this</span>.contacts = data;
+}</code></pre></figure><p><strong>C</strong></p><figure class="code"><pre><code>handleSave() {
+    <span class="k">try</span> {
+        saveOrder({ order: <span class="k">this</span>.order });
+        <span class="k">this</span>.showToast(<span class="s">'Saved'</span>);
+    } <span class="k">catch</span> (error) {
+        <span class="k">this</span>.error = error;
+    }
+}</code></pre></figure><p><strong>D</strong></p><figure class="code"><pre><code><span class="k">this</span>.dispatchEvent(<span class="k">new</span> CustomEvent(<span class="s">'rowSelected'</span>, { recordId: <span class="k">this</span>.recordId }));</code></pre></figure><h2 id="14-2-real-project-scenarios">14.2 Real project scenarios</h2><h3 class="part p-what">What it is</h3><p>These are typical tasks from projects. First think about your own solution for two minutes. Then read the suggestion.</p><h3 class="part p-example">Working example</h3><p><strong>1. &quot;Show the open cases of the customer on the account page, and refresh when an agent closes one.&quot;</strong></p><p><code>c-open-cases</code> on the Account record page. GraphQL or <code>getRelatedListRecords</code> for reading. <code>updateRecord</code> for closing, then <code>refresh()</code> from the wire. If agents work in several tabs, add a refresh handler.</p><p><strong>2. &quot;Users must enter an order with 1 to 50 lines and save everything at once.&quot;</strong></p><p>Lines live as an array in the parent. Each line is a child component with property down and event up. Save with <em>one</em> Apex method: <code>saveOrder(Order__c order, List&lt;Order_Line__c&gt; lines)</code>. One transaction means that all lines are saved, or none.</p><p><strong>3. &quot;The list has 40,000 records. The page is very slow.&quot;</strong></p><p>Never load everything. Filter on the server, load 50 rows, and load more with the last ID (topic 13.7). Fields in the filter should have an index.</p><p><strong>4. &quot;Two components on the console page must show the same selected contact.&quot;</strong></p><p>They are separate, so use LMS. Decide if messages must reach other tabs (<code>APPLICATION_SCOPE</code>) or not.</p><p><strong>5. &quot;A wizard with four steps. The user can go back without losing data.&quot;</strong></p><p>If admins must change the steps: Screen Flow with your LWCs. If not: a parent component keeps the data object and the step number, and shows the steps with <code>lwc:if</code> and <code>lwc:elseif</code>. The data lives in the parent, because <code>lwc:if</code> removes the hidden steps.</p><p><strong>6. &quot;Show the weather at the customer's address.&quot;</strong></p><p>Apex callout with a Named Credential, because the API needs a key. A cacheable method allows <code>@wire</code>. Show an error text if the service is not available, and keep the rest of the page working.</p><p><strong>7. &quot;The same address form is needed in Salesforce, in a flow and in the partner site.&quot;</strong></p><p>One presentation component without data access: properties in, events out. Three small containers use it, one for each place.</p><p><strong>8. &quot;Managers may approve discounts, others may only see them.&quot;</strong></p><p>Custom permission. LWC imports it to show the button. Apex checks it again with <code>FeatureManagement.checkPermission</code>.</p><p><strong>9. &quot;The import of 5,000 rows takes minutes. The user wants to see the progress.&quot;</strong></p><p>Apex starts a Batch or Queueable job and returns the job ID. The job publishes a platform event for each part. The component subscribes with <code>lightning/empApi</code> and shows a progress bar.</p><p><strong>10. &quot;An old Aura page has 3,000 lines. New features are needed every month.&quot;</strong></p><p>Do not rewrite everything. Build each new part as LWC inside the Aura page. Replace the old parts one by one, starting with the leaves (topic 15.5).</p><h3 class="part p-practice">Practice questions</h3><ol><li>A customer wants a file upload that saves files at a new case, but the case does not exist yet. What do you suggest?</li><li>A list must update when <em>another user</em> changes a record. Which technology helps?</li></ol><h2 id="14-3-interview-questions">14.3 Interview questions</h2><h3 class="part p-what">What it is</h3><p>The questions are ordered by level. Say your answer aloud before you open it. A good answer has three parts: definition, reason, example from your work.</p><h3 class="part p-example">Working example</h3><p><strong>Basic</strong></p><details><summary>1. What is LWC, and why did Salesforce create it?</summary><p>LWC is a framework for user interface components, based on web standards such as custom elements, templates, shadow DOM and modules. Browsers now support these natively, so less framework code is needed than in Aura. It is faster, and general JavaScript knowledge can be used.</p></details><details><summary>2. Which files does a component have?</summary><p>An HTML template, a JavaScript class, an XML configuration file, and optionally CSS, SVG for the icon and a folder with tests.</p></details><details><summary>3. Explain @api, @wire and @track.</summary><p>@api makes a property or method public. @wire connects an adapter or an Apex method and delivers data and errors. @track observes changes inside an object or array. Normal fields are reactive without a decorator, so @track is rarely needed.</p></details><details><summary>4. What is reactivity?</summary><p>If a field that is used in the template gets a new value, the component renders again. For objects and arrays, a new reference is needed, or @track.</p></details><details><summary>5. Name the lifecycle hooks in order.</summary><p>constructor, connectedCallback, render, renderedCallback, disconnectedCallback, and errorCallback for errors of descendants. For parent and child: parent connected, child connected, child rendered, parent rendered.</p></details><details><summary>6. connectedCallback or renderedCallback?</summary><p>connectedCallback runs when the component is added to the page, normally once: load data, subscribe. The template does not exist yet. renderedCallback runs after every rendering: work with the DOM, always with a flag if it should happen once.</p></details><details><summary>7. How do components communicate?</summary><p>Parent to child: property or public method. Child to parent: custom event. Separate components: Lightning Message Service. Many readers in one tree: state manager.</p></details><details><summary>8. Why does a list need a key?</summary><p>LWC uses it to find out which rows are new, changed or removed. It must be unique and stable, so the index is not allowed.</p></details><details><summary>9. What is shadow DOM?</summary><p>The inner HTML of a component is separated from the page. CSS and querySelector from outside do not reach it. LWC uses synthetic shadow by default in Lightning Experience.</p></details><details><summary>10. lwc:if or if:true?</summary><p>lwc:if with lwc:elseif and lwc:else is the current way. if:true and if:false are the old directives, are no longer recommended, and may be removed in the future.</p></details><details><summary>11. How do you get the ID of the current record?</summary><p>With @api recordId on a record page. objectApiName works in the same way.</p></details><details><summary>12. let, const or var?</summary><p>const by default, let if the value is assigned again, var never, because it ignores blocks.</p></details><details><summary>13. == or ===?</summary><p>=== compares value and type. == changes types first, which causes surprises such as 0 == ''.</p></details><p><strong>Intermediate</strong></p><details><summary>14. Wire or imperative Apex?</summary><p>Wire for reading data at the start and when parameters change; the method must be cacheable. Imperative for changes, for actions of the user, and when I need control over the time.</p></details><details><summary>15. Why does the wire not run?</summary><p>Most often a reactive parameter is undefined. Other reasons: the $ is missing, or the Apex method is not cacheable.</p></details><details><summary>16. How do you refresh data?</summary><p>LDS functions update the cache automatically. For wired Apex: refreshApex with the complete wire result. If Apex changed a record that LDS shows: notifyRecordUpdateAvailable. For the standard page: RefreshEvent. For GraphQL: the refresh function of the wire result.</p></details><details><summary>17. What is Lightning Data Service?</summary><p>The data layer of Lightning with a shared cache. It checks permissions and keeps components consistent. Record forms, getRecord, createRecord and the GraphQL adapter use it.</p></details><details><summary>18. bubbles and composed?</summary><p>bubbles lets the event move up in the DOM. composed lets it cross shadow borders. Both are false by default. I start with the default, because it gives a clear contract.</p></details><details><summary>19. event.target or event.currentTarget?</summary><p>target is the element where the event started. currentTarget is the element with the listener. For data attributes on a button with an icon, currentTarget is safe.</p></details><details><summary>20. How do you call a child method?</summary><p>The child has a method with @api. The parent gets the element with lwc:ref and calls this.refs.child.method().</p></details><details><summary>21. Can a child change an @api property?</summary><p>It should not. Objects from the parent are read-only. The child sends an event, and the parent changes the data.</p></details><details><summary>22. What are slots?</summary><p>Places in the child template where the parent puts its own markup. There is one default slot and any number of named slots.</p></details><details><summary>23. How do you share code between components?</summary><p>With a module component that has only a JavaScript file and exports functions: import { x } from 'c/utils'.</p></details><details><summary>24. How do you use a third-party library?</summary><p>Upload it as a static resource, load it with loadScript in renderedCallback with a flag, and give it an element with lwc:dom="manual". It must be IIFE or UMD.</p></details><details><summary>25. How do you style a base component?</summary><p>With variants, SLDS utility classes on the component, and styling hooks. Normal CSS selectors do not reach its shadow DOM.</p></details><details><summary>26. How do you make a modal?</summary><p>A component that extends LightningModal. The parent opens it with open() and waits for the result of the promise.</p></details><details><summary>27. How do you validate a form?</summary><p>Collect the inputs, call reportValidity() on each one, use setCustomValidity for own rules, and check again on the server.</p></details><details><summary>28. What is a promise? What does async/await do?</summary><p>A promise is an object for a result that comes later. await waits for it inside an async function without blocking the browser. Errors are handled with try and catch.</p></details><details><summary>29. How do you load two things in parallel?</summary><p>await Promise.all([a(), b()]). It fails when one of them fails. Promise.allSettled gives all results.</p></details><details><summary>30. Explain the spread operator.</summary><p>It copies the content of an array or object into a new one: [...rows, newRow] or { ...row, name: 'x' }. In LWC it creates the new reference that starts a rendering. The copy is shallow.</p></details><p><strong>Advanced</strong></p><details><summary>31. LWS or Locker?</summary><p>Both separate namespaces. Locker wraps objects in secure versions. LWS runs each namespace in its own sandbox. It is faster, supports more libraries and allows imports from other namespaces.</p></details><details><summary>32. How do you secure an @AuraEnabled method?</summary><p>with sharing, user mode for SOQL and DML, a check of the parameters and of custom permissions, bind variables, and clear error texts. From API 67.0, user mode and with sharing are the default.</p></details><details><summary>33. How do you improve a slow page?</summary><p>I measure first. Then: fewer server calls with a shared cache, fewer fields and rows, content created only when visible, no work in renderedCallback, small libraries.</p></details><details><summary>34. What does errorCallback catch?</summary><p>Errors of descendants in lifecycle hooks, in rendering and in handlers of the template. It does not catch errors after an await, in timers, or in handlers added with addEventListener.</p></details><details><summary>35. When do you use GraphQL?</summary><p>For several objects or nested records in one request, with filters and exact fields, without Apex. Mutations are possible with executeMutation. For one record, getRecord is simpler.</p></details><details><summary>36. What is a state manager?</summary><p>A module made with defineState that contains atoms, computed values and actions. A provider component creates it, and components below read it with fromContext. It is generally available since Summer '26.</p></details><details><summary>37. Light DOM: when and why?</summary><p>When styles or libraries must reach the inside, mostly in sites. The component loses its protection, so it is not for sensitive data.</p></details><details><summary>38. How do you create components dynamically?</summary><p>With &lt;lwc:component lwc:is={constructor}&gt; and import(). It needs the capability lightning__dynamicComponent and LWS. It is useful if the component is known only at runtime.</p></details><details><summary>39. How do you test a wire?</summary><p>In Jest, the adapter is a test adapter. I emit data or an error, wait for the rendering, and check the DOM.</p></details><details><summary>40. How does an LWC work in a flow?</summary><p>Target lightning__FlowScreen, properties in the XML, FlowAttributeChangeEvent to send values, and validate() for errors. For actions without a screen: lightning__FlowAction with invoke().</p></details><details><summary>41. How do you handle an answer that arrives too late?</summary><p>I give each request a number and ignore answers that do not belong to the last one. In addition, I use a debounce.</p></details><details><summary>42. Can LWC contain Aura?</summary><p>No, only the reverse. Separate components communicate with LMS.</p></details><details><summary>43. How do you save many records from a datatable?</summary><p>I send the draft values to one Apex method that updates a list in one transaction. Then I clear the draft values and refresh. One updateRecord for each row is good only for a few rows.</p></details><details><summary>44. How do you make a component accessible?</summary><p>Real buttons and labels, keyboard operation, visible focus, enough contrast, aria-live for changes, and a check with the keyboard, a screen reader and automatic tests.</p></details><details><summary>45. What happens if two components on a page use getRecord for the same record?</summary><p>LDS joins the requests and uses one cache entry. If one component updates the record, the other one also gets the new value.</p></details><h3 class="part p-practice">Practice questions</h3><p>Prepare three stories from your own projects:</p><ol><li>A difficult error: how did you find it?</li><li>A design decision: which solutions did you compare?</li><li>A slow page: what did you measure and change?</li></ol><h2 id="14-4-mini-project-1-contact-manager">14.4 Mini project 1: Contact Manager</h2><h3 class="part p-what">What it is</h3><p>A component on the Account page: search, create, edit and delete contacts. It uses nearly everything from modules 7 to 11.</p><h3 class="part p-diagram">Diagram</h3><p class="dcap">Components</p><div class="diagram"><svg viewBox="0 0 632 372" width="632" role="img" aria-label="Components"><defs><marker id="ah45" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahead"/></marker></defs><rect x="8" y="8" width="615.72" height="352" rx="8" class="bx l0"/><text x="22" y="29" text-anchor="start" class="tt">c-contact-manager (container)</text><text x="22" y="47" text-anchor="start" class="dt">wire, search, refresh, delete</text><rect x="22" y="60" width="587.72" height="38" rx="8" class="bx l1"/><text x="36" y="81" text-anchor="start" class="tt">c-error-panel</text><rect x="22" y="112" width="587.72" height="56" rx="8" class="bx l1"/><text x="36" y="133" text-anchor="start" class="tt">c-contact-card (one for each contact)</text><text x="36" y="151" text-anchor="start" class="dt">events editcontact, deletecontact</text><rect x="22" y="182" width="587.72" height="56" rx="8" class="bx l1"/><text x="36" y="203" text-anchor="start" class="tt">c-contact-form-modal</text><text x="36" y="221" text-anchor="start" class="dt">record edit form, returns the ID</text><rect x="22" y="252" width="587.72" height="90" rx="8" class="bx l1"/><text x="36" y="273" text-anchor="start" class="tt">Server</text><rect x="36" y="286" width="264.69800000000004" height="38" rx="8" class="bx l2"/><text x="50" y="307" text-anchor="start" class="tt">ContactController.getContacts</text><rect x="314.69800000000004" y="286" width="281.02200000000005" height="38" rx="8" class="bx l2"/><text x="328.69800000000004" y="307" text-anchor="start" class="tt">ContactController.deleteContact</text></svg></div><h3 class="part p-example">Working example</h3><p><strong>Task list.</strong> Try it yourself first, in this order:</p><ol><li>Show the names of the contacts with <code>@wire</code>.</li><li>Add the states loading, error and empty.</li><li>Move one contact to its own component <code>c-contact-card</code>.</li><li>Add the search on the loaded list.</li><li>Add the modal for &quot;New&quot;, then for &quot;Edit&quot;.</li><li>Add &quot;Delete&quot; with a question.</li><li>Refresh after each change.</li><li>Write tests.</li></ol><p><strong>Solution</strong></p><figure class="code"><figcaption>lwc/contactManager/contactManager.html</figcaption><pre><code><span class="k">&lt;template</span><span class="k">&gt;</span>
+    <span class="k">&lt;lightning-card</span><span class="a"> title</span>=<span class="d">{title}</span><span class="a"> icon-name</span>=<span class="s">&quot;standard:contact&quot;</span><span class="k">&gt;</span>
+        <span class="k">&lt;lightning-button</span><span class="a"> slot</span>=<span class="s">&quot;actions&quot;</span><span class="a"> label</span>=<span class="s">&quot;New&quot;</span><span class="a"> onclick</span>=<span class="d">{handleNew}</span><span class="k">&gt;</span><span class="k">&lt;/lightning-button</span><span class="k">&gt;</span>
+        <span class="k">&lt;div</span><span class="a"> class</span>=<span class="s">&quot;slds-p-horizontal_medium&quot;</span><span class="k">&gt;</span>
+            <span class="k">&lt;lightning-input</span><span class="a"> type</span>=<span class="s">&quot;search&quot;</span><span class="a"> label</span>=<span class="s">&quot;Search in this list&quot;</span><span class="a"> onchange</span>=<span class="d">{handleSearch}</span><span class="k">&gt;</span><span class="k">&lt;/lightning-input</span><span class="k">&gt;</span>
+
+            <span class="k">&lt;template</span><span class="a"> lwc:if</span>=<span class="d">{isLoading}</span><span class="k">&gt;</span>
+                <span class="k">&lt;lightning-spinner</span><span class="a"> alternative-text</span>=<span class="s">&quot;Loading contacts&quot;</span><span class="a"> size</span>=<span class="s">&quot;small&quot;</span><span class="k">&gt;</span><span class="k">&lt;/lightning-spinner</span><span class="k">&gt;</span>
+            <span class="k">&lt;/template</span><span class="k">&gt;</span>
+            <span class="k">&lt;c-error-panel</span><span class="a"> lwc:if</span>=<span class="d">{error}</span><span class="a"> errors</span>=<span class="d">{error}</span><span class="k">&gt;</span><span class="k">&lt;/c-error-panel</span><span class="k">&gt;</span>
+
+            <span class="k">&lt;div</span><span class="a"> class</span>=<span class="s">&quot;cards slds-m-top_small&quot;</span><span class="k">&gt;</span>
+                <span class="k">&lt;template</span><span class="a"> for:each</span>=<span class="d">{visibleContacts}</span><span class="a"> for:item</span>=<span class="s">&quot;contact&quot;</span><span class="k">&gt;</span>
+                    <span class="k">&lt;c-contact-card</span>
+                       <span class="a"> key</span>=<span class="d">{contact.Id}</span>
+                       <span class="a"> contact</span>=<span class="d">{contact}</span>
+                       <span class="a"> oneditcontact</span>=<span class="d">{handleEdit}</span>
+                       <span class="a"> ondeletecontact</span>=<span class="d">{handleDelete}</span>
+                    <span class="k">&gt;</span><span class="k">&lt;/c-contact-card</span><span class="k">&gt;</span>
+                <span class="k">&lt;/template</span><span class="k">&gt;</span>
+            <span class="k">&lt;/div</span><span class="k">&gt;</span>
+            <span class="k">&lt;p</span><span class="a"> lwc:if</span>=<span class="d">{isEmpty}</span><span class="k">&gt;</span>No contacts found.<span class="k">&lt;/p</span><span class="k">&gt;</span>
+        <span class="k">&lt;/div</span><span class="k">&gt;</span>
+    <span class="k">&lt;/lightning-card</span><span class="k">&gt;</span>
+<span class="k">&lt;/template</span><span class="k">&gt;</span></code></pre></figure>
+<figure class="code"><figcaption>lwc/contactManager/contactManager.js</figcaption><pre><code><span class="k">import</span> { LightningElement, api, wire } <span class="k">from</span> <span class="s">'lwc'</span>;
+<span class="k">import</span> { refreshApex } <span class="k">from</span> <span class="s">'@salesforce/apex'</span>;
+<span class="k">import</span> { ShowToastEvent } <span class="k">from</span> <span class="s">'lightning/platformShowToastEvent'</span>;
+<span class="k">import</span> LightningConfirm <span class="k">from</span> <span class="s">'lightning/confirm'</span>;
+<span class="k">import</span> ContactFormModal <span class="k">from</span> <span class="s">'c/contactFormModal'</span>;
+<span class="k">import</span> getContacts <span class="k">from</span> <span class="s">'@salesforce/apex/ContactController.getContacts'</span>;
+<span class="k">import</span> deleteContact <span class="k">from</span> <span class="s">'@salesforce/apex/ContactController.deleteContact'</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">class</span> ContactManager <span class="k">extends</span> LightningElement {
+    <span class="d">@api</span> recordId; <span class="c">// the account</span>
+    contacts;
+    error;
+    searchKey = <span class="s">''</span>;
+    wiredResult;
+
+    <span class="d">@wire</span>(getContacts, { accountId: <span class="s">'$recordId'</span> })
+    wiredContacts(result) {
+        <span class="k">this</span>.wiredResult = result;
+        <span class="k">const</span> { data, error } = result;
+        <span class="k">if</span> (data) {
+            <span class="k">this</span>.contacts = data;
+            <span class="k">this</span>.error = <span class="k">undefined</span>;
+        } <span class="k">else</span> <span class="k">if</span> (error) {
+            <span class="k">this</span>.contacts = <span class="k">undefined</span>;
+            <span class="k">this</span>.error = error;
+        }
+    }
+
+    <span class="k">get</span> isLoading() {
+        <span class="k">return</span> !<span class="k">this</span>.contacts &amp;&amp; !<span class="k">this</span>.error;
+    }
+
+    <span class="k">get</span> title() {
+        <span class="k">return</span> <span class="s">`Contacts (${this.contacts?.length ?? 0})`</span>;
+    }
+
+    <span class="c">// The search works on the loaded list, so no server call is needed</span>
+    <span class="k">get</span> visibleContacts() {
+        <span class="k">const</span> key = <span class="k">this</span>.searchKey.toLowerCase();
+        <span class="k">return</span> (<span class="k">this</span>.contacts ?? []).filter((contact) =&gt;
+            [contact.Name, contact.Email, contact.Phone].some((value) =&gt;
+                value?.toLowerCase().includes(key)
+            )
+        );
+    }
+
+    <span class="k">get</span> isEmpty() {
+        <span class="k">return</span> Boolean(<span class="k">this</span>.contacts) &amp;&amp; <span class="k">this</span>.visibleContacts.length === <span class="n">0</span>;
+    }
+
+    handleSearch(event) {
+        <span class="k">this</span>.searchKey = event.detail.value.trim();
+    }
+
+    handleNew() {
+        <span class="k">return</span> <span class="k">this</span>.openForm();
+    }
+
+    handleEdit(event) {
+        <span class="k">return</span> <span class="k">this</span>.openForm(event.detail.contactId);
+    }
+
+    <span class="k">async</span> openForm(contactId) {
+        <span class="k">const</span> savedId = <span class="k">await</span> ContactFormModal.open({
+            size: <span class="s">'small'</span>,
+            label: <span class="s">'Contact form'</span>,
+            accountId: <span class="k">this</span>.recordId,
+            contactId
+        });
+        <span class="k">if</span> (savedId) {
+            <span class="k">await</span> <span class="k">this</span>.finish(<span class="s">'Contact saved'</span>);
+        }
+    }
+
+    <span class="k">async</span> handleDelete(event) {
+        <span class="k">const</span> { contactId, name } = event.detail;
+        <span class="k">const</span> confirmed = <span class="k">await</span> LightningConfirm.open({
+            label: <span class="s">'Delete contact'</span>,
+            message: <span class="s">`Delete ${name}?`</span>
+        });
+        <span class="k">if</span> (!confirmed) {
+            <span class="k">return</span>;
+        }
+        <span class="k">try</span> {
+            <span class="k">await</span> deleteContact({ contactId });
+            <span class="k">await</span> <span class="k">this</span>.finish(<span class="s">'Contact deleted'</span>);
+        } <span class="k">catch</span> (error) {
+            <span class="k">this</span>.error = error;
+        }
+    }
+
+    <span class="c">// Message and fresh data after each change</span>
+    <span class="k">async</span> finish(title) {
+        <span class="k">this</span>.dispatchEvent(<span class="k">new</span> ShowToastEvent({ title, variant: <span class="s">'success'</span> }));
+        <span class="k">await</span> refreshApex(<span class="k">this</span>.wiredResult);
+    }
+}</code></pre></figure>
+<figure class="code"><figcaption>lwc/contactManager/contactManager.css</figcaption><pre><code>.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(<span class="n">14rem</span>, <span class="n">1fr</span>));
+    gap: <span class="n">0.75rem</span>;
+}</code></pre></figure>
+<figure class="code"><figcaption>lwc/contactManager/contactManager.js-meta.xml</figcaption><pre><code>&lt;?xml<span class="a"> version</span>=<span class="s">&quot;1.0&quot;</span><span class="a"> encoding</span>=<span class="s">&quot;UTF-8&quot;</span>?<span class="k">&gt;</span>
+<span class="k">&lt;LightningComponentBundle</span><span class="a"> xmlns</span>=<span class="s">&quot;http://soap.sforce.com/2006/04/metadata&quot;</span><span class="k">&gt;</span>
+    <span class="k">&lt;apiVersion</span><span class="k">&gt;</span>68.0<span class="k">&lt;/apiVersion</span><span class="k">&gt;</span>
+    <span class="k">&lt;isExposed</span><span class="k">&gt;</span>true<span class="k">&lt;/isExposed</span><span class="k">&gt;</span>
+    <span class="k">&lt;masterLabel</span><span class="k">&gt;</span>Contact Manager<span class="k">&lt;/masterLabel</span><span class="k">&gt;</span>
+    <span class="k">&lt;description</span><span class="k">&gt;</span>Mini project 1: search, create, edit and delete contacts<span class="k">&lt;/description</span><span class="k">&gt;</span>
+    <span class="k">&lt;targets</span><span class="k">&gt;</span>
+        <span class="k">&lt;target</span><span class="k">&gt;</span>lightning__RecordPage<span class="k">&lt;/target</span><span class="k">&gt;</span>
+    <span class="k">&lt;/targets</span><span class="k">&gt;</span>
+    <span class="k">&lt;targetConfigs</span><span class="k">&gt;</span>
+        <span class="k">&lt;targetConfig</span><span class="a"> targets</span>=<span class="s">&quot;lightning__RecordPage&quot;</span><span class="k">&gt;</span>
+            <span class="k">&lt;objects</span><span class="k">&gt;</span>
+                <span class="k">&lt;object</span><span class="k">&gt;</span>Account<span class="k">&lt;/object</span><span class="k">&gt;</span>
+            <span class="k">&lt;/objects</span><span class="k">&gt;</span>
+        <span class="k">&lt;/targetConfig</span><span class="k">&gt;</span>
+    <span class="k">&lt;/targetConfigs</span><span class="k">&gt;</span>
+<span class="k">&lt;/LightningComponentBundle</span><span class="k">&gt;</span></code></pre></figure><figure class="code"><figcaption>lwc/contactCard/contactCard.html</figcaption><pre><code><span class="k">&lt;template</span><span class="k">&gt;</span>
+    <span class="k">&lt;article</span><span class="a"> class</span>=<span class="s">&quot;slds-box slds-box_small&quot;</span><span class="k">&gt;</span>
+        <span class="k">&lt;h3</span><span class="a"> class</span>=<span class="s">&quot;slds-text-heading_small&quot;</span><span class="k">&gt;</span><span class="d">{contact.Name}</span><span class="k">&lt;/h3</span><span class="k">&gt;</span>
+        <span class="k">&lt;p</span><span class="k">&gt;</span><span class="k">&lt;lightning-formatted-email</span><span class="a"> value</span>=<span class="d">{contact.Email}</span><span class="k">&gt;</span><span class="k">&lt;/lightning-formatted-email</span><span class="k">&gt;</span><span class="k">&lt;/p</span><span class="k">&gt;</span>
+        <span class="k">&lt;p</span><span class="k">&gt;</span><span class="k">&lt;lightning-formatted-phone</span><span class="a"> value</span>=<span class="d">{contact.Phone}</span><span class="k">&gt;</span><span class="k">&lt;/lightning-formatted-phone</span><span class="k">&gt;</span><span class="k">&lt;/p</span><span class="k">&gt;</span>
+        <span class="k">&lt;div</span><span class="a"> class</span>=<span class="s">&quot;slds-m-top_x-small&quot;</span><span class="k">&gt;</span>
+            <span class="k">&lt;lightning-button-icon</span><span class="a"> icon-name</span>=<span class="s">&quot;utility:edit&quot;</span><span class="a"> alternative-text</span>=<span class="d">{editText}</span><span class="a"> onclick</span>=<span class="d">{handleEdit}</span><span class="k">&gt;</span><span class="k">&lt;/lightning-button-icon</span><span class="k">&gt;</span>
+            <span class="k">&lt;lightning-button-icon</span><span class="a"> icon-name</span>=<span class="s">&quot;utility:delete&quot;</span><span class="a"> alternative-text</span>=<span class="d">{deleteText}</span><span class="a"> onclick</span>=<span class="d">{handleDelete}</span><span class="k">&gt;</span><span class="k">&lt;/lightning-button-icon</span><span class="k">&gt;</span>
+        <span class="k">&lt;/div</span><span class="k">&gt;</span>
+    <span class="k">&lt;/article</span><span class="k">&gt;</span>
+<span class="k">&lt;/template</span><span class="k">&gt;</span></code></pre></figure>
+<figure class="code"><figcaption>lwc/contactCard/contactCard.js</figcaption><pre><code><span class="k">import</span> { LightningElement, api } <span class="k">from</span> <span class="s">'lwc'</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">class</span> ContactCard <span class="k">extends</span> LightningElement {
+    <span class="d">@api</span> contact = {};
+
+    <span class="c">// Screen readers need to know which contact the button belongs to</span>
+    <span class="k">get</span> editText() {
+        <span class="k">return</span> <span class="s">`Edit ${this.contact.Name}`</span>;
+    }
+
+    <span class="k">get</span> deleteText() {
+        <span class="k">return</span> <span class="s">`Delete ${this.contact.Name}`</span>;
+    }
+
+    handleEdit() {
+        <span class="k">this</span>.send(<span class="s">'editcontact'</span>);
+    }
+
+    handleDelete() {
+        <span class="k">this</span>.send(<span class="s">'deletecontact'</span>);
+    }
+
+    send(eventName) {
+        <span class="k">const</span> { Id, Name } = <span class="k">this</span>.contact;
+        <span class="k">this</span>.dispatchEvent(
+            <span class="k">new</span> CustomEvent(eventName, { detail: { contactId: Id, name: Name } })
+        );
+    }
+}</code></pre></figure><figure class="code"><figcaption>lwc/contactFormModal/contactFormModal.html</figcaption><pre><code><span class="k">&lt;template</span><span class="k">&gt;</span>
+    <span class="k">&lt;lightning-modal-header</span><span class="a"> label</span>=<span class="d">{title}</span><span class="k">&gt;</span><span class="k">&lt;/lightning-modal-header</span><span class="k">&gt;</span>
+    <span class="k">&lt;lightning-modal-body</span><span class="k">&gt;</span>
+        <span class="k">&lt;lightning-record-edit-form</span>
+           <span class="a"> object-api-name</span>=<span class="s">&quot;Contact&quot;</span>
+           <span class="a"> record-id</span>=<span class="d">{contactId}</span>
+           <span class="a"> onsubmit</span>=<span class="d">{handleSubmit}</span>
+           <span class="a"> onsuccess</span>=<span class="d">{handleSuccess}</span>
+           <span class="a"> onerror</span>=<span class="d">{handleError}</span>
+        <span class="k">&gt;</span>
+            <span class="k">&lt;lightning-messages</span><span class="k">&gt;</span><span class="k">&lt;/lightning-messages</span><span class="k">&gt;</span>
+            <span class="k">&lt;lightning-input-field</span><span class="a"> field-name</span>=<span class="s">&quot;FirstName&quot;</span><span class="k">&gt;</span><span class="k">&lt;/lightning-input-field</span><span class="k">&gt;</span>
+            <span class="k">&lt;lightning-input-field</span><span class="a"> field-name</span>=<span class="s">&quot;LastName&quot;</span> required<span class="k">&gt;</span><span class="k">&lt;/lightning-input-field</span><span class="k">&gt;</span>
+            <span class="k">&lt;lightning-input-field</span><span class="a"> field-name</span>=<span class="s">&quot;Email&quot;</span><span class="k">&gt;</span><span class="k">&lt;/lightning-input-field</span><span class="k">&gt;</span>
+            <span class="k">&lt;lightning-input-field</span><span class="a"> field-name</span>=<span class="s">&quot;Phone&quot;</span><span class="k">&gt;</span><span class="k">&lt;/lightning-input-field</span><span class="k">&gt;</span>
+            <span class="k">&lt;div</span><span class="a"> class</span>=<span class="s">&quot;slds-m-top_medium&quot;</span><span class="k">&gt;</span>
+                <span class="k">&lt;lightning-button</span><span class="a"> label</span>=<span class="s">&quot;Cancel&quot;</span><span class="a"> onclick</span>=<span class="d">{handleCancel}</span><span class="k">&gt;</span><span class="k">&lt;/lightning-button</span><span class="k">&gt;</span>
+                <span class="k">&lt;lightning-button</span><span class="a"> variant</span>=<span class="s">&quot;brand&quot;</span><span class="a"> type</span>=<span class="s">&quot;submit&quot;</span><span class="a"> label</span>=<span class="s">&quot;Save&quot;</span><span class="a"> disabled</span>=<span class="d">{isSaving}</span><span class="k">&gt;</span><span class="k">&lt;/lightning-button</span><span class="k">&gt;</span>
+            <span class="k">&lt;/div</span><span class="k">&gt;</span>
+        <span class="k">&lt;/lightning-record-edit-form</span><span class="k">&gt;</span>
+    <span class="k">&lt;/lightning-modal-body</span><span class="k">&gt;</span>
+<span class="k">&lt;/template</span><span class="k">&gt;</span></code></pre></figure>
+<figure class="code"><figcaption>lwc/contactFormModal/contactFormModal.js</figcaption><pre><code><span class="k">import</span> { api } <span class="k">from</span> <span class="s">'lwc'</span>;
+<span class="k">import</span> LightningModal <span class="k">from</span> <span class="s">'lightning/modal'</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">class</span> ContactFormModal <span class="k">extends</span> LightningModal {
+    <span class="d">@api</span> accountId;
+    <span class="d">@api</span> contactId; <span class="c">// empty = create a new contact</span>
+    isSaving = <span class="k">false</span>;
+
+    <span class="k">get</span> title() {
+        <span class="k">return</span> <span class="k">this</span>.contactId ? <span class="s">'Edit contact'</span> : <span class="s">'New contact'</span>;
+    }
+
+    handleSubmit(event) {
+        event.preventDefault();
+        <span class="k">this</span>.isSaving = <span class="k">true</span>;
+        <span class="k">const</span> fields = { ...event.detail.fields };
+        <span class="k">if</span> (!<span class="k">this</span>.contactId) {
+            fields.AccountId = <span class="k">this</span>.accountId;
+        }
+        <span class="k">this</span>.template.querySelector(<span class="s">'lightning-record-edit-form'</span>).submit(fields);
+    }
+
+    handleSuccess(event) {
+        <span class="k">this</span>.close(event.detail.id); <span class="c">// the parent gets the ID</span>
+    }
+
+    handleError() {
+        <span class="k">this</span>.isSaving = <span class="k">false</span>; <span class="c">// lightning-messages shows the text</span>
+    }
+
+    handleCancel() {
+        <span class="k">this</span>.close();
+    }
+}</code></pre></figure><p>The Apex class <code>ContactController</code> is in topic 11.4.</p><p><strong>Tests</strong></p><figure class="code"><figcaption>lwc/contactManager/__tests__/contactManager.test.js</figcaption><pre><code><span class="k">import</span> { createElement } <span class="k">from</span> <span class="s">'lwc'</span>;
+<span class="k">import</span> ContactManager <span class="k">from</span> <span class="s">'c/contactManager'</span>;
+<span class="k">import</span> ContactFormModal <span class="k">from</span> <span class="s">'c/contactFormModal'</span>;
+<span class="k">import</span> LightningConfirm <span class="k">from</span> <span class="s">'lightning/confirm'</span>;
+<span class="k">import</span> { refreshApex } <span class="k">from</span> <span class="s">'@salesforce/apex'</span>;
+<span class="k">import</span> getContacts <span class="k">from</span> <span class="s">'@salesforce/apex/ContactController.getContacts'</span>;
+<span class="k">import</span> deleteContact <span class="k">from</span> <span class="s">'@salesforce/apex/ContactController.deleteContact'</span>;
+
+jest.mock(<span class="s">'@salesforce/apex'</span>, () =&gt; ({ refreshApex: jest.fn() }), { virtual: <span class="k">true</span> });
+jest.mock(
+    <span class="s">'@salesforce/apex/ContactController.getContacts'</span>,
+    () =&gt; {
+        <span class="k">const</span> { createApexTestWireAdapter } = require(<span class="s">'@salesforce/sfdx-lwc-jest'</span>);
+        <span class="k">return</span> { <span class="k">default</span>: createApexTestWireAdapter(jest.fn()) };
+    },
+    { virtual: <span class="k">true</span> }
+);
+jest.mock(
+    <span class="s">'@salesforce/apex/ContactController.deleteContact'</span>,
+    () =&gt; ({ <span class="k">default</span>: jest.fn() }),
+    { virtual: <span class="k">true</span> }
+);
+
+<span class="k">const</span> CONTACTS = [
+    { Id: <span class="s">'1'</span>, Name: <span class="s">'Asha Rao'</span>, Email: <span class="s">'asha@example.com'</span> },
+    { Id: <span class="s">'2'</span>, Name: <span class="s">'Ravi Kumar'</span>, Phone: <span class="s">'555-0101'</span> }
+];
+<span class="k">const</span> flushPromises = () =&gt; <span class="k">new</span> Promise((resolve) =&gt; { setTimeout(resolve, <span class="n">0</span>); });
+
+describe(<span class="s">'c-contact-manager'</span>, () =&gt; {
+    <span class="k">let</span> element;
+
+    beforeEach(<span class="k">async</span> () =&gt; {
+        element = createElement(<span class="s">'c-contact-manager'</span>, { is: ContactManager });
+        element.recordId = <span class="s">'001000000000001'</span>;
+        document.body.appendChild(element);
+        getContacts.emit(CONTACTS);
+        <span class="k">await</span> flushPromises();
+    });
+
+    afterEach(() =&gt; {
+        document.body.removeChild(element);
+        jest.clearAllMocks();
+    });
+
+    <span class="k">const</span> cards = () =&gt; element.shadowRoot.querySelectorAll(<span class="s">'c-contact-card'</span>);
+
+    it(<span class="s">'shows one card for each contact'</span>, () =&gt; {
+        expect(cards()).toHaveLength(<span class="n">2</span>);
+        expect(element.shadowRoot.querySelector(<span class="s">'lightning-card'</span>).title).toBe(<span class="s">'Contacts (2)'</span>);
+    });
+
+    it(<span class="s">'filters the list'</span>, <span class="k">async</span> () =&gt; {
+        element.shadowRoot
+            .querySelector(<span class="s">'lightning-input'</span>)
+            .dispatchEvent(<span class="k">new</span> CustomEvent(<span class="s">'change'</span>, { detail: { value: <span class="s">'ravi'</span> } }));
+        <span class="k">await</span> flushPromises();
+        expect(cards()).toHaveLength(<span class="n">1</span>);
+        expect(cards()[<span class="n">0</span>].contact.Name).toBe(<span class="s">'Ravi Kumar'</span>);
+    });
+
+    it(<span class="s">'refreshes after the form was saved, but not after Cancel'</span>, <span class="k">async</span> () =&gt; {
+        ContactFormModal.open = jest.fn().mockResolvedValueOnce(<span class="k">undefined</span>).mockResolvedValueOnce(<span class="s">'3'</span>);
+        <span class="k">const</span> button = element.shadowRoot.querySelector(<span class="s">'lightning-button'</span>);
+        button.click();
+        <span class="k">await</span> flushPromises();
+        expect(refreshApex).not.toHaveBeenCalled();
+        button.click();
+        <span class="k">await</span> flushPromises();
+        expect(refreshApex).toHaveBeenCalledTimes(<span class="n">1</span>);
+    });
+
+    it(<span class="s">'deletes only after a confirmation'</span>, <span class="k">async</span> () =&gt; {
+        LightningConfirm.open = jest.fn().mockResolvedValueOnce(<span class="k">false</span>).mockResolvedValueOnce(<span class="k">true</span>);
+        <span class="k">const</span> event = () =&gt;
+            <span class="k">new</span> CustomEvent(<span class="s">'deletecontact'</span>, { detail: { contactId: <span class="s">'1'</span>, name: <span class="s">'Asha Rao'</span> } });
+        cards()[<span class="n">0</span>].dispatchEvent(event());
+        <span class="k">await</span> flushPromises();
+        expect(deleteContact).not.toHaveBeenCalled();
+        cards()[<span class="n">0</span>].dispatchEvent(event());
+        <span class="k">await</span> flushPromises();
+        expect(deleteContact).toHaveBeenCalledWith({ contactId: <span class="s">'1'</span> });
+    });
+});</code></pre></figure><h3 class="part p-output">Expected output</h3><pre class="screen">Contacts (2)                                   [New]
+Search in this list [            ]
++---------------------+  +---------------------+
+| Asha Rao            |  | Ravi Kumar          |
+| asha@example.com    |  | 555-0101            |
+| [edit] [delete]     |  | [edit] [delete]     |
++---------------------+  +---------------------+</pre><h3 class="part p-practice">Practice questions</h3><p>Extend the project:</p><ol><li>Sort the cards by name or email.</li><li>Show a photo or the initials with <code>lightning-avatar</code>.</li><li>Publish the selected contact with LMS, and show its details in a second component.</li></ol><h2 id="14-5-mini-project-2-opportunity-board">14.5 Mini project 2: Opportunity Board</h2><h3 class="part p-what">What it is</h3><p>A board with one column for each stage. The user moves an opportunity by drag and drop, or with a list on the card. It works without Apex.</p><h3 class="part p-diagram">Diagram</h3><p class="dcap">Moving a card</p><div class="diagram"><svg viewBox="0 0 787 366" width="787" role="img" aria-label="Moving a card"><defs><marker id="ah46" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahead"/></marker></defs><line x1="86" y1="40" x2="86" y2="358" class="life"/><rect x="8" y="8" width="156" height="32" rx="8" class="bx"/><text x="86" y="29" text-anchor="middle" class="tt">Card</text><line x1="291" y1="40" x2="291" y2="358" class="life"/><rect x="213" y="8" width="156" height="32" rx="8" class="bx"/><text x="291" y="29" text-anchor="middle" class="tt">Column</text><line x1="496" y1="40" x2="496" y2="358" class="life"/><rect x="418" y="8" width="156" height="32" rx="8" class="bx"/><text x="496" y="29" text-anchor="middle" class="tt">Board</text><line x1="701" y1="40" x2="701" y2="358" class="life"/><rect x="623" y="8" width="156" height="32" rx="8" class="bx"/><text x="701" y="29" text-anchor="middle" class="tt">Salesforce</text><text x="188.5" y="66" text-anchor="middle" class="lab halo">user drops the card</text><line x1="86" y1="75" x2="288" y2="75" class="ln" marker-end="url(#ah46)"/><text x="393.5" y="105" text-anchor="middle" class="lab halo">event cardmove with ID</text><text x="393.5" y="123" text-anchor="middle" class="lab halo">and stage</text><line x1="291" y1="132" x2="493" y2="132" class="ln" marker-end="url(#ah46)"/><path d="M496 156h26v48h-24" class="ln" fill="none" marker-end="url(#ah46)"/><text x="530" y="168" text-anchor="start" class="lab">shows the card in</text><text x="530" y="186" text-anchor="start" class="lab">the new column at</text><text x="530" y="204" text-anchor="start" class="lab">once</text><text x="598.5" y="232" text-anchor="middle" class="lab halo">updateRecord</text><line x1="496" y1="241" x2="698" y2="241" class="ln" marker-end="url(#ah46)"/><text x="598.5" y="271" text-anchor="middle" class="lab halo">error: card goes back,</text><text x="598.5" y="289" text-anchor="middle" class="lab halo">message is shown</text><line x1="701" y1="298" x2="499" y2="298" class="ln" marker-end="url(#ah46)" stroke-dasharray="5 4"/><rect x="16" y="316" width="755" height="30" rx="6" class="nt"/><text x="393.5" y="336" text-anchor="middle" class="dt">Showing the result before the server answers is called an optimistic update.</text></svg></div><h3 class="part p-example">Working example</h3><p><strong>Task list</strong></p><ol><li>Load the stages with <code>getPicklistValues</code>.</li><li>Load the open opportunities with GraphQL.</li><li>Build the columns in a getter.</li><li>Show columns and cards.</li><li>Add the list for the stage on the card, and the event.</li><li>Save with <code>updateRecord</code>, and handle the error.</li><li>Add drag and drop.</li></ol><p><strong>Solution</strong></p><figure class="code"><figcaption>lwc/opportunityBoard/opportunityBoard.html</figcaption><pre><code><span class="k">&lt;template</span><span class="k">&gt;</span>
+    <span class="k">&lt;lightning-card</span><span class="a"> title</span>=<span class="s">&quot;Opportunity board&quot;</span><span class="a"> icon-name</span>=<span class="s">&quot;standard:opportunity&quot;</span><span class="k">&gt;</span>
+        <span class="k">&lt;c-error-panel</span><span class="a"> lwc:if</span>=<span class="d">{error}</span><span class="a"> errors</span>=<span class="d">{error}</span><span class="k">&gt;</span><span class="k">&lt;/c-error-panel</span><span class="k">&gt;</span>
+        <span class="k">&lt;div</span><span class="a"> class</span>=<span class="s">&quot;board slds-p-horizontal_medium&quot;</span><span class="k">&gt;</span>
+            <span class="k">&lt;template</span><span class="a"> for:each</span>=<span class="d">{columns}</span><span class="a"> for:item</span>=<span class="s">&quot;column&quot;</span><span class="k">&gt;</span>
+                <span class="k">&lt;c-board-column</span>
+                   <span class="a"> key</span>=<span class="d">{column.value}</span>
+                   <span class="a"> column</span>=<span class="d">{column}</span>
+                   <span class="a"> stages</span>=<span class="d">{stages}</span>
+                   <span class="a"> oncardmove</span>=<span class="d">{handleCardMove}</span>
+                <span class="k">&gt;</span><span class="k">&lt;/c-board-column</span><span class="k">&gt;</span>
+            <span class="k">&lt;/template</span><span class="k">&gt;</span>
+        <span class="k">&lt;/div</span><span class="k">&gt;</span>
+    <span class="k">&lt;/lightning-card</span><span class="k">&gt;</span>
+<span class="k">&lt;/template</span><span class="k">&gt;</span></code></pre></figure>
+<figure class="code"><figcaption>lwc/opportunityBoard/opportunityBoard.js</figcaption><pre><code><span class="k">import</span> { LightningElement, wire } <span class="k">from</span> <span class="s">'lwc'</span>;
+<span class="k">import</span> { gql, graphql } <span class="k">from</span> <span class="s">'lightning/graphql'</span>;
+<span class="k">import</span> { getObjectInfo, getPicklistValues } <span class="k">from</span> <span class="s">'lightning/uiObjectInfoApi'</span>;
+<span class="k">import</span> { updateRecord } <span class="k">from</span> <span class="s">'lightning/uiRecordApi'</span>;
+<span class="k">import</span> OPPORTUNITY_OBJECT <span class="k">from</span> <span class="s">'@salesforce/schema/Opportunity'</span>;
+<span class="k">import</span> STAGE_FIELD <span class="k">from</span> <span class="s">'@salesforce/schema/Opportunity.StageName'</span>;
+
+<span class="k">const</span> OPEN_OPPORTUNITIES = gql<span class="s">`
+    query openOpportunities {
+        uiapi {
+            query {
+                Opportunity(
+                    first: 200
+                    where: { IsClosed: { eq: false } }
+                    orderBy: { CloseDate: { order: ASC } }
+                ) {
+                    edges {
+                        node {
+                            Id
+                            Name { value }
+                            StageName { value }
+                            Amount { value displayValue }
+                            CloseDate { displayValue }
+                            Account { Name { value } }
+                        }
+                    }
+                }
+            }
+        }
+    }
+`</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">class</span> OpportunityBoard <span class="k">extends</span> LightningElement {
+    opportunities = [];
+    stages = [];
+    error;
+    refresh;
+
+    <span class="d">@wire</span>(getObjectInfo, { objectApiName: OPPORTUNITY_OBJECT })
+    objectInfo;
+
+    <span class="d">@wire</span>(getPicklistValues, {
+        recordTypeId: <span class="s">'$objectInfo.data.defaultRecordTypeId'</span>,
+        fieldApiName: STAGE_FIELD
+    })
+    wiredStages({ data, error }) {
+        <span class="k">if</span> (data) {
+            <span class="k">this</span>.stages = data.values.map(({ label, value }) =&gt; ({ label, value }));
+        } <span class="k">else</span> <span class="k">if</span> (error) {
+            <span class="k">this</span>.error = error;
+        }
+    }
+
+    <span class="d">@wire</span>(graphql, { query: OPEN_OPPORTUNITIES })
+    wiredOpportunities({ data, errors, refresh }) {
+        <span class="k">this</span>.refresh = refresh;
+        <span class="k">if</span> (data) {
+            <span class="c">// Flat objects are easier for the child components</span>
+            <span class="k">this</span>.opportunities = data.uiapi.query.Opportunity.edges.map(({ node }) =&gt; ({
+                id: node.Id,
+                name: node.Name.value,
+                stage: node.StageName.value,
+                amount: node.Amount?.value ?? <span class="n">0</span>,
+                amountText: node.Amount?.displayValue ?? <span class="s">'no amount'</span>,
+                closeDate: node.CloseDate?.displayValue,
+                accountName: node.Account?.Name?.value ?? <span class="s">'no account'</span>
+            }));
+        } <span class="k">else</span> <span class="k">if</span> (errors) {
+            <span class="k">this</span>.error = errors;
+        }
+    }
+
+    <span class="c">// One column for each stage, with its cards and the sum</span>
+    <span class="k">get</span> columns() {
+        <span class="k">return</span> <span class="k">this</span>.stages.map((stage) =&gt; {
+            <span class="k">const</span> cards = <span class="k">this</span>.opportunities.filter((item) =&gt; item.stage === stage.value);
+            <span class="k">return</span> {
+                ...stage,
+                cards,
+                total: cards.reduce((sum, item) =&gt; sum + item.amount, <span class="n">0</span>)
+            };
+        });
+    }
+
+    <span class="k">async</span> handleCardMove(event) {
+        <span class="k">const</span> { opportunityId, stage } = event.detail;
+        <span class="k">const</span> card = <span class="k">this</span>.opportunities.find((item) =&gt; item.id === opportunityId);
+        <span class="k">if</span> (!card || card.stage === stage) {
+            <span class="k">return</span>;
+        }
+        <span class="k">const</span> oldStage = card.stage;
+        <span class="k">this</span>.error = <span class="k">undefined</span>;
+        <span class="k">this</span>.setStage(opportunityId, stage); <span class="c">// show the change at once</span>
+        <span class="k">try</span> {
+            <span class="k">await</span> updateRecord({ fields: { Id: opportunityId, StageName: stage } });
+        } <span class="k">catch</span> (error) {
+            <span class="k">this</span>.setStage(opportunityId, oldStage); <span class="c">// take the change back</span>
+            <span class="k">this</span>.error = error;
+            <span class="k">return</span>;
+        }
+        <span class="k">await</span> <span class="k">this</span>.refresh?.();
+    }
+
+    setStage(opportunityId, stage) {
+        <span class="k">this</span>.opportunities = <span class="k">this</span>.opportunities.map((item) =&gt;
+            (item.id === opportunityId ? { ...item, stage } : item)
+        );
+    }
+}</code></pre></figure>
+<figure class="code"><figcaption>lwc/opportunityBoard/opportunityBoard.css</figcaption><pre><code>.board {
+    display: flex;
+    gap: <span class="n">0.75rem</span>;
+    overflow-x: auto;
+}</code></pre></figure>
+<figure class="code"><figcaption>lwc/opportunityBoard/opportunityBoard.js-meta.xml</figcaption><pre><code>&lt;?xml<span class="a"> version</span>=<span class="s">&quot;1.0&quot;</span><span class="a"> encoding</span>=<span class="s">&quot;UTF-8&quot;</span>?<span class="k">&gt;</span>
+<span class="k">&lt;LightningComponentBundle</span><span class="a"> xmlns</span>=<span class="s">&quot;http://soap.sforce.com/2006/04/metadata&quot;</span><span class="k">&gt;</span>
+    <span class="k">&lt;apiVersion</span><span class="k">&gt;</span>68.0<span class="k">&lt;/apiVersion</span><span class="k">&gt;</span>
+    <span class="k">&lt;isExposed</span><span class="k">&gt;</span>true<span class="k">&lt;/isExposed</span><span class="k">&gt;</span>
+    <span class="k">&lt;masterLabel</span><span class="k">&gt;</span>Opportunity Board<span class="k">&lt;/masterLabel</span><span class="k">&gt;</span>
+    <span class="k">&lt;description</span><span class="k">&gt;</span>Mini project 2: board with GraphQL and drag and drop<span class="k">&lt;/description</span><span class="k">&gt;</span>
+    <span class="k">&lt;targets</span><span class="k">&gt;</span>
+        <span class="k">&lt;target</span><span class="k">&gt;</span>lightning__AppPage<span class="k">&lt;/target</span><span class="k">&gt;</span>
+        <span class="k">&lt;target</span><span class="k">&gt;</span>lightning__HomePage<span class="k">&lt;/target</span><span class="k">&gt;</span>
+        <span class="k">&lt;target</span><span class="k">&gt;</span>lightning__Tab<span class="k">&lt;/target</span><span class="k">&gt;</span>
+    <span class="k">&lt;/targets</span><span class="k">&gt;</span>
+<span class="k">&lt;/LightningComponentBundle</span><span class="k">&gt;</span></code></pre></figure><figure class="code"><figcaption>lwc/boardColumn/boardColumn.html</figcaption><pre><code><span class="k">&lt;template</span><span class="k">&gt;</span>
+    <span class="k">&lt;section</span><span class="a"> class</span>=<span class="s">&quot;column&quot;</span><span class="a"> aria-label</span>=<span class="d">{column.label}</span><span class="a"> ondragover</span>=<span class="d">{handleDragOver}</span><span class="a"> ondrop</span>=<span class="d">{handleDrop}</span><span class="k">&gt;</span>
+        <span class="k">&lt;h3</span><span class="a"> class</span>=<span class="s">&quot;slds-text-heading_small&quot;</span><span class="k">&gt;</span><span class="d">{column.label}</span> (<span class="d">{column.cards.length}</span>)<span class="k">&lt;/h3</span><span class="k">&gt;</span>
+        <span class="k">&lt;p</span><span class="k">&gt;</span>
+            <span class="k">&lt;lightning-formatted-number</span><span class="a"> value</span>=<span class="d">{column.total}</span><span class="a"> maximum-fraction-digits</span>=<span class="s">&quot;0&quot;</span><span class="k">&gt;</span><span class="k">&lt;/lightning-formatted-number</span><span class="k">&gt;</span>
+        <span class="k">&lt;/p</span><span class="k">&gt;</span>
+        <span class="k">&lt;template</span><span class="a"> for:each</span>=<span class="d">{column.cards}</span><span class="a"> for:item</span>=<span class="s">&quot;card&quot;</span><span class="k">&gt;</span>
+            <span class="k">&lt;c-board-card</span>
+               <span class="a"> key</span>=<span class="d">{card.id}</span>
+               <span class="a"> opportunity</span>=<span class="d">{card}</span>
+               <span class="a"> stages</span>=<span class="d">{stages}</span>
+               <span class="a"> oncardmove</span>=<span class="d">{handleCardMove}</span>
+            <span class="k">&gt;</span><span class="k">&lt;/c-board-card</span><span class="k">&gt;</span>
+        <span class="k">&lt;/template</span><span class="k">&gt;</span>
+    <span class="k">&lt;/section</span><span class="k">&gt;</span>
+<span class="k">&lt;/template</span><span class="k">&gt;</span></code></pre></figure>
+<figure class="code"><figcaption>lwc/boardColumn/boardColumn.js</figcaption><pre><code><span class="k">import</span> { LightningElement, api } <span class="k">from</span> <span class="s">'lwc'</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">class</span> BoardColumn <span class="k">extends</span> LightningElement {
+    <span class="d">@api</span> column = { label: <span class="s">''</span>, value: <span class="s">''</span>, cards: [], total: <span class="n">0</span> };
+    <span class="d">@api</span> stages = [];
+
+    handleDragOver(event) {
+        event.preventDefault(); <span class="c">// without this line, a drop is not allowed</span>
+    }
+
+    handleDrop(event) {
+        event.preventDefault();
+        <span class="k">this</span>.sendMove(event.dataTransfer.getData(<span class="s">'text/plain'</span>), <span class="k">this</span>.column.value);
+    }
+
+    handleCardMove(event) {
+        <span class="k">this</span>.sendMove(event.detail.opportunityId, event.detail.stage);
+    }
+
+    sendMove(opportunityId, stage) {
+        <span class="k">this</span>.dispatchEvent(
+            <span class="k">new</span> CustomEvent(<span class="s">'cardmove'</span>, { detail: { opportunityId, stage } })
+        );
+    }
+}</code></pre></figure>
+<figure class="code"><figcaption>lwc/boardColumn/boardColumn.css</figcaption><pre><code>.column {
+    min-width: <span class="n">14rem</span>;
+    min-height: <span class="n">12rem</span>;
+    padding: <span class="n">0.5rem</span>;
+    background-color: var(<span class="d">--slds-g-color-surface-container-2</span>, <span class="n">#f3f3f3</span>);
+}</code></pre></figure><figure class="code"><figcaption>lwc/boardCard/boardCard.html</figcaption><pre><code><span class="k">&lt;template</span><span class="k">&gt;</span>
+    <span class="k">&lt;article</span><span class="a"> class</span>=<span class="s">&quot;slds-box slds-box_xx-small card&quot;</span><span class="a"> draggable</span>=<span class="s">&quot;true&quot;</span><span class="a"> ondragstart</span>=<span class="d">{handleDragStart}</span><span class="k">&gt;</span>
+        <span class="k">&lt;h4</span><span class="a"> class</span>=<span class="s">&quot;slds-text-title_bold&quot;</span><span class="k">&gt;</span><span class="d">{opportunity.name}</span><span class="k">&lt;/h4</span><span class="k">&gt;</span>
+        <span class="k">&lt;p</span><span class="k">&gt;</span><span class="d">{opportunity.accountName}</span><span class="k">&lt;/p</span><span class="k">&gt;</span>
+        <span class="k">&lt;p</span><span class="k">&gt;</span><span class="d">{opportunity.amountText}</span>, <span class="d">{opportunity.closeDate}</span><span class="k">&lt;/p</span><span class="k">&gt;</span>
+        <span class="c">&lt;!-- Drag and drop needs a mouse. This list works with the keyboard too. --&gt;</span>
+        <span class="k">&lt;lightning-combobox</span>
+           <span class="a"> label</span>=<span class="s">&quot;Stage&quot;</span>
+           <span class="a"> variant</span>=<span class="s">&quot;label-hidden&quot;</span>
+           <span class="a"> options</span>=<span class="d">{stages}</span>
+           <span class="a"> value</span>=<span class="d">{opportunity.stage}</span>
+           <span class="a"> onchange</span>=<span class="d">{handleStageChange}</span>
+        <span class="k">&gt;</span><span class="k">&lt;/lightning-combobox</span><span class="k">&gt;</span>
+    <span class="k">&lt;/article</span><span class="k">&gt;</span>
+<span class="k">&lt;/template</span><span class="k">&gt;</span></code></pre></figure>
+<figure class="code"><figcaption>lwc/boardCard/boardCard.js</figcaption><pre><code><span class="k">import</span> { LightningElement, api } <span class="k">from</span> <span class="s">'lwc'</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">class</span> BoardCard <span class="k">extends</span> LightningElement {
+    <span class="d">@api</span> opportunity = {};
+    <span class="d">@api</span> stages = [];
+
+    handleDragStart(event) {
+        <span class="c">// The column reads this ID when the user drops the card</span>
+        event.dataTransfer.setData(<span class="s">'text/plain'</span>, <span class="k">this</span>.opportunity.id);
+    }
+
+    handleStageChange(event) {
+        <span class="k">this</span>.dispatchEvent(
+            <span class="k">new</span> CustomEvent(<span class="s">'cardmove'</span>, {
+                detail: { opportunityId: <span class="k">this</span>.opportunity.id, stage: event.detail.value }
+            })
+        );
+    }
+}</code></pre></figure>
+<figure class="code"><figcaption>lwc/boardCard/boardCard.css</figcaption><pre><code>.card {
+    cursor: grab;
+    margin-bottom: <span class="n">0.5rem</span>;
+    background-color: var(<span class="d">--slds-g-color-surface-container-1</span>, <span class="n">#ffffff</span>);
+}</code></pre></figure><p><strong>Tests</strong></p><figure class="code"><figcaption>lwc/opportunityBoard/__tests__/opportunityBoard.test.js</figcaption><pre><code><span class="k">import</span> { createElement } <span class="k">from</span> <span class="s">'lwc'</span>;
+<span class="k">import</span> OpportunityBoard <span class="k">from</span> <span class="s">'c/opportunityBoard'</span>;
+<span class="k">import</span> { graphql } <span class="k">from</span> <span class="s">'lightning/graphql'</span>;
+<span class="k">import</span> { getObjectInfo, getPicklistValues } <span class="k">from</span> <span class="s">'lightning/uiObjectInfoApi'</span>;
+<span class="k">import</span> { updateRecord } <span class="k">from</span> <span class="s">'lightning/uiRecordApi'</span>;
+
+<span class="k">const</span> node = (Id, stage, amount) =&gt; ({
+    node: {
+        Id,
+        Name: { value: <span class="s">`Deal ${Id}`</span> },
+        StageName: { value: stage },
+        Amount: { value: amount, displayValue: <span class="s">`$${amount}`</span> },
+        CloseDate: { displayValue: <span class="s">'1/15/2027'</span> },
+        Account: <span class="k">null</span>
+    }
+});
+<span class="k">const</span> flushPromises = () =&gt; <span class="k">new</span> Promise((resolve) =&gt; { setTimeout(resolve, <span class="n">0</span>); });
+
+describe(<span class="s">'c-opportunity-board'</span>, () =&gt; {
+    <span class="k">let</span> element;
+
+    beforeEach(<span class="k">async</span> () =&gt; {
+        element = createElement(<span class="s">'c-opportunity-board'</span>, { is: OpportunityBoard });
+        document.body.appendChild(element);
+        getObjectInfo.emit({ defaultRecordTypeId: <span class="s">'012000000000000AAA'</span> });
+        <span class="k">await</span> flushPromises();
+        getPicklistValues.emit({
+            values: [
+                { label: <span class="s">'Prospecting'</span>, value: <span class="s">'Prospecting'</span> },
+                { label: <span class="s">'Proposal'</span>, value: <span class="s">'Proposal'</span> }
+            ]
+        });
+        graphql.emit({
+            uiapi: {
+                query: {
+                    Opportunity: { edges: [node(<span class="s">'1'</span>, <span class="s">'Prospecting'</span>, <span class="n">100</span>), node(<span class="s">'2'</span>, <span class="s">'Prospecting'</span>, <span class="n">50</span>)] }
+                }
+            }
+        });
+        <span class="k">await</span> flushPromises();
+    });
+
+    afterEach(() =&gt; {
+        document.body.removeChild(element);
+        jest.clearAllMocks();
+    });
+
+    <span class="k">const</span> columns = () =&gt; [...element.shadowRoot.querySelectorAll(<span class="s">'c-board-column'</span>)];
+    <span class="k">const</span> move = (opportunityId, stage) =&gt;
+        columns()[<span class="n">0</span>].dispatchEvent(
+            <span class="k">new</span> CustomEvent(<span class="s">'cardmove'</span>, { detail: { opportunityId, stage } })
+        );
+
+    it(<span class="s">'groups the opportunities by stage'</span>, () =&gt; {
+        expect(columns().map(({ column }) =&gt; [column.label, column.cards.length, column.total])).toEqual([
+            [<span class="s">'Prospecting'</span>, <span class="n">2</span>, <span class="n">150</span>],
+            [<span class="s">'Proposal'</span>, <span class="n">0</span>, <span class="n">0</span>]
+        ]);
+    });
+
+    it(<span class="s">'moves a card and saves the stage'</span>, <span class="k">async</span> () =&gt; {
+        updateRecord.mockResolvedValueOnce({});
+        move(<span class="s">'1'</span>, <span class="s">'Proposal'</span>);
+        <span class="k">await</span> flushPromises();
+        expect(updateRecord).toHaveBeenCalledWith({ fields: { Id: <span class="s">'1'</span>, StageName: <span class="s">'Proposal'</span> } });
+        expect(columns()[<span class="n">1</span>].column.cards).toHaveLength(<span class="n">1</span>);
+    });
+
+    it(<span class="s">'moves the card back when saving fails'</span>, <span class="k">async</span> () =&gt; {
+        updateRecord.mockRejectedValueOnce({ body: { message: <span class="s">'Not allowed'</span> } });
+        move(<span class="s">'1'</span>, <span class="s">'Proposal'</span>);
+        <span class="k">await</span> flushPromises();
+        expect(columns()[<span class="n">0</span>].column.cards).toHaveLength(<span class="n">2</span>);
+        expect(element.shadowRoot.querySelector(<span class="s">'c-error-panel'</span>)).not.toBeNull();
+    });
+});</code></pre></figure><h3 class="part p-output">Expected output</h3><pre class="screen">Prospecting (2)        Proposal (1)          Negotiation (0)
+150,000                80,000                0
++------------------+   +------------------+
+| Acme: 50 routers |   | Globex: network  |
+| $100,000         |   | $80,000          |
+| [Prospecting v]  |   | [Proposal v]     |
++------------------+   +------------------+</pre><p>How drag and drop works: <code>draggable=&quot;true&quot;</code> makes the card movable. <code>dragstart</code> stores the ID in <code>event.dataTransfer</code>. The column must call <code>preventDefault()</code> in <code>dragover</code>, and it reads the ID in <code>drop</code>.</p><p>When you move a card to a closed stage, it disappears after the refresh, because the query reads only open opportunities.</p><h3 class="part p-practice">Practice questions</h3><p>Extend the project:</p><ol><li>Ask for a reason with <code>LightningPrompt</code> when a card is moved to &quot;Closed Lost&quot;.</li><li>Add a filter for &quot;My opportunities&quot;.</li><li>Announce each move in an <code>aria-live</code> area for screen readers.</li></ol><h2 id="14-6-three-more-projects">14.6 Three more projects</h2><h3 class="part p-what">What it is</h3><p>Build these without a solution. The table tells you which topics you train.</p><h3 class="part p-example">Working example</h3><div class="tw"><table><thead><tr><th>Project</th><th>What it does</th><th>You train</th></tr></thead><tbody><tr><td><strong>Case console helper</strong></td><td>One component lists cases. A second component, separate on the page, shows the details of the selected case. A utility bar item keeps notes.</td><td>LMS, console API, <code>getRecord</code>, utility bar</td></tr><tr><td><strong>Survey in a flow</strong></td><td>A screen flow asks three questions. The questions and types come from custom metadata. Answers go back to the flow.</td><td>Flow screen, <code>validate()</code>, dynamic lists, Apex</td></tr><tr><td><strong>Order entry</strong></td><td>Products are searched and put in a cart. The cart shows the sum. All lines are saved together.</td><td>Record picker, state manager, one Apex transaction, Jest</td></tr></tbody></table></div><p><strong>Definition of done</strong> for each project:</p><ul><li>Four states: loading, data, empty, error</li><li>Works with the keyboard</li><li>No fixed texts: labels</li><li>Apex with user mode and tests</li><li>At least three Jest tests</li><li>ESLint without errors</li></ul><h3 class="part p-output">Expected output</h3><pre class="screen">npm run lint        0 problems
+npm run test:unit   all tests passed</pre><h3 class="part p-practice">Practice questions</h3><ol><li>Which of the three projects needs a state manager, and why?</li></ol><h2 id="answers-for-module-14">Answers for Module 14</h2><p><strong>14.1</strong></p><p><strong>A.</strong> <code>key</code> is missing. A handler cannot have parameters like this. Correct:</p><figure class="code"><pre><code><span class="k">&lt;template</span><span class="a"> for:each</span>=<span class="d">{accounts}</span><span class="a"> for:item</span>=<span class="s">&quot;acc&quot;</span><span class="k">&gt;</span>
+    <span class="k">&lt;li</span><span class="a"> key</span>=<span class="d">{acc.Id}</span><span class="k">&gt;</span>
+        <span class="k">&lt;button</span><span class="a"> data-id</span>=<span class="d">{acc.Id}</span><span class="a"> onclick</span>=<span class="d">{handleClick}</span><span class="k">&gt;</span><span class="d">{acc.Name}</span><span class="k">&lt;/button</span><span class="k">&gt;</span>
+    <span class="k">&lt;/li</span><span class="k">&gt;</span>
+<span class="k">&lt;/template</span><span class="k">&gt;</span></code></pre></figure><p>In the handler: <code>event.currentTarget.dataset.id</code>. A <code>button</code> is also better than a <code>li</code> for the keyboard.</p><p><strong>B.</strong> The <code>$</code> is missing. <code>data</code> is undefined at the first call. Wire data is read-only. <code>error</code> is ignored. Correct:</p><figure class="code"><pre><code><span class="d">@wire</span>(getContacts, { accountId: <span class="s">'$recordId'</span> })
+wiredContacts({ data, error }) {
+    <span class="k">if</span> (data) {
+        <span class="k">this</span>.contacts = data.map((c) =&gt; ({ ...c, selected: <span class="k">false</span> }));
+        <span class="k">this</span>.error = <span class="k">undefined</span>;
+    } <span class="k">else</span> <span class="k">if</span> (error) {
+        <span class="k">this</span>.error = error;
+    }
+}</code></pre></figure><p><strong>C.</strong> <code>async</code> and <code>await</code> are missing. The toast appears before the order is saved, and errors are not caught.</p><p><strong>D.</strong> The name has a capital letter, and the data is not in <code>detail</code>. Correct: <code>new CustomEvent('rowselected', { detail: { recordId: this.recordId } })</code></p><p><strong>14.2</strong></p><ol><li>Create the case first, for example with a status &quot;Draft&quot;, and show the upload with its <code>record-id</code> after that. For guest users in a site, <code>lightning-file-upload</code> has the attributes <code>file-field-name</code> and <code>file-field-value</code>: they mark each file, and Apex connects the files with the record later.</li><li>Platform events or Change Data Capture, received with <code>lightning/empApi</code>.</li></ol><p><strong>14.6</strong></p><ol><li>Order entry. The search, the cart and the sum are in one tree and read the same data.</li></ol><section class="cheat" id="cheat-sheet"><h2>Module 14 cheat sheet</h2><div class="cheatcols"><div class="g"><h3>First questions for every task</h3><ol><li>Where is the component placed?</li><li>Who owns the data?</li><li>Which data tool: form, UI API, GraphQL, Apex?</li><li>How do the parts communicate?</li><li>What happens for: loading, empty, error, no access?</li></ol></div><div class="g"><h3>Fast diagnosis</h3><div class="tw"><table><thead><tr><th>Symptom</th><th>Look at</th></tr></thead><tbody><tr><td>Nothing visible</td><td>Console, <code>isExposed</code>, <code>lwc:if</code></td></tr><tr><td>Wire is silent</td><td><code>$</code>, undefined parameter</td></tr><tr><td>Old data</td><td><code>refreshApex</code>, <code>notifyRecordUpdateAvailable</code></td></tr><tr><td>Event not heard</td><td>Small letters, <code>on</code> + name</td></tr><tr><td>No rendering</td><td>New object or array</td></tr><tr><td>Read-only error</td><td>Copy first</td></tr></tbody></table></div></div><div class="g"><h3>Project structure</h3><ul><li>Container: data and logic</li><li>Presentation: properties and events</li><li>Module: shared functions</li></ul></div><div class="g"><h3>Interview answer</h3><p>Definition → reason → own example</p></div></div></section><nav class="pager" aria-label="Previous and next"><a href="13-quality.html">← Module 13: Quality</a><a href="15-aura.html">Module 15: Aura for LWC developers →</a></nav></main></body></html>

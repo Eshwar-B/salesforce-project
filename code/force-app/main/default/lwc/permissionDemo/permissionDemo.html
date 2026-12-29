@@ -1,0 +1,12 @@
+<template>
+    <lightning-card title="User and permissions">
+        <div class="slds-p-horizontal_medium">
+            <p>User: {userName}</p>
+            <lightning-button
+                lwc:if={canApprove}
+                label="Approve discount"
+            ></lightning-button>
+            <p lwc:else>You cannot approve discounts.</p>
+        </div>
+    </lightning-card>
+</template>

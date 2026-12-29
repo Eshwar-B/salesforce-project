@@ -1,0 +1,25 @@
+<template>
+    <lightning-card title="Record picker and file upload">
+        <div class="slds-p-horizontal_medium">
+            <lightning-record-picker
+                label="Account"
+                placeholder="Search accounts"
+                object-api-name="Account"
+                filter={filter}
+                display-info={displayInfo}
+                matching-info={matchingInfo}
+                onchange={handlePick}
+            ></lightning-record-picker>
+
+            <lightning-file-upload
+                lwc:if={accountId}
+                label="Contract"
+                record-id={accountId}
+                accept={acceptedFormats}
+                multiple
+                onuploadfinished={handleUpload}
+            ></lightning-file-upload>
+            <p>{message}</p>
+        </div>
+    </lightning-card>
+</template>

@@ -1,0 +1,13 @@
+<template>
+    <lightning-card title="Third-party web component">
+        <div class="slds-p-horizontal_medium">
+            <status-badge
+                lwc:if={isReady}
+                lwc:external
+                label={status}
+                onbadgeclick={handleBadgeClick}
+            ></status-badge>
+            <p>{message}</p>
+        </div>
+    </lightning-card>
+</template>

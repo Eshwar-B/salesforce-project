@@ -1,0 +1,19 @@
+<template>
+    <lightning-card title="Template expressions">
+        <div class="slds-p-horizontal_medium">
+            <!-- Join text. No getter needed. -->
+            <p>{firstName + ' ' + lastName}</p>
+
+            <!-- Choose between two values -->
+            <p>{items.length > 2 ? 'Bulk order' : 'Small order'}</p>
+
+            <!-- Safe access: ?. and ?? avoid an error when account is empty -->
+            <p>Owner: {account?.owner ?? 'Not assigned'}</p>
+
+            <!-- In an attribute, a complex expression must have double quotes -->
+            <lightning-badge
+                label="{items.length + ' items'}"
+            ></lightning-badge>
+        </div>
+    </lightning-card>
+</template>

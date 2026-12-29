@@ -1,0 +1,10 @@
+<template>
+    <lightning-card title="Promises">
+        <div class="slds-p-horizontal_medium">
+            <template for:each={log} for:item="entry">
+                <p key={entry}>{entry}</p>
+            </template>
+            <lightning-button label="Run" onclick={handleRun}></lightning-button>
+        </div>
+    </lightning-card>
+</template>

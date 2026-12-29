@@ -1,0 +1,13 @@
+/* :host is the <c-scope-child> element itself */
+:host {
+    display: block; /* custom elements are inline by default */
+    border: 2px solid #1f6b45;
+    padding: 0.5rem;
+    /* A custom property (CSS variable) with a fallback value */
+    color: var(--scope-child-color, #181818);
+}
+
+/* :host() with a condition: only when the parent adds this class */
+:host(.compact) {
+    padding: 0;
+}

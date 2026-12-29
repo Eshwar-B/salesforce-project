@@ -1,0 +1,22 @@
+<template>
+    <lightning-card title="Accounts from GraphQL">
+        <div class="slds-p-horizontal_medium">
+            <lightning-input
+                type="number"
+                label="Minimum revenue"
+                value={minRevenue}
+                onchange={handleRevenueChange}
+            ></lightning-input>
+            <ul>
+                <template for:each={accounts} for:item="account">
+                    <li key={account.id}>
+                        {account.name}, {account.revenue}, contacts: {account.contactNames}
+                    </li>
+                </template>
+            </ul>
+            <lightning-button label="Next page" onclick={handleNext} disabled={isLastPage}></lightning-button>
+            <lightning-button label="Refresh" onclick={handleRefresh}></lightning-button>
+            <c-error-panel lwc:if={errors} errors={errors}></c-error-panel>
+        </div>
+    </lightning-card>
+</template>

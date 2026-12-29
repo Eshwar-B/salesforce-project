@@ -1,0 +1,15 @@
+<template>
+    <lightning-card title="Opportunity board" icon-name="standard:opportunity">
+        <c-error-panel lwc:if={error} errors={error}></c-error-panel>
+        <div class="board slds-p-horizontal_medium">
+            <template for:each={columns} for:item="column">
+                <c-board-column
+                    key={column.value}
+                    column={column}
+                    stages={stages}
+                    oncardmove={handleCardMove}
+                ></c-board-column>
+            </template>
+        </div>
+    </lightning-card>
+</template>

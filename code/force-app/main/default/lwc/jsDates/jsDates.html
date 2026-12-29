@@ -1,0 +1,24 @@
+<template>
+    <lightning-card title="Dates, numbers and JSON">
+        <div class="slds-p-horizontal_medium">
+            <p>Due (base component):
+                <lightning-formatted-date-time
+                    value={dueDate}
+                    year="numeric"
+                    month="short"
+                    day="2-digit"
+                    time-zone="UTC"
+                ></lightning-formatted-date-time>
+            </p>
+            <p>Amount:
+                <lightning-formatted-number
+                    value={amount}
+                    format-style="currency"
+                    currency-code="INR"
+                ></lightning-formatted-number>
+            </p>
+            <p>Days left: {daysLeft}</p>
+            <p>JSON: {asJson}</p>
+        </div>
+    </lightning-card>
+</template>

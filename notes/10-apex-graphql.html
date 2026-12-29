@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Module 10: Data with Apex and GraphQL | LWC Notes</title><style>:root{--ink:#1a2530;--soft:#51606e;--line:#d8dfe6;--paper:#fff;--wash:#f4f7fa;--blue:#0b5cab;--blue-w:#e9f2fb;--green:#1f6b45;--green-w:#eaf6ef;--amber:#8a5300;--amber-w:#fdf4e3;--red:#a32a22;--red-w:#fdeeec;--violet:#5b3fa0;--violet-w:#f2eefb}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:1rem}
+body{margin:0;color:var(--ink);background:var(--paper);font:16.5px/1.65 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;display:grid;grid-template-columns:290px minmax(0,1fr)}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:#fff;padding:8px;z-index:9}
+.side{position:sticky;top:0;height:100vh;overflow:auto;background:var(--wash);border-right:1px solid var(--line);padding:20px 16px;font-size:14px;line-height:1.4}
+.brand{font-weight:700;font-size:18px;margin:0 0 12px}.side ul,.side ol{list-style:none;margin:0;padding:0}.side li{margin:2px 0}.side a{display:block;color:var(--soft);text-decoration:none;padding:5px 8px;border-radius:6px}
+.side a:hover{background:#e6ecf2;color:var(--ink)}.side .on>a{background:var(--blue);color:#fff;font-weight:600}.side ol{margin:4px 0 8px 10px;border-left:2px solid var(--line);padding-left:6px}.side ol a{padding:3px 8px;font-size:13px}
+main{max-width:900px;width:100%;padding:36px 44px 80px;margin:0 auto}
+h1{font-size:34px;line-height:1.2;margin:0 0 18px;letter-spacing:-.01em}h2{font-size:26px;line-height:1.25;margin:64px 0 12px;padding-top:18px;border-top:3px solid var(--ink)}
+h3{font-size:19px;margin:30px 0 8px}h4{font-size:16.5px;margin:22px 0 6px}p{margin:0 0 14px}li{margin:4px 0}a{color:var(--blue)}
+h3.part{display:flex;align-items:center;gap:10px;color:var(--blue)}h3.p-output{color:var(--green)}h3.p-mistakes{color:var(--red)}h3.p-revise,h3.p-practice{color:var(--violet)}
+code{font:.9em "Cascadia Code",Consolas,ui-monospace,monospace;background:#eef2f6;padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.code{margin:14px 0 18px;border:1px solid var(--line);border-radius:8px;overflow:hidden}.code figcaption{background:#e9eef3;font:600 13px "Cascadia Code",Consolas,monospace;padding:7px 14px;border-bottom:1px solid var(--line)}
+pre{margin:0;overflow:auto;padding:14px 16px;background:#fbfcfd;font:13.6px/1.55 "Cascadia Code",Consolas,ui-monospace,monospace;tab-size:4}pre code{background:none;padding:0;font:inherit;overflow-wrap:normal}
+.c{color:#5f7182;font-style:italic}.s{color:#1d6b3f}.k{color:#0b5cab}.d{color:#8a3ea0}.n{color:#a04a00}.a{color:#8a5300}
+pre.screen{border:1px solid #b9dcc8;background:var(--green-w);border-radius:8px;margin:10px 0 18px;white-space:pre-wrap}
+.tw{overflow-x:auto;margin:14px 0 20px}table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.5}th,td{border:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}th{background:var(--wash);font-weight:650}
+.box{border:1px solid var(--line);border-left:5px solid var(--blue);background:var(--blue-w);border-radius:6px;padding:12px 16px;margin:18px 0}.box p:last-child,.box ul:last-child{margin-bottom:0}.boxh{font-weight:700;margin:0 0 4px!important;font-size:14.5px}
+.box.old{border-left-color:#77808a;background:#f3f4f6}.box.beta{border-left-color:var(--violet);background:var(--violet-w)}.box.warn{border-left-color:var(--red);background:var(--red-w)}.box.tip,.box.fact{border-left-color:var(--green);background:var(--green-w)}.box.unv{border-left-color:var(--amber);background:var(--amber-w)}
+.diagram{overflow-x:auto;margin:10px 0 20px;padding:12px;border:1px solid var(--line);border-radius:8px;background:#fff;text-align:center}.diagram svg{max-width:100%;height:auto;min-width:min(100%,420px)}.dcap{font-weight:600;margin:14px 0 4px}
+.bx{fill:var(--blue-w);stroke:#6f9fcd;stroke-width:1.3}.bx.l1{fill:#fff}.bx.l2{fill:var(--green-w);stroke:#7fb598}.bx.l3{fill:var(--amber-w);stroke:#d2a963}.nt{fill:var(--amber-w);stroke:#d2a963}.ln{stroke:#3c5062;stroke-width:1.5}.life{stroke:#a9b6c2;stroke-width:1.2;stroke-dasharray:4 4}.ahead{fill:#3c5062}
+.diagram text{font:14px "Segoe UI",system-ui,sans-serif;fill:var(--ink)}.diagram .tt{font-weight:650}.diagram .dt{font-size:13px;fill:#3f4e5c}.diagram .lab{font-size:13px;fill:#28465f}.diagram .halo{paint-order:stroke;stroke:#fff;stroke-width:4px}
+math{font-size:1.15em;margin:14px 0;display:block;overflow-x:auto}
+.demo{border:1px dashed #9fb0bf;border-radius:8px;padding:12px;margin:12px 0;background:#fff}.demo b{background:var(--blue);color:#fff;padding:8px 12px;border-radius:5px;font-size:14px;text-align:center}
+.pager{display:flex;justify-content:space-between;gap:20px;margin-top:60px;border-top:1px solid var(--line);padding-top:18px}
+.cheat{margin-top:64px;border:2px solid var(--ink);border-radius:10px;padding:4px 22px 18px}.cheat h2{border:0;margin:14px 0 8px;padding:0}.cheatcols{columns:2;column-gap:26px;font-size:14px;line-height:1.45}.cheatcols>*,.cheatcols .g>*{break-inside:avoid}.cheatcols .g{margin-bottom:10px}.cheatcols h3{font-size:15.5px;margin:12px 0 4px;color:var(--blue)}.cheatcols ul{padding-left:18px;margin:0 0 8px}.cheatcols table{font-size:13px}.cheatcols th,.cheatcols td{padding:4px 7px}.cheatcols .tw{margin:6px 0 10px}.cheatcols pre{font-size:12px;padding:8px 10px;white-space:pre-wrap}.cheatcols .code{margin:6px 0 10px}
+@media(max-width:900px){body{display:block}.side{position:static;height:auto;max-height:240px}main{padding:24px 18px 60px}.cheatcols{columns:1}}
+@media print{body{display:block;font-size:10.5pt}.side,.pager,.skip{display:none}main{max-width:none;padding:0}h2,h3{break-after:avoid}.code,.box,.diagram,tr{break-inside:avoid}pre{white-space:pre-wrap;font-size:8.5pt}.cheat{break-before:page;border-width:1px;padding:0 12px}.cheatcols{font-size:8pt;line-height:1.3;columns:2}.cheatcols pre{font-size:7.2pt}}
+code,pre,figcaption{font-variant-ligatures:none}
+@media screen and (min-width:900px){main table:not(.cheat table) td:first-child code{white-space:nowrap;overflow-wrap:normal;word-break:normal}}
+</style></head>
+<body><a class="skip" href="#main">Skip to content</a><nav class="side" aria-label="Modules"><p class="brand">LWC Notes</p><ul><li><a href="index.html">LWC Notes: Roadmap</a></li><li><a href="01-setup.html">1. Setup and first component</a></li><li><a href="02-html.html">2. HTML for LWC</a></li><li><a href="03-javascript-1.html">3. JavaScript for LWC, part 1</a></li><li><a href="04-javascript-2.html">4. JavaScript for LWC, part 2</a></li><li><a href="05-css.html">5. CSS for LWC</a></li><li><a href="06-slds.html">6. SLDS and base components</a></li><li><a href="07-core.html">7. LWC core</a></li><li><a href="08-communication.html">8. Communication between components</a></li><li><a href="09-lds.html">9. Data with Lightning Data Service</a></li><li class="on"><a href="10-apex-graphql.html">10. Data with Apex and GraphQL</a><ol><li><a href="#10-1-apex-methods-for-lwc">10.1 Apex methods for LWC</a></li><li><a href="#10-2-wired-apex">10.2 Wired Apex</a></li><li><a href="#10-3-imperative-apex">10.3 Imperative Apex</a></li><li><a href="#10-4-error-handling">10.4 Error handling</a></li><li><a href="#10-5-caching-and-refreshing">10.5 Caching and refreshing</a></li><li><a href="#10-6-graphql-read-data">10.6 GraphQL: read data</a></li><li><a href="#10-7-graphql-create-update-and-delete">10.7 GraphQL: create, update and delete</a></li><li><a href="#answers-for-module-10">Answers for Module 10</a></li><li><a href="#cheat-sheet">Cheat sheet</a></li></ol></li><li><a href="11-platform-ui.html">11. Platform user interface</a></li><li><a href="12-platform-integration.html">12. Platform integration</a></li><li><a href="13-quality.html">13. Quality</a></li><li><a href="14-practice.html">14. Practice</a></li><li><a href="15-aura.html">15. Aura for LWC developers</a></li><li><a href="16-master-cheat-sheet.html">Master cheat sheet</a></li><li><a href="17-skills-checklist.html">Final skills checklist</a></li><li><a href="18-sources.html">Sources and verification</a></li></ul></nav>
+<main id="main"><h1 id="module-10-data-with-apex-and-graphql">Module 10: Data with Apex and GraphQL</h1><p>You know Apex well, so this module concentrates on the connection between Apex and LWC, on errors, and on fresh data.</p><h2 id="10-1-apex-methods-for-lwc">10.1 Apex methods for LWC</h2><h3 class="part p-what">What it is</h3><p>An Apex method is available to LWC when it is <code>public static</code> (or <code>global static</code>) and has the annotation <code>@AuraEnabled</code>. LWC imports it as a JavaScript function that returns a promise.</p><h3 class="part p-why">Why and when to use it</h3><p>Use Apex for complex queries, several records in one transaction, callouts and logic that must not run in the browser.</p><div class="tw"><table><thead><tr><th>Annotation</th><th>Use</th><th>Rules</th></tr></thead><tbody><tr><td><code>@AuraEnabled(cacheable=true)</code></td><td>Reading, for <code>@wire</code> or imperative</td><td>No DML. Results are cached in the browser.</td></tr><tr><td><code>@AuraEnabled</code></td><td>Changing data</td><td>Only imperative</td></tr><tr><td><code>@AuraEnabled(continuation=true)</code></td><td>Long callouts</td><td>Returns a <code>Continuation</code>. Import from <code>@salesforce/apexContinuation</code>.</td></tr></tbody></table></div><h3 class="part p-diagram">Diagram</h3><p class="dcap">From a click to Apex and back</p><div class="diagram"><svg viewBox="0 0 582 296" width="582" role="img" aria-label="From a click to Apex and back"><defs><marker id="ah32" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahead"/></marker></defs><line x1="86" y1="40" x2="86" y2="288" class="life"/><rect x="8" y="8" width="156" height="32" rx="8" class="bx"/><text x="86" y="29" text-anchor="middle" class="tt">LWC</text><line x1="291" y1="40" x2="291" y2="288" class="life"/><rect x="213" y="8" width="156" height="32" rx="8" class="bx"/><text x="291" y="29" text-anchor="middle" class="tt">Apex</text><line x1="496" y1="40" x2="496" y2="288" class="life"/><rect x="418" y="8" width="156" height="32" rx="8" class="bx"/><text x="496" y="29" text-anchor="middle" class="tt">Database</text><text x="188.5" y="66" text-anchor="middle" class="lab halo">rateAccount({</text><text x="188.5" y="84" text-anchor="middle" class="lab halo">accountId, rating })</text><line x1="86" y1="93" x2="288" y2="93" class="ln" marker-end="url(#ah32)"/><text x="393.5" y="123" text-anchor="middle" class="lab halo">update as user</text><line x1="291" y1="132" x2="493" y2="132" class="ln" marker-end="url(#ah32)"/><text x="393.5" y="162" text-anchor="middle" class="lab halo">ok, or a DmlException</text><line x1="496" y1="171" x2="294" y2="171" class="ln" marker-end="url(#ah32)" stroke-dasharray="5 4"/><text x="188.5" y="201" text-anchor="middle" class="lab halo">record as JSON, or an</text><text x="188.5" y="219" text-anchor="middle" class="lab halo">error</text><line x1="291" y1="228" x2="89" y2="228" class="ln" marker-end="url(#ah32)" stroke-dasharray="5 4"/><rect x="16" y="246" width="550" height="30" rx="6" class="nt"/><text x="291" y="266" text-anchor="middle" class="dt">Names of the parameters in JavaScript and Apex must be the same.</text></svg></div><h3 class="part p-example">Working example</h3><figure class="code"><figcaption>classes/AccountController.cls</figcaption><pre><code><span class="c">/**
+ * Apex methods for the LWC examples.
+ * API version 67.0 or later: SOQL and DML run in user mode by default.
+ * The access mode is still written here, so that every reader can see it.
+ */</span>
+<span class="k">public</span> <span class="k">with</span> <span class="k">sharing</span> <span class="k">class</span> AccountController {
+    <span class="k">private</span> <span class="k">static</span> <span class="k">final</span> <span class="k">Integer</span> MAX_ROWS = <span class="n">50</span>;
+
+    <span class="c">// For @wire: cacheable = true, and no DML</span>
+    <span class="d">@AuraEnabled</span>(cacheable=<span class="k">true</span>)
+    <span class="k">public</span> <span class="k">static</span> <span class="k">List</span>&lt;Account&gt; getAccounts() {
+        <span class="k">return</span> [
+            <span class="k">SELECT</span> <span class="k">Id</span>, Name, Industry, AnnualRevenue
+            <span class="k">FROM</span> Account
+            <span class="k">WITH</span> <span class="k">USER_MODE</span>
+            <span class="k">ORDER</span> <span class="k">BY</span> Name
+            <span class="k">LIMIT</span> :MAX_ROWS
+        ];
+    }
+
+    <span class="d">@AuraEnabled</span>(cacheable=<span class="k">true</span>)
+    <span class="k">public</span> <span class="k">static</span> <span class="k">List</span>&lt;Account&gt; searchAccounts(<span class="k">String</span> searchKey) {
+        <span class="k">if</span> (<span class="k">String</span>.isBlank(searchKey)) {
+            <span class="k">return</span> <span class="k">new</span> <span class="k">List</span>&lt;Account&gt;();
+        }
+        <span class="c">// A bind variable is safe against SOQL injection</span>
+        <span class="k">String</span> pattern = <span class="s">'%'</span> + searchKey.trim() + <span class="s">'%'</span>;
+        <span class="k">return</span> [
+            <span class="k">SELECT</span> <span class="k">Id</span>, Name, Industry
+            <span class="k">FROM</span> Account
+            <span class="k">WHERE</span> Name <span class="k">LIKE</span> :pattern
+            <span class="k">WITH</span> <span class="k">USER_MODE</span>
+            <span class="k">ORDER</span> <span class="k">BY</span> Name
+            <span class="k">LIMIT</span> :MAX_ROWS
+        ];
+    }
+
+    <span class="c">// Changes data, so it is not cacheable. Call it imperatively.</span>
+    <span class="d">@AuraEnabled</span>
+    <span class="k">public</span> <span class="k">static</span> Account rateAccount(<span class="k">Id</span> accountId, <span class="k">String</span> rating) {
+        <span class="k">if</span> (accountId == <span class="k">null</span> || <span class="k">String</span>.isBlank(rating)) {
+            <span class="k">throw</span> <span class="k">new</span> AuraHandledException(<span class="s">'Account and rating are required.'</span>);
+        }
+        <span class="k">try</span> {
+            Account record = <span class="k">new</span> Account(<span class="k">Id</span> = accountId, Rating = rating);
+            <span class="k">update</span> <span class="k">as</span> <span class="k">user</span> record;
+            <span class="k">return</span> record;
+        } <span class="k">catch</span> (DmlException e) {
+            <span class="c">// Send a text that the user can understand</span>
+            <span class="k">throw</span> <span class="k">new</span> AuraHandledException(e.getDmlMessage(<span class="n">0</span>));
+        }
+    }
+}</code></pre></figure><figure class="code"><figcaption>classes/AccountControllerTest.cls</figcaption><pre><code><span class="d">@IsTest</span>
+<span class="k">private</span> <span class="k">class</span> AccountControllerTest {
+    <span class="d">@TestSetup</span>
+    <span class="k">static</span> <span class="k">void</span> createData() {
+        <span class="k">insert</span> <span class="k">new</span> <span class="k">List</span>&lt;Account&gt;{
+            <span class="k">new</span> Account(Name = <span class="s">'Acme India'</span>, Industry = <span class="s">'Energy'</span>),
+            <span class="k">new</span> Account(Name = <span class="s">'Globex'</span>, Industry = <span class="s">'Banking'</span>)
+        };
+    }
+
+    <span class="d">@IsTest</span>
+    <span class="k">static</span> <span class="k">void</span> returnsAccountsInOrder() {
+        <span class="k">List</span>&lt;Account&gt; result = AccountController.getAccounts();
+        Assert.areEqual(<span class="n">2</span>, result.size());
+        Assert.areEqual(<span class="s">'Acme India'</span>, result[<span class="n">0</span>].Name);
+    }
+
+    <span class="d">@IsTest</span>
+    <span class="k">static</span> <span class="k">void</span> searchesByPartOfTheName() {
+        Assert.areEqual(<span class="n">1</span>, AccountController.searchAccounts(<span class="s">'glob'</span>).size());
+        Assert.areEqual(<span class="n">0</span>, AccountController.searchAccounts(<span class="s">' '</span>).size());
+    }
+
+    <span class="d">@IsTest</span>
+    <span class="k">static</span> <span class="k">void</span> updatesTheRating() {
+        Account acme = [<span class="k">SELECT</span> <span class="k">Id</span> <span class="k">FROM</span> Account <span class="k">WHERE</span> Name = <span class="s">'Acme India'</span>];
+        AccountController.rateAccount(acme.<span class="k">Id</span>, <span class="s">'Hot'</span>);
+        acme = [<span class="k">SELECT</span> Rating <span class="k">FROM</span> Account <span class="k">WHERE</span> <span class="k">Id</span> = :acme.<span class="k">Id</span>];
+        Assert.areEqual(<span class="s">'Hot'</span>, acme.Rating);
+    }
+
+    <span class="d">@IsTest</span>
+    <span class="k">static</span> <span class="k">void</span> refusesMissingInput() {
+        <span class="k">try</span> {
+            AccountController.rateAccount(<span class="k">null</span>, <span class="s">'Hot'</span>);
+            Assert.fail(<span class="s">'An exception was expected'</span>);
+        } <span class="k">catch</span> (AuraHandledException e) {
+            Assert.isNotNull(e);
+        }
+    }
+}</code></pre></figure><h3 class="part p-output">Expected output</h3><pre class="screen">getAccounts()                                -&gt; list of accounts, or an empty list
+searchAccounts({ searchKey: 'glob' })        -&gt; [ Globex ]
+rateAccount({ accountId: '001...', rating: 'Hot' }) -&gt; updated account</pre><p><strong>What changed in API 67.0.</strong> For Apex classes with API version 67.0 or later:</p><div class="tw"><table><thead><tr><th>Subject</th><th>Before 67.0</th><th>67.0 or later</th></tr></thead><tbody><tr><td>Class without a sharing keyword</td><td>Without sharing in many cases</td><td><code>with sharing</code></td></tr><tr><td>SOQL and DML without an access mode</td><td>System mode</td><td><strong>User mode</strong>: object and field permissions are checked</td></tr><tr><td><code>WITH SECURITY_ENFORCED</code></td><td>Works</td><td>Does not compile. Use <code>WITH USER_MODE</code>.</td></tr></tbody></table></div><p>Still write <code>with sharing</code>, <code>WITH USER_MODE</code> and <code>as user</code>. Then every reader can see your intention.</p><p><strong>Data types</strong></p><div class="tw"><table><thead><tr><th>Apex</th><th>JavaScript</th></tr></thead><tbody><tr><td><code>Integer</code>, <code>Decimal</code></td><td>number</td></tr><tr><td><code>Date</code>, <code>Datetime</code></td><td>text</td></tr><tr><td><code>List&lt;T&gt;</code></td><td>array</td></tr><tr><td><code>Map&lt;String, T&gt;</code></td><td>object</td></tr><tr><td>sObject</td><td>object with the field names, for example <code>account.Name</code></td></tr><tr><td>Own class (wrapper)</td><td>object. Each field needs <code>@AuraEnabled</code>.</td></tr></tbody></table></div><h3 class="part p-vs">Standard web vs LWC</h3><div class="tw"><table><thead><tr><th>Standard web</th><th>LWC</th></tr></thead><tbody><tr><td>REST endpoint + <code>fetch</code></td><td><code>import method from '@salesforce/apex/Class.method'</code></td></tr><tr><td>You handle login and tokens</td><td>Salesforce uses the session of the user</td></tr></tbody></table></div><h3 class="part p-mistakes">Common mistakes and fixes</h3><div class="tw"><table><thead><tr><th>Mistake</th><th>Fix</th></tr></thead><tbody><tr><td>Parameter arrives as <code>null</code></td><td>Names must match exactly: Apex <code>searchKey</code>, JavaScript <code>{ searchKey: value }</code></td></tr><tr><td>Method cannot be found</td><td>It must be <code>static</code>, <code>public</code> and <code>@AuraEnabled</code></td></tr><tr><td>Two methods with the same name</td><td>Do not overload <code>@AuraEnabled</code> methods</td></tr><tr><td>Empty wrapper object in JavaScript</td><td>Add <code>@AuraEnabled</code> to its fields</td></tr><tr><td>User gets &quot;no access&quot; to the class</td><td>Give access to the Apex class with a permission set</td></tr></tbody></table></div><h3 class="part p-revise">Quick revision</h3><ul><li><code>@AuraEnabled(cacheable=true)</code> to read, <code>@AuraEnabled</code> to change.</li><li>Parameters by name.</li><li>API 67.0: user mode and <code>with sharing</code> by default.</li></ul><h3 class="part p-practice">Practice questions</h3><ol><li>Why can a method with <code>insert</code> not be <code>cacheable=true</code>?</li><li>The Apex parameter is <code>accId</code>. How do you call the method from LWC?</li></ol><h2 id="10-2-wired-apex">10.2 Wired Apex</h2><h3 class="part p-what">What it is</h3><p>You use an Apex method like a wire adapter: <code>@wire(getAccounts) accounts;</code>. The method must be <code>cacheable=true</code>.</p><h3 class="part p-why">Why and when to use it</h3><p>Use it for data that should load automatically and again when a parameter changes.</p><h3 class="part p-example">Working example</h3><figure class="code"><figcaption>lwc/accountListWired/accountListWired.html</figcaption><pre><code><span class="k">&lt;template</span><span class="k">&gt;</span>
+    <span class="k">&lt;lightning-card</span><span class="a"> title</span>=<span class="s">&quot;Accounts from wired Apex&quot;</span><span class="k">&gt;</span>
+        <span class="k">&lt;lightning-button</span><span class="a"> slot</span>=<span class="s">&quot;actions&quot;</span><span class="a"> label</span>=<span class="s">&quot;Refresh&quot;</span><span class="a"> onclick</span>=<span class="d">{handleRefresh}</span><span class="k">&gt;</span><span class="k">&lt;/lightning-button</span><span class="k">&gt;</span>
+        <span class="k">&lt;div</span><span class="a"> class</span>=<span class="s">&quot;slds-p-horizontal_medium&quot;</span><span class="k">&gt;</span>
+            <span class="k">&lt;template</span><span class="a"> lwc:if</span>=<span class="d">{hasAccounts}</span><span class="k">&gt;</span>
+                <span class="k">&lt;ul</span><span class="k">&gt;</span>
+                    <span class="k">&lt;template</span><span class="a"> for:each</span>=<span class="d">{accounts}</span><span class="a"> for:item</span>=<span class="s">&quot;account&quot;</span><span class="k">&gt;</span>
+                        <span class="k">&lt;li</span><span class="a"> key</span>=<span class="d">{account.Id}</span><span class="k">&gt;</span>
+                            <span class="d">{account.Name}</span>
+                            <span class="k">&lt;lightning-button</span>
+                               <span class="a"> label</span>=<span class="s">&quot;Mark as hot&quot;</span>
+                               <span class="a"> data-id</span>=<span class="d">{account.Id}</span>
+                               <span class="a"> onclick</span>=<span class="d">{handleHot}</span>
+                            <span class="k">&gt;</span><span class="k">&lt;/lightning-button</span><span class="k">&gt;</span>
+                        <span class="k">&lt;/li</span><span class="k">&gt;</span>
+                    <span class="k">&lt;/template</span><span class="k">&gt;</span>
+                <span class="k">&lt;/ul</span><span class="k">&gt;</span>
+            <span class="k">&lt;/template</span><span class="k">&gt;</span>
+            <span class="k">&lt;template</span><span class="a"> lwc:elseif</span>=<span class="d">{error}</span><span class="k">&gt;</span>
+                <span class="k">&lt;c-error-panel</span><span class="a"> errors</span>=<span class="d">{error}</span><span class="k">&gt;</span><span class="k">&lt;/c-error-panel</span><span class="k">&gt;</span>
+            <span class="k">&lt;/template</span><span class="k">&gt;</span>
+            <span class="k">&lt;template</span><span class="a"> lwc:elseif</span>=<span class="d">{isEmpty}</span><span class="k">&gt;</span>
+                <span class="k">&lt;p</span><span class="k">&gt;</span>No accounts found.<span class="k">&lt;/p</span><span class="k">&gt;</span>
+            <span class="k">&lt;/template</span><span class="k">&gt;</span>
+        <span class="k">&lt;/div</span><span class="k">&gt;</span>
+    <span class="k">&lt;/lightning-card</span><span class="k">&gt;</span>
+<span class="k">&lt;/template</span><span class="k">&gt;</span></code></pre></figure>
+<figure class="code"><figcaption>lwc/accountListWired/accountListWired.js</figcaption><pre><code><span class="k">import</span> { LightningElement, wire } <span class="k">from</span> <span class="s">'lwc'</span>;
+<span class="k">import</span> { refreshApex } <span class="k">from</span> <span class="s">'@salesforce/apex'</span>;
+<span class="k">import</span> getAccounts <span class="k">from</span> <span class="s">'@salesforce/apex/AccountController.getAccounts'</span>;
+<span class="k">import</span> rateAccount <span class="k">from</span> <span class="s">'@salesforce/apex/AccountController.rateAccount'</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">class</span> AccountListWired <span class="k">extends</span> LightningElement {
+    accounts;
+    error;
+    wiredResult; <span class="c">// refreshApex needs the complete result object</span>
+
+    <span class="d">@wire</span>(getAccounts)
+    wiredAccounts(result) {
+        <span class="k">this</span>.wiredResult = result;
+        <span class="k">const</span> { data, error } = result;
+        <span class="k">if</span> (data) {
+            <span class="k">this</span>.accounts = data;
+            <span class="k">this</span>.error = <span class="k">undefined</span>;
+        } <span class="k">else</span> <span class="k">if</span> (error) {
+            <span class="k">this</span>.accounts = <span class="k">undefined</span>;
+            <span class="k">this</span>.error = error;
+        }
+    }
+
+    <span class="k">get</span> hasAccounts() {
+        <span class="k">return</span> <span class="k">this</span>.accounts?.length &gt; <span class="n">0</span>;
+    }
+
+    <span class="k">get</span> isEmpty() {
+        <span class="k">return</span> <span class="k">this</span>.accounts?.length === <span class="n">0</span>;
+    }
+
+    handleRefresh() {
+        <span class="k">return</span> refreshApex(<span class="k">this</span>.wiredResult);
+    }
+
+    <span class="c">// Imperative call: change data, then refresh the wired list</span>
+    <span class="k">async</span> handleHot(event) {
+        <span class="k">const</span> { id } = event.currentTarget.dataset;
+        <span class="k">try</span> {
+            <span class="k">await</span> rateAccount({ accountId: id, rating: <span class="s">'Hot'</span> });
+            <span class="k">await</span> refreshApex(<span class="k">this</span>.wiredResult);
+        } <span class="k">catch</span> (error) {
+            <span class="k">this</span>.error = error;
+        }
+    }
+}</code></pre></figure>
+
+<figure class="code"><figcaption>lwc/accountListWired/accountListWired.js-meta.xml</figcaption><pre><code>&lt;?xml<span class="a"> version</span>=<span class="s">&quot;1.0&quot;</span><span class="a"> encoding</span>=<span class="s">&quot;UTF-8&quot;</span>?<span class="k">&gt;</span>
+<span class="k">&lt;LightningComponentBundle</span><span class="a"> xmlns</span>=<span class="s">&quot;http://soap.sforce.com/2006/04/metadata&quot;</span><span class="k">&gt;</span>
+    <span class="k">&lt;apiVersion</span><span class="k">&gt;</span>68.0<span class="k">&lt;/apiVersion</span><span class="k">&gt;</span>
+    <span class="k">&lt;isExposed</span><span class="k">&gt;</span>true<span class="k">&lt;/isExposed</span><span class="k">&gt;</span>
+    <span class="k">&lt;masterLabel</span><span class="k">&gt;</span>Account List (Wired)<span class="k">&lt;/masterLabel</span><span class="k">&gt;</span>
+    <span class="k">&lt;description</span><span class="k">&gt;</span>Wired Apex, imperative Apex and refreshApex<span class="k">&lt;/description</span><span class="k">&gt;</span>
+    <span class="k">&lt;targets</span><span class="k">&gt;</span>
+        <span class="k">&lt;target</span><span class="k">&gt;</span>lightning__AppPage<span class="k">&lt;/target</span><span class="k">&gt;</span>
+        <span class="k">&lt;target</span><span class="k">&gt;</span>lightning__HomePage<span class="k">&lt;/target</span><span class="k">&gt;</span>
+    <span class="k">&lt;/targets</span><span class="k">&gt;</span>
+<span class="k">&lt;/LightningComponentBundle</span><span class="k">&gt;</span></code></pre></figure><h3 class="part p-output">Expected output</h3><pre class="screen">Acme     [Mark as hot]
+Globex   [Mark as hot]
+[Refresh]
+Empty org: No accounts found.</pre><p>With parameters:</p><figure class="code"><pre><code><span class="d">@wire</span>(searchAccounts, { searchKey: <span class="s">'$searchKey'</span> })
+accounts;</code></pre></figure><h3 class="part p-vs">Standard web vs LWC</h3><div class="tw"><table><thead><tr><th>Wire with UI API</th><th>Wire with Apex</th></tr></thead><tbody><tr><td><code>account.data.fields.Name.value</code></td><td><code>accounts.data[0].Name</code></td></tr><tr><td>Cache is updated after <code>updateRecord</code></td><td>Apex results are not updated automatically. Use <code>refreshApex</code>.</td></tr></tbody></table></div><h3 class="part p-mistakes">Common mistakes and fixes</h3><div class="tw"><table><thead><tr><th>Mistake</th><th>Fix</th></tr></thead><tbody><tr><td>Wire to a method without <code>cacheable=true</code></td><td>Add it, or call the method imperatively</td></tr><tr><td><code>refreshApex(this.accounts)</code> with only the data</td><td>Give the <em>complete</em> wire result: <code>refreshApex(this.wiredResult)</code></td></tr><tr><td>Old data after a change</td><td>Call <code>refreshApex</code> after the save</td></tr></tbody></table></div><h3 class="part p-revise">Quick revision</h3><ul><li>Wired Apex needs <code>cacheable=true</code>.</li><li>Store the complete result for <code>refreshApex</code>.</li></ul><h3 class="part p-practice">Practice questions</h3><ol><li>What do you store in the wired function to refresh later?</li><li>When does a wired Apex method run again by itself?</li></ol><h2 id="10-3-imperative-apex">10.3 Imperative Apex</h2><h3 class="part p-what">What it is</h3><p><strong>Imperative</strong> means that you call the method yourself, at the moment you choose: <code>await searchAccounts({ searchKey })</code>.</p><h3 class="part p-why">Why and when to use it</h3><div class="tw"><table><thead><tr><th>Use wire</th><th>Use imperative</th></tr></thead><tbody><tr><td>Load at the start</td><td>After a click or typing</td></tr><tr><td>Reactive parameters</td><td>Change data (DML)</td></tr><tr><td>Only reading</td><td>You need control over order and time</td></tr></tbody></table></div><h3 class="part p-example">Working example</h3><figure class="code"><figcaption>lwc/accountSearch/accountSearch.html</figcaption><pre><code><span class="k">&lt;template</span><span class="k">&gt;</span>
+    <span class="k">&lt;lightning-card</span><span class="a"> title</span>=<span class="s">&quot;Account search&quot;</span><span class="k">&gt;</span>
+        <span class="k">&lt;div</span><span class="a"> class</span>=<span class="s">&quot;slds-p-horizontal_medium&quot;</span><span class="k">&gt;</span>
+            <span class="k">&lt;lightning-input</span>
+               <span class="a"> type</span>=<span class="s">&quot;search&quot;</span>
+               <span class="a"> label</span>=<span class="s">&quot;Account name&quot;</span>
+               <span class="a"> onchange</span>=<span class="d">{handleKeyChange}</span>
+            <span class="k">&gt;</span><span class="k">&lt;/lightning-input</span><span class="k">&gt;</span>
+            <span class="k">&lt;template</span><span class="a"> lwc:if</span>=<span class="d">{isLoading}</span><span class="k">&gt;</span>
+                <span class="k">&lt;lightning-spinner</span><span class="a"> alternative-text</span>=<span class="s">&quot;Searching&quot;</span><span class="a"> size</span>=<span class="s">&quot;small&quot;</span><span class="k">&gt;</span><span class="k">&lt;/lightning-spinner</span><span class="k">&gt;</span>
+            <span class="k">&lt;/template</span><span class="k">&gt;</span>
+            <span class="k">&lt;ul</span><span class="k">&gt;</span>
+                <span class="k">&lt;template</span><span class="a"> for:each</span>=<span class="d">{accounts}</span><span class="a"> for:item</span>=<span class="s">&quot;account&quot;</span><span class="k">&gt;</span>
+                    <span class="k">&lt;li</span><span class="a"> key</span>=<span class="d">{account.Id}</span><span class="k">&gt;</span><span class="d">{account.Name}</span><span class="k">&lt;/li</span><span class="k">&gt;</span>
+                <span class="k">&lt;/template</span><span class="k">&gt;</span>
+            <span class="k">&lt;/ul</span><span class="k">&gt;</span>
+            <span class="k">&lt;p</span><span class="a"> lwc:if</span>=<span class="d">{isEmpty}</span><span class="k">&gt;</span>No match for <span class="s">&quot;{searchKey}&quot;</span>.<span class="k">&lt;/p</span><span class="k">&gt;</span>
+            <span class="k">&lt;c-error-panel</span><span class="a"> lwc:if</span>=<span class="d">{error}</span><span class="a"> errors</span>=<span class="d">{error}</span><span class="k">&gt;</span><span class="k">&lt;/c-error-panel</span><span class="k">&gt;</span>
+        <span class="k">&lt;/div</span><span class="k">&gt;</span>
+    <span class="k">&lt;/lightning-card</span><span class="k">&gt;</span>
+<span class="k">&lt;/template</span><span class="k">&gt;</span></code></pre></figure>
+<figure class="code"><figcaption>lwc/accountSearch/accountSearch.js</figcaption><pre><code><span class="k">import</span> { LightningElement } <span class="k">from</span> <span class="s">'lwc'</span>;
+<span class="k">import</span> searchAccounts <span class="k">from</span> <span class="s">'@salesforce/apex/AccountController.searchAccounts'</span>;
+
+<span class="k">const</span> DELAY = <span class="n">300</span>;
+<span class="k">const</span> MIN_LENGTH = <span class="n">2</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">class</span> AccountSearch <span class="k">extends</span> LightningElement {
+    accounts = [];
+    searchKey = <span class="s">''</span>;
+    error;
+    isLoading = <span class="k">false</span>;
+    hasSearched = <span class="k">false</span>;
+    timerId;
+    requestNumber = <span class="n">0</span>;
+
+    <span class="k">get</span> isEmpty() {
+        <span class="k">return</span> <span class="k">this</span>.hasSearched &amp;&amp; !<span class="k">this</span>.isLoading &amp;&amp; !<span class="k">this</span>.error &amp;&amp; <span class="k">this</span>.accounts.length === <span class="n">0</span>;
+    }
+
+    handleKeyChange(event) {
+        <span class="k">this</span>.searchKey = event.detail.value.trim();
+        clearTimeout(<span class="k">this</span>.timerId);
+        <span class="c">// eslint-disable-next-line @lwc/lwc/no-async-operation</span>
+        <span class="k">this</span>.timerId = setTimeout(() =&gt; <span class="k">this</span>.search(), DELAY);
+    }
+
+    <span class="k">async</span> search() {
+        <span class="c">// A number for each request. An old, slow answer is ignored.</span>
+        <span class="k">this</span>.requestNumber += <span class="n">1</span>;
+        <span class="k">const</span> currentRequest = <span class="k">this</span>.requestNumber;
+
+        <span class="k">if</span> (<span class="k">this</span>.searchKey.length &lt; MIN_LENGTH) {
+            <span class="k">this</span>.accounts = [];
+            <span class="k">this</span>.hasSearched = <span class="k">false</span>;
+            <span class="k">this</span>.isLoading = <span class="k">false</span>;
+            <span class="k">return</span>;
+        }
+        <span class="k">this</span>.isLoading = <span class="k">true</span>;
+        <span class="k">this</span>.error = <span class="k">undefined</span>;
+        <span class="k">try</span> {
+            <span class="k">const</span> result = <span class="k">await</span> searchAccounts({ searchKey: <span class="k">this</span>.searchKey });
+            <span class="k">if</span> (currentRequest === <span class="k">this</span>.requestNumber) {
+                <span class="k">this</span>.accounts = result;
+                <span class="k">this</span>.hasSearched = <span class="k">true</span>;
+            }
+        } <span class="k">catch</span> (error) {
+            <span class="k">if</span> (currentRequest === <span class="k">this</span>.requestNumber) {
+                <span class="k">this</span>.accounts = [];
+                <span class="k">this</span>.error = error;
+            }
+        } <span class="k">finally</span> {
+            <span class="k">if</span> (currentRequest === <span class="k">this</span>.requestNumber) {
+                <span class="k">this</span>.isLoading = <span class="k">false</span>;
+            }
+        }
+    }
+
+    disconnectedCallback() {
+        clearTimeout(<span class="k">this</span>.timerId);
+    }
+}</code></pre></figure>
+
+<figure class="code"><figcaption>lwc/accountSearch/accountSearch.js-meta.xml</figcaption><pre><code>&lt;?xml<span class="a"> version</span>=<span class="s">&quot;1.0&quot;</span><span class="a"> encoding</span>=<span class="s">&quot;UTF-8&quot;</span>?<span class="k">&gt;</span>
+<span class="k">&lt;LightningComponentBundle</span><span class="a"> xmlns</span>=<span class="s">&quot;http://soap.sforce.com/2006/04/metadata&quot;</span><span class="k">&gt;</span>
+    <span class="k">&lt;apiVersion</span><span class="k">&gt;</span>68.0<span class="k">&lt;/apiVersion</span><span class="k">&gt;</span>
+    <span class="k">&lt;isExposed</span><span class="k">&gt;</span>true<span class="k">&lt;/isExposed</span><span class="k">&gt;</span>
+    <span class="k">&lt;masterLabel</span><span class="k">&gt;</span>Account Search<span class="k">&lt;/masterLabel</span><span class="k">&gt;</span>
+    <span class="k">&lt;description</span><span class="k">&gt;</span>Imperative Apex with debounce<span class="k">&lt;/description</span><span class="k">&gt;</span>
+    <span class="k">&lt;targets</span><span class="k">&gt;</span>
+        <span class="k">&lt;target</span><span class="k">&gt;</span>lightning__AppPage<span class="k">&lt;/target</span><span class="k">&gt;</span>
+        <span class="k">&lt;target</span><span class="k">&gt;</span>lightning__HomePage<span class="k">&lt;/target</span><span class="k">&gt;</span>
+    <span class="k">&lt;/targets</span><span class="k">&gt;</span>
+<span class="k">&lt;/LightningComponentBundle</span><span class="k">&gt;</span></code></pre></figure><p>This search has three details that you find in professional code:</p><ol><li><strong>Debounce</strong>: the server is called 300 ms after the last key.</li><li><strong>Request number</strong>: if a slow, old answer arrives late, it is ignored.</li><li><strong>finally</strong>: the spinner always stops.</li></ol><h3 class="part p-output">Expected output</h3><pre class="screen">Type &quot;ac&quot;:   Acme, Aethna Home Products ...
+Type &quot;zzz&quot;:  No match for &quot;zzz&quot;.
+Server error: the text of the error in red</pre><h3 class="part p-vs">Standard web vs LWC</h3><div class="tw"><table><thead><tr><th>Standard web</th><th>LWC</th></tr></thead><tbody><tr><td><code>const r = await fetch(url); const d = await r.json();</code></td><td><code>const d = await searchAccounts({ searchKey });</code></td></tr></tbody></table></div><h3 class="part p-mistakes">Common mistakes and fixes</h3><div class="tw"><table><thead><tr><th>Mistake</th><th>Fix</th></tr></thead><tbody><tr><td><code>searchAccounts(this.searchKey)</code></td><td>Always one object: <code>{ searchKey: this.searchKey }</code></td></tr><tr><td>Call in a getter or in <code>renderedCallback</code></td><td>It runs again and again. Call it in a handler or in <code>connectedCallback</code>.</td></tr><tr><td>No error handling</td><td><code>try</code>, <code>catch</code>, <code>finally</code></td></tr></tbody></table></div><h3 class="part p-revise">Quick revision</h3><ul><li>One object as argument.</li><li><code>await</code> + <code>try</code> + <code>catch</code> + <code>finally</code>.</li><li>Protect against old answers.</li></ul><h3 class="part p-practice">Practice questions</h3><ol><li>Why does the search use a request number?</li><li>Load data imperatively at the start. Which hook do you use?</li></ol><h2 id="10-4-error-handling">10.4 Error handling</h2><h3 class="part p-what">What it is</h3><p>Errors arrive in different formats. A helper function changes all of them to a list of texts. Its usual name is <code>reduceErrors</code>.</p><div class="tw"><table><thead><tr><th>Source</th><th>Where the text is</th></tr></thead><tbody><tr><td>Apex <code>AuraHandledException</code></td><td><code>error.body.message</code></td></tr><tr><td>Reading with UI API</td><td><code>error.body</code> can be an array or an object with <code>message</code></td></tr><tr><td>Saving with UI API</td><td><code>error.body.output.errors</code> and <code>error.body.output.fieldErrors</code></td></tr><tr><td>GraphQL</td><td><code>errors</code> in the result, each with <code>message</code></td></tr><tr><td>JavaScript</td><td><code>error.message</code></td></tr></tbody></table></div><h3 class="part p-why">Why and when to use it</h3><p>The user must read a useful sentence, not <code>[object Object]</code>. With one helper and one error component, every screen behaves in the same way.</p><h3 class="part p-example">Working example</h3><figure class="code"><figcaption>lwc/ldsUtils/ldsUtils.js</figcaption><pre><code><span class="c">/**
+ * Turns the different error formats of LDS, Apex, GraphQL and JavaScript
+ * into an array of unique texts.
+ */</span>
+<span class="k">export</span> <span class="k">function</span> reduceErrors(errors) {
+    <span class="k">const</span> list = Array.isArray(errors) ? errors : [errors];
+    <span class="k">const</span> messages = list.filter(Boolean).flatMap((error) =&gt; {
+        <span class="k">const</span> { body } = error;
+
+        <span class="c">// UI API read errors: body is an array</span>
+        <span class="k">if</span> (Array.isArray(body)) {
+            <span class="k">return</span> body.map((item) =&gt; item.message);
+        }
+        <span class="k">if</span> (body?.output) {
+            <span class="c">// Record save errors: page errors and field errors</span>
+            <span class="k">const</span> pageErrors = (body.output.errors ?? []).map(
+                (item) =&gt; item.message
+            );
+            <span class="k">const</span> fieldErrors = Object.values(body.output.fieldErrors ?? {})
+                .flat()
+                .map((item) =&gt; item.message);
+            <span class="k">const</span> all = [...pageErrors, ...fieldErrors];
+            <span class="k">if</span> (all.length &gt; <span class="n">0</span>) {
+                <span class="k">return</span> all;
+            }
+        }
+        <span class="k">if</span> (body?.pageErrors || body?.fieldErrors) {
+            <span class="c">// Apex DML errors that were not caught</span>
+            <span class="k">const</span> all = [
+                ...(body.pageErrors ?? []),
+                ...Object.values(body.fieldErrors ?? {}).flat()
+            ].map((item) =&gt; item.message);
+            <span class="k">if</span> (all.length &gt; <span class="n">0</span>) {
+                <span class="k">return</span> all;
+            }
+        }
+        <span class="c">// Apex errors, then JavaScript and GraphQL errors, then the HTTP text</span>
+        <span class="k">return</span> [
+            body?.message ??
+                error.message ??
+                error.statusText ??
+                <span class="s">'Unknown error'</span>
+        ];
+    });
+    <span class="k">return</span> [...<span class="k">new</span> Set(messages)];
+}</code></pre></figure><figure class="code"><figcaption>lwc/errorPanel/errorPanel.html</figcaption><pre><code><span class="k">&lt;template</span><span class="k">&gt;</span>
+    <span class="k">&lt;div</span><span class="a"> class</span>=<span class="s">&quot;slds-text-color_error&quot;</span><span class="a"> role</span>=<span class="s">&quot;alert&quot;</span><span class="k">&gt;</span>
+        <span class="k">&lt;template</span><span class="a"> for:each</span>=<span class="d">{messages}</span><span class="a"> for:item</span>=<span class="s">&quot;message&quot;</span><span class="k">&gt;</span>
+            <span class="k">&lt;p</span><span class="a"> key</span>=<span class="d">{message}</span><span class="k">&gt;</span><span class="d">{message}</span><span class="k">&lt;/p</span><span class="k">&gt;</span>
+        <span class="k">&lt;/template</span><span class="k">&gt;</span>
+    <span class="k">&lt;/div</span><span class="k">&gt;</span>
+<span class="k">&lt;/template</span><span class="k">&gt;</span></code></pre></figure>
+<figure class="code"><figcaption>lwc/errorPanel/errorPanel.js</figcaption><pre><code><span class="k">import</span> { LightningElement, api } <span class="k">from</span> <span class="s">'lwc'</span>;
+<span class="k">import</span> { reduceErrors } <span class="k">from</span> <span class="s">'c/ldsUtils'</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">class</span> ErrorPanel <span class="k">extends</span> LightningElement {
+    <span class="d">@api</span> errors; <span class="c">// one error or an array of errors</span>
+
+    <span class="k">get</span> messages() {
+        <span class="k">return</span> reduceErrors(<span class="k">this</span>.errors);
+    }
+}</code></pre></figure><p>Use:</p><figure class="code"><pre><code><span class="k">&lt;c-error-panel</span><span class="a"> lwc:if</span>=<span class="d">{error}</span><span class="a"> errors</span>=<span class="d">{error}</span><span class="k">&gt;</span><span class="k">&lt;/c-error-panel</span><span class="k">&gt;</span></code></pre></figure><h3 class="part p-output">Expected output</h3><pre class="screen">Account and rating are required.</pre><p><strong>In Apex</strong></p><figure class="code"><figcaption>Good and bad</figcaption><pre><code><span class="c">// Bad: the user sees &quot;Script-thrown exception&quot; or a technical text</span>
+<span class="k">throw</span> <span class="k">new</span> IllegalArgumentException(<span class="s">'x'</span>);
+
+<span class="c">// Good: the text arrives in error.body.message</span>
+<span class="k">throw</span> <span class="k">new</span> AuraHandledException(<span class="s">'Account and rating are required.'</span>);</code></pre></figure><h3 class="part p-java">Compare with Java and Apex</h3><p><code>reduceErrors</code> does the same job as a utility class that changes a <code>DmlException</code> into a readable text.</p><h3 class="part p-vs">Standard web vs LWC</h3><div class="tw"><table><thead><tr><th>Standard web</th><th>LWC</th></tr></thead><tbody><tr><td><code>fetch</code> does not fail for status 500</td><td>Apex and LDS promises are rejected, so <code>catch</code> runs</td></tr></tbody></table></div><h3 class="part p-mistakes">Common mistakes and fixes</h3><div class="tw"><table><thead><tr><th>Mistake</th><th>Fix</th></tr></thead><tbody><tr><td><code>error.message</code> for an Apex error</td><td>It is <code>error.body.message</code></td></tr><tr><td>Showing a technical exception with class names</td><td>Catch it in Apex, log it, and send a clear text</td></tr><tr><td>Only <code>console.error</code></td><td>The user sees nothing. Show the error on the screen.</td></tr></tbody></table></div><h3 class="part p-revise">Quick revision</h3><ul><li>One helper <code>reduceErrors</code>, one component <code>c-error-panel</code>.</li><li><code>AuraHandledException</code> for texts to the user.</li></ul><h3 class="part p-practice">Practice questions</h3><ol><li>Where do you find the error text of a validation rule after <code>updateRecord</code>?</li><li>Why is <code>AuraHandledException</code> better than other exceptions here?</li></ol><h2 id="10-5-caching-and-refreshing">10.5 Caching and refreshing</h2><h3 class="part p-what">What it is</h3><p>The browser keeps data in a cache. This is fast, but data can be old. To <strong>refresh</strong> means to load it again.</p><h3 class="part p-why">Why and when to use it</h3><div class="tw"><table><thead><tr><th>Situation</th><th>Do this</th></tr></thead><tbody><tr><td>You changed a record with <code>updateRecord</code> or a record form</td><td>Nothing. LDS updates its cache.</td></tr><tr><td>Apex changed a record, and LDS shows it</td><td><code>await notifyRecordUpdateAvailable([{ recordId }])</code></td></tr><tr><td>Apex changed data of a wired Apex method</td><td><code>await refreshApex(this.wiredResult)</code></td></tr><tr><td>GraphQL data is old</td><td><code>await this.refresh()</code> with the function from the wire result</td></tr><tr><td>Standard components on the page are old</td><td><code>this.dispatchEvent(new RefreshEvent())</code></td></tr><tr><td>Your component must react when the page refreshes</td><td><code>registerRefreshHandler</code> from <code>lightning/refresh</code></td></tr></tbody></table></div><h3 class="part p-diagram">Diagram</h3><p class="dcap">After a save</p><div class="diagram"><svg viewBox="0 0 470 314" width="470" role="img" aria-label="After a save"><defs><marker id="ah33" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahead"/></marker></defs><rect x="20" y="10" width="430" height="36" rx="8" class="bx"/><text x="36" y="33" text-anchor="start" class="tt">Who saved the data?</text><line x1="80" y1="46" x2="80" y2="76" class="ln" marker-end="url(#ah33)"/><text x="98" y="66" text-anchor="start" class="lab">LDS function or record form</text><rect x="20" y="78" width="430" height="54" rx="8" class="bx"/><text x="36" y="101" text-anchor="start" class="tt">LDS cache is correct</text><text x="36" y="119" text-anchor="start" class="dt">all LDS components are updated automatically</text><line x1="80" y1="132" x2="80" y2="162" class="ln" marker-end="url(#ah33)"/><text x="98" y="152" text-anchor="start" class="lab">Apex</text><rect x="20" y="164" width="430" height="54" rx="8" class="bx"/><text x="36" y="187" text-anchor="start" class="tt">LDS does not know about it</text><text x="36" y="205" text-anchor="start" class="dt">notifyRecordUpdateAvailable for records</text><line x1="80" y1="218" x2="80" y2="248" class="ln" marker-end="url(#ah33)"/><text x="98" y="238" text-anchor="start" class="lab">and for Apex lists</text><rect x="20" y="250" width="430" height="54" rx="8" class="bx"/><text x="36" y="273" text-anchor="start" class="tt">refreshApex</text><text x="36" y="291" text-anchor="start" class="dt">loads the wired Apex list again</text></svg></div><h3 class="part p-example">Working example</h3><figure class="code"><figcaption>lwc/refreshDemo/refreshDemo.html</figcaption><pre><code><span class="k">&lt;template</span><span class="k">&gt;</span>
+    <span class="k">&lt;lightning-card</span><span class="a"> title</span>=<span class="s">&quot;Refresh the standard page&quot;</span><span class="k">&gt;</span>
+        <span class="k">&lt;div</span><span class="a"> class</span>=<span class="s">&quot;slds-p-horizontal_medium&quot;</span><span class="k">&gt;</span>
+            <span class="k">&lt;lightning-button</span><span class="a"> label</span>=<span class="s">&quot;Set rating to Hot&quot;</span><span class="a"> onclick</span>=<span class="d">{handleRate}</span><span class="k">&gt;</span><span class="k">&lt;/lightning-button</span><span class="k">&gt;</span>
+            <span class="k">&lt;p</span><span class="k">&gt;</span><span class="d">{message}</span><span class="k">&lt;/p</span><span class="k">&gt;</span>
+        <span class="k">&lt;/div</span><span class="k">&gt;</span>
+    <span class="k">&lt;/lightning-card</span><span class="k">&gt;</span>
+<span class="k">&lt;/template</span><span class="k">&gt;</span></code></pre></figure>
+<figure class="code"><figcaption>lwc/refreshDemo/refreshDemo.js</figcaption><pre><code><span class="k">import</span> { LightningElement, api } <span class="k">from</span> <span class="s">'lwc'</span>;
+<span class="k">import</span> { notifyRecordUpdateAvailable } <span class="k">from</span> <span class="s">'lightning/uiRecordApi'</span>;
+<span class="k">import</span> { RefreshEvent } <span class="k">from</span> <span class="s">'lightning/refresh'</span>;
+<span class="k">import</span> rateAccount <span class="k">from</span> <span class="s">'@salesforce/apex/AccountController.rateAccount'</span>;
+<span class="k">import</span> { reduceErrors } <span class="k">from</span> <span class="s">'c/ldsUtils'</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">class</span> RefreshDemo <span class="k">extends</span> LightningElement {
+    <span class="d">@api</span> recordId;
+    message = <span class="s">''</span>;
+
+    <span class="k">async</span> handleRate() {
+        <span class="k">try</span> {
+            <span class="k">await</span> rateAccount({ accountId: <span class="k">this</span>.recordId, rating: <span class="s">'Hot'</span> });
+            <span class="c">// Apex changed the record. LDS does not know it, so tell LDS.</span>
+            <span class="k">await</span> notifyRecordUpdateAvailable([{ recordId: <span class="k">this</span>.recordId }]);
+            <span class="c">// Ask the standard components on the page to load again</span>
+            <span class="k">this</span>.dispatchEvent(<span class="k">new</span> RefreshEvent());
+            <span class="k">this</span>.message = <span class="s">'Rating saved'</span>;
+        } <span class="k">catch</span> (error) {
+            <span class="k">this</span>.message = reduceErrors(error).join(<span class="s">', '</span>);
+        }
+    }
+}</code></pre></figure>
+
+<figure class="code"><figcaption>lwc/refreshDemo/refreshDemo.js-meta.xml</figcaption><pre><code>&lt;?xml<span class="a"> version</span>=<span class="s">&quot;1.0&quot;</span><span class="a"> encoding</span>=<span class="s">&quot;UTF-8&quot;</span>?<span class="k">&gt;</span>
+<span class="k">&lt;LightningComponentBundle</span><span class="a"> xmlns</span>=<span class="s">&quot;http://soap.sforce.com/2006/04/metadata&quot;</span><span class="k">&gt;</span>
+    <span class="k">&lt;apiVersion</span><span class="k">&gt;</span>68.0<span class="k">&lt;/apiVersion</span><span class="k">&gt;</span>
+    <span class="k">&lt;isExposed</span><span class="k">&gt;</span>true<span class="k">&lt;/isExposed</span><span class="k">&gt;</span>
+    <span class="k">&lt;masterLabel</span><span class="k">&gt;</span>Refresh Demo<span class="k">&lt;/masterLabel</span><span class="k">&gt;</span>
+    <span class="k">&lt;description</span><span class="k">&gt;</span>notifyRecordUpdateAvailable and RefreshEvent<span class="k">&lt;/description</span><span class="k">&gt;</span>
+    <span class="k">&lt;targets</span><span class="k">&gt;</span>
+        <span class="k">&lt;target</span><span class="k">&gt;</span>lightning__RecordPage<span class="k">&lt;/target</span><span class="k">&gt;</span>
+    <span class="k">&lt;/targets</span><span class="k">&gt;</span>
+    <span class="k">&lt;targetConfigs</span><span class="k">&gt;</span>
+        <span class="k">&lt;targetConfig</span><span class="a"> targets</span>=<span class="s">&quot;lightning__RecordPage&quot;</span><span class="k">&gt;</span>
+            <span class="k">&lt;objects</span><span class="k">&gt;</span>
+                <span class="k">&lt;object</span><span class="k">&gt;</span>Account<span class="k">&lt;/object</span><span class="k">&gt;</span>
+            <span class="k">&lt;/objects</span><span class="k">&gt;</span>
+        <span class="k">&lt;/targetConfig</span><span class="k">&gt;</span>
+    <span class="k">&lt;/targetConfigs</span><span class="k">&gt;</span>
+<span class="k">&lt;/LightningComponentBundle</span><span class="k">&gt;</span></code></pre></figure><h3 class="part p-output">Expected output</h3><pre class="screen">Click: &quot;Rating saved&quot;, and the standard record details show Rating = Hot</pre><p>To take part in a page refresh, register a handler:</p><figure class="code"><figcaption>Refresh handler</figcaption><pre><code><span class="k">import</span> { registerRefreshHandler, unregisterRefreshHandler } <span class="k">from</span> <span class="s">'lightning/refresh'</span>;
+
+connectedCallback() {
+    <span class="k">this</span>.refreshHandlerId = registerRefreshHandler(<span class="k">this</span>, <span class="k">this</span>.handleRefresh);
+}
+disconnectedCallback() {
+    unregisterRefreshHandler(<span class="k">this</span>.refreshHandlerId);
+}
+<span class="c">// Must return a promise that ends with true or false</span>
+<span class="k">async</span> handleRefresh() {
+    <span class="k">await</span> refreshApex(<span class="k">this</span>.wiredResult);
+    <span class="k">return</span> <span class="k">true</span>;
+}</code></pre></figure><aside class="box old"><p class="boxh">You may see this in old code</p><p><code>getRecordNotifyChange</code> is replaced by <code>notifyRecordUpdateAvailable</code>. In Aura, <code>force:refreshView</code> is replaced by the RefreshView API. <code>refreshApex</code> is only for Apex wires, not for other adapters.</p></aside><h3 class="part p-vs">Standard web vs LWC</h3><div class="tw"><table><thead><tr><th>Standard web</th><th>LWC</th></tr></thead><tbody><tr><td>Reload the page with <code>location.reload()</code></td><td>Refresh only the data that changed</td></tr></tbody></table></div><h3 class="part p-mistakes">Common mistakes and fixes</h3><div class="tw"><table><thead><tr><th>Mistake</th><th>Fix</th></tr></thead><tbody><tr><td><code>window.location.reload()</code></td><td>Slow, and the user loses input. Use the table above.</td></tr><tr><td><code>refreshApex</code> for an imperative call</td><td>It works only for wired results. Call the method again.</td></tr><tr><td><code>cacheable=true</code> for data that must be always new</td><td>Call a method without <code>cacheable</code> imperatively</td></tr></tbody></table></div><h3 class="part p-revise">Quick revision</h3><ul><li>LDS save: automatic.</li><li>Apex save: <code>notifyRecordUpdateAvailable</code> + <code>refreshApex</code>.</li><li>Page: <code>RefreshEvent</code>.</li></ul><h3 class="part p-practice">Practice questions</h3><ol><li>Apex updates a contact that a <code>getRecord</code> wire shows. What do you call?</li><li>Why is reloading the page a bad solution?</li></ol><h2 id="10-6-graphql-read-data">10.6 GraphQL: read data</h2><h3 class="part p-what">What it is</h3><p><strong>GraphQL</strong> is a query language. You write exactly which fields you want, and you can read several objects in one request. In LWC you use the module <code>lightning/graphql</code>.</p><ul><li><code>gql</code> marks the query text.</li><li><code>graphql</code> is the wire adapter.</li></ul><h3 class="part p-why">Why and when to use it</h3><div class="tw"><table><thead><tr><th>Compare</th><th>GraphQL</th><th>Apex with SOQL</th><th>UI API adapters</th></tr></thead><tbody><tr><td>Filters</td><td>Yes</td><td>Yes</td><td>Limited</td></tr><tr><td>Parent and child records</td><td>Yes</td><td>Yes</td><td>Limited</td></tr><tr><td>Apex and test class needed</td><td>No</td><td>Yes</td><td>No</td></tr><tr><td>Security</td><td>Automatic</td><td>You write it (automatic from API 67.0)</td><td>Automatic</td></tr><tr><td>Shared LDS cache</td><td>Yes</td><td>No</td><td>Yes</td></tr></tbody></table></div><h3 class="part p-diagram">Diagram</h3><p class="dcap">How to read a GraphQL result</p><div class="diagram"><svg viewBox="0 0 490 406" width="490" role="img" aria-label="How to read a GraphQL result"><defs><marker id="ah34" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahead"/></marker></defs><rect x="8" y="8" width="473.34" height="386" rx="8" class="bx l0"/><text x="22" y="29" text-anchor="start" class="tt">data</text><rect x="22" y="42" width="445.34" height="334" rx="8" class="bx l1"/><text x="36" y="63" text-anchor="start" class="tt">uiapi</text><rect x="36" y="76" width="417.34" height="282" rx="8" class="bx l2"/><text x="50" y="97" text-anchor="start" class="tt">query</text><rect x="50" y="110" width="389.34" height="230" rx="8" class="bx l3"/><text x="64" y="131" text-anchor="start" class="tt">Account</text><rect x="64" y="144" width="361.34" height="108" rx="8" class="bx l0"/><text x="78" y="165" text-anchor="start" class="tt">edges (list)</text><rect x="78" y="178" width="159.67" height="56" rx="8" class="bx l1"/><text x="92" y="199" text-anchor="start" class="tt">node</text><text x="92" y="217" text-anchor="start" class="dt">Id, Name { value }</text><rect x="251.67" y="178" width="159.67" height="56" rx="8" class="bx l1"/><text x="265.66999999999996" y="199" text-anchor="start" class="tt">node</text><text x="265.66999999999996" y="217" text-anchor="start" class="dt">Id, Name { value }</text><rect x="64" y="266" width="361.34" height="56" rx="8" class="bx l0"/><text x="78" y="287" text-anchor="start" class="tt">pageInfo</text><text x="78" y="305" text-anchor="start" class="dt">hasNextPage, endCursor</text></svg></div><h3 class="part p-example">Working example</h3><figure class="code"><figcaption>lwc/graphqlAccounts/graphqlAccounts.html</figcaption><pre><code><span class="k">&lt;template</span><span class="k">&gt;</span>
+    <span class="k">&lt;lightning-card</span><span class="a"> title</span>=<span class="s">&quot;Accounts from GraphQL&quot;</span><span class="k">&gt;</span>
+        <span class="k">&lt;div</span><span class="a"> class</span>=<span class="s">&quot;slds-p-horizontal_medium&quot;</span><span class="k">&gt;</span>
+            <span class="k">&lt;lightning-input</span>
+               <span class="a"> type</span>=<span class="s">&quot;number&quot;</span>
+               <span class="a"> label</span>=<span class="s">&quot;Minimum revenue&quot;</span>
+               <span class="a"> value</span>=<span class="d">{minRevenue}</span>
+               <span class="a"> onchange</span>=<span class="d">{handleRevenueChange}</span>
+            <span class="k">&gt;</span><span class="k">&lt;/lightning-input</span><span class="k">&gt;</span>
+            <span class="k">&lt;ul</span><span class="k">&gt;</span>
+                <span class="k">&lt;template</span><span class="a"> for:each</span>=<span class="d">{accounts}</span><span class="a"> for:item</span>=<span class="s">&quot;account&quot;</span><span class="k">&gt;</span>
+                    <span class="k">&lt;li</span><span class="a"> key</span>=<span class="d">{account.id}</span><span class="k">&gt;</span>
+                        <span class="d">{account.name}</span>, <span class="d">{account.revenue}</span>, contacts: <span class="d">{account.contactNames}</span>
+                    <span class="k">&lt;/li</span><span class="k">&gt;</span>
+                <span class="k">&lt;/template</span><span class="k">&gt;</span>
+            <span class="k">&lt;/ul</span><span class="k">&gt;</span>
+            <span class="k">&lt;lightning-button</span><span class="a"> label</span>=<span class="s">&quot;Next page&quot;</span><span class="a"> onclick</span>=<span class="d">{handleNext}</span><span class="a"> disabled</span>=<span class="d">{isLastPage}</span><span class="k">&gt;</span><span class="k">&lt;/lightning-button</span><span class="k">&gt;</span>
+            <span class="k">&lt;lightning-button</span><span class="a"> label</span>=<span class="s">&quot;Refresh&quot;</span><span class="a"> onclick</span>=<span class="d">{handleRefresh}</span><span class="k">&gt;</span><span class="k">&lt;/lightning-button</span><span class="k">&gt;</span>
+            <span class="k">&lt;c-error-panel</span><span class="a"> lwc:if</span>=<span class="d">{errors}</span><span class="a"> errors</span>=<span class="d">{errors}</span><span class="k">&gt;</span><span class="k">&lt;/c-error-panel</span><span class="k">&gt;</span>
+        <span class="k">&lt;/div</span><span class="k">&gt;</span>
+    <span class="k">&lt;/lightning-card</span><span class="k">&gt;</span>
+<span class="k">&lt;/template</span><span class="k">&gt;</span></code></pre></figure>
+<figure class="code"><figcaption>lwc/graphqlAccounts/graphqlAccounts.js</figcaption><pre><code><span class="k">import</span> { LightningElement, wire } <span class="k">from</span> <span class="s">'lwc'</span>;
+<span class="k">import</span> { gql, graphql } <span class="k">from</span> <span class="s">'lightning/graphql'</span>;
+
+<span class="c">// first = page size, after = position where the page starts</span>
+<span class="k">const</span> QUERY = gql<span class="s">`
+    query bigAccounts($minRevenue: Currency, $after: String) {
+        uiapi {
+            query {
+                Account(
+                    first: 5
+                    after: $after
+                    where: { AnnualRevenue: { gte: $minRevenue } }
+                    orderBy: { Name: { order: ASC } }
+                ) {
+                    edges {
+                        node {
+                            Id
+                            Name {
+                                value
+                            }
+                            AnnualRevenue {
+                                displayValue
+                            }
+                            Contacts(first: 3) {
+                                edges {
+                                    node {
+                                        Id
+                                        Name {
+                                            value
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    pageInfo {
+                        hasNextPage
+                        endCursor
+                    }
+                }
+            }
+        }
+    }
+`</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">class</span> GraphqlAccounts <span class="k">extends</span> LightningElement {
+    minRevenue = <span class="n">0</span>;
+    after = <span class="k">null</span>;
+    accounts = [];
+    pageInfo;
+    errors;
+    refresh; <span class="c">// function from the wire result</span>
+
+    <span class="c">// A new object for each change, so the wire runs again</span>
+    <span class="k">get</span> variables() {
+        <span class="k">return</span> { minRevenue: <span class="k">this</span>.minRevenue, after: <span class="k">this</span>.after };
+    }
+
+    <span class="d">@wire</span>(graphql, { query: QUERY, variables: <span class="s">'$variables'</span> })
+    wiredAccounts({ data, errors, refresh }) {
+        <span class="k">this</span>.refresh = refresh;
+        <span class="k">this</span>.errors = errors;
+        <span class="k">if</span> (!data) {
+            <span class="k">return</span>;
+        }
+        <span class="k">const</span> connection = data.uiapi.query.Account;
+        <span class="k">this</span>.pageInfo = connection.pageInfo;
+        <span class="k">this</span>.accounts = connection.edges.map(({ node }) =&gt; ({
+            id: node.Id,
+            name: node.Name.value,
+            revenue: node.AnnualRevenue.displayValue,
+            contactNames:
+                node.Contacts.edges
+                    .map((edge) =&gt; edge.node.Name.value)
+                    .join(<span class="s">', '</span>) || <span class="s">'none'</span>
+        }));
+    }
+
+    <span class="k">get</span> isLastPage() {
+        <span class="k">return</span> !<span class="k">this</span>.pageInfo?.hasNextPage;
+    }
+
+    handleRevenueChange(event) {
+        <span class="k">this</span>.minRevenue = Number(event.detail.value) || <span class="n">0</span>;
+        <span class="k">this</span>.after = <span class="k">null</span>; <span class="c">// a new filter starts at the first page</span>
+    }
+
+    handleNext() {
+        <span class="k">this</span>.after = <span class="k">this</span>.pageInfo.endCursor;
+    }
+
+    handleRefresh() {
+        <span class="k">return</span> <span class="k">this</span>.refresh?.();
+    }
+}</code></pre></figure>
+
+<figure class="code"><figcaption>lwc/graphqlAccounts/graphqlAccounts.js-meta.xml</figcaption><pre><code>&lt;?xml<span class="a"> version</span>=<span class="s">&quot;1.0&quot;</span><span class="a"> encoding</span>=<span class="s">&quot;UTF-8&quot;</span>?<span class="k">&gt;</span>
+<span class="k">&lt;LightningComponentBundle</span><span class="a"> xmlns</span>=<span class="s">&quot;http://soap.sforce.com/2006/04/metadata&quot;</span><span class="k">&gt;</span>
+    <span class="k">&lt;apiVersion</span><span class="k">&gt;</span>68.0<span class="k">&lt;/apiVersion</span><span class="k">&gt;</span>
+    <span class="k">&lt;isExposed</span><span class="k">&gt;</span>true<span class="k">&lt;/isExposed</span><span class="k">&gt;</span>
+    <span class="k">&lt;masterLabel</span><span class="k">&gt;</span>GraphQL Accounts<span class="k">&lt;/masterLabel</span><span class="k">&gt;</span>
+    <span class="k">&lt;description</span><span class="k">&gt;</span>Query with variables, child records, pages and refresh<span class="k">&lt;/description</span><span class="k">&gt;</span>
+    <span class="k">&lt;targets</span><span class="k">&gt;</span>
+        <span class="k">&lt;target</span><span class="k">&gt;</span>lightning__AppPage<span class="k">&lt;/target</span><span class="k">&gt;</span>
+        <span class="k">&lt;target</span><span class="k">&gt;</span>lightning__HomePage<span class="k">&lt;/target</span><span class="k">&gt;</span>
+    <span class="k">&lt;/targets</span><span class="k">&gt;</span>
+<span class="k">&lt;/LightningComponentBundle</span><span class="k">&gt;</span></code></pre></figure><h3 class="part p-output">Expected output</h3><pre class="screen">Acme, $1,000,000, contacts: Asha Rao, Ravi Kumar
+Globex, $750,000, contacts: none
+[Next page] [Refresh]</pre><div class="tw"><table><thead><tr><th>SOQL</th><th>GraphQL</th></tr></thead><tbody><tr><td><code>SELECT Id, Name FROM Account</code></td><td><code>Account { edges { node { Id Name { value } } } }</code></td></tr><tr><td><code>WHERE AnnualRevenue &gt;= 5</code></td><td><code>where: { AnnualRevenue: { gte: 5 } }</code></td></tr><tr><td><code>WHERE Name LIKE 'A%'</code></td><td><code>where: { Name: { like: &quot;A%&quot; } }</code></td></tr><tr><td><code>WHERE A AND B</code></td><td><code>where: { and: [{ ... }, { ... }] }</code></td></tr><tr><td><code>ORDER BY Name</code></td><td><code>orderBy: { Name: { order: ASC } }</code></td></tr><tr><td><code>LIMIT 5</code></td><td><code>first: 5</code></td></tr><tr><td><code>(SELECT Name FROM Contacts)</code></td><td><code>Contacts { edges { node { Name { value } } } }</code></td></tr><tr><td><code>Owner.Name</code></td><td><code>Owner { Name { value } }</code></td></tr></tbody></table></div><p><strong>Pages.</strong> Without <code>first</code>, you get 10 records. <code>endCursor</code> marks the end of the page. Send it as <code>after</code> to get the next page. There is no way back with a cursor. If you need &quot;Previous&quot;, store the old cursors in an array.</p><aside class="box old"><p class="boxh">You may see this in old code</p><p>The older module is <code>lightning/uiGraphQLApi</code> with <code>refreshGraphQL(result)</code>. Use it only for Mobile Offline. In <code>lightning/graphql</code>, the wire result contains the function <code>refresh</code>.</p></aside><h3 class="part p-vs">Standard web vs LWC</h3><div class="tw"><table><thead><tr><th>Standard GraphQL</th><th>LWC</th></tr></thead><tbody><tr><td>Libraries such as Apollo</td><td><code>lightning/graphql</code> with the LDS cache</td></tr><tr><td><code>${value}</code> in the query text</td><td>Use <code>variables</code>. They are safe and reactive.</td></tr></tbody></table></div><h3 class="part p-mistakes">Common mistakes and fixes</h3><div class="tw"><table><thead><tr><th>Mistake</th><th>Fix</th></tr></thead><tbody><tr><td><code>node.Name</code> shows <code>[object Object]</code></td><td><code>node.Name.value</code></td></tr><tr><td>Only <code>error</code> is checked, as in other wires</td><td>The GraphQL wire returns <code>errors</code> (an array)</td></tr><tr><td>Query does not run again</td><td><code>variables</code> must be a new object. Use a getter with <code>'$variables'</code>.</td></tr><tr><td>Only 10 records</td><td>Set <code>first</code></td></tr></tbody></table></div><h3 class="part p-revise">Quick revision</h3><ul><li><code>gql</code> + <code>@wire(graphql, { query, variables: '$variables' })</code>.</li><li><code>edges</code>, <code>node</code>, <code>.value</code>.</li><li><code>first</code>, <code>after</code>, <code>pageInfo</code>.</li></ul><h3 class="part p-practice">Practice questions</h3><ol><li>Write the GraphQL filter for <code>Industry = 'Energy'</code>. The operator is <code>eq</code>.</li><li>Why do you use variables and not text joining in the query?</li></ol><h2 id="10-7-graphql-create-update-and-delete">10.7 GraphQL: create, update and delete</h2><h3 class="part p-what">What it is</h3><p>A <strong>mutation</strong> is a GraphQL operation that changes data. You call it with <code>executeMutation</code>. It is always imperative.</p><h3 class="part p-why">Why and when to use it</h3><p>Use it when your component already works with GraphQL, or when you want the created fields back in one request. For one simple record, <code>createRecord</code> is shorter.</p><h3 class="part p-example">Working example</h3><figure class="code"><figcaption>lwc/graphqlCreate/graphqlCreate.html</figcaption><pre><code><span class="k">&lt;template</span><span class="k">&gt;</span>
+    <span class="k">&lt;lightning-card</span><span class="a"> title</span>=<span class="s">&quot;Create an account with GraphQL&quot;</span><span class="k">&gt;</span>
+        <span class="k">&lt;div</span><span class="a"> class</span>=<span class="s">&quot;slds-p-horizontal_medium&quot;</span><span class="k">&gt;</span>
+            <span class="k">&lt;lightning-input</span><span class="a"> lwc:ref</span>=<span class="s">&quot;name&quot;</span><span class="a"> label</span>=<span class="s">&quot;Account name&quot;</span> required<span class="k">&gt;</span><span class="k">&lt;/lightning-input</span><span class="k">&gt;</span>
+            <span class="k">&lt;lightning-button</span><span class="a"> variant</span>=<span class="s">&quot;brand&quot;</span><span class="a"> label</span>=<span class="s">&quot;Create&quot;</span><span class="a"> onclick</span>=<span class="d">{handleCreate}</span><span class="k">&gt;</span><span class="k">&lt;/lightning-button</span><span class="k">&gt;</span>
+            <span class="k">&lt;p</span><span class="k">&gt;</span><span class="d">{message}</span><span class="k">&lt;/p</span><span class="k">&gt;</span>
+        <span class="k">&lt;/div</span><span class="k">&gt;</span>
+    <span class="k">&lt;/lightning-card</span><span class="k">&gt;</span>
+<span class="k">&lt;/template</span><span class="k">&gt;</span></code></pre></figure>
+<figure class="code"><figcaption>lwc/graphqlCreate/graphqlCreate.js</figcaption><pre><code><span class="k">import</span> { LightningElement } <span class="k">from</span> <span class="s">'lwc'</span>;
+<span class="k">import</span> { gql, executeMutation } <span class="k">from</span> <span class="s">'lightning/graphql'</span>;
+<span class="k">import</span> { reduceErrors } <span class="k">from</span> <span class="s">'c/ldsUtils'</span>;
+
+<span class="k">const</span> CREATE_ACCOUNT = gql<span class="s">`
+    mutation createAccount($name: String!) {
+        uiapi {
+            AccountCreate(input: { Account: { Name: $name } }) {
+                Record {
+                    Id
+                    Name {
+                        value
+                    }
+                }
+            }
+        }
+    }
+`</span>;
+
+<span class="k">export</span> <span class="k">default</span> <span class="k">class</span> GraphqlCreate <span class="k">extends</span> LightningElement {
+    message = <span class="s">''</span>;
+
+    <span class="k">async</span> handleCreate() {
+        <span class="k">const</span> input = <span class="k">this</span>.refs.name;
+        <span class="k">if</span> (!input.reportValidity()) {
+            <span class="k">return</span>;
+        }
+        <span class="k">try</span> {
+            <span class="k">const</span> { data, errors } = <span class="k">await</span> executeMutation({
+                query: CREATE_ACCOUNT,
+                variables: { name: input.value }
+            });
+            <span class="k">if</span> (errors?.length) {
+                <span class="k">this</span>.message = reduceErrors(errors).join(<span class="s">', '</span>);
+                <span class="k">return</span>;
+            }
+            <span class="k">const</span> record = data.uiapi.AccountCreate.Record;
+            <span class="k">this</span>.message = <span class="s">`Created ${record.Name.value} (${record.Id})`</span>;
+        } <span class="k">catch</span> (error) {
+            <span class="k">this</span>.message = reduceErrors(error).join(<span class="s">', '</span>);
+        }
+    }
+}</code></pre></figure>
+
+<figure class="code"><figcaption>lwc/graphqlCreate/graphqlCreate.js-meta.xml</figcaption><pre><code>&lt;?xml<span class="a"> version</span>=<span class="s">&quot;1.0&quot;</span><span class="a"> encoding</span>=<span class="s">&quot;UTF-8&quot;</span>?<span class="k">&gt;</span>
+<span class="k">&lt;LightningComponentBundle</span><span class="a"> xmlns</span>=<span class="s">&quot;http://soap.sforce.com/2006/04/metadata&quot;</span><span class="k">&gt;</span>
+    <span class="k">&lt;apiVersion</span><span class="k">&gt;</span>68.0<span class="k">&lt;/apiVersion</span><span class="k">&gt;</span>
+    <span class="k">&lt;isExposed</span><span class="k">&gt;</span>true<span class="k">&lt;/isExposed</span><span class="k">&gt;</span>
+    <span class="k">&lt;masterLabel</span><span class="k">&gt;</span>GraphQL Create<span class="k">&lt;/masterLabel</span><span class="k">&gt;</span>
+    <span class="k">&lt;description</span><span class="k">&gt;</span>executeMutation from lightning/graphql<span class="k">&lt;/description</span><span class="k">&gt;</span>
+    <span class="k">&lt;targets</span><span class="k">&gt;</span>
+        <span class="k">&lt;target</span><span class="k">&gt;</span>lightning__AppPage<span class="k">&lt;/target</span><span class="k">&gt;</span>
+        <span class="k">&lt;target</span><span class="k">&gt;</span>lightning__HomePage<span class="k">&lt;/target</span><span class="k">&gt;</span>
+    <span class="k">&lt;/targets</span><span class="k">&gt;</span>
+<span class="k">&lt;/LightningComponentBundle</span><span class="k">&gt;</span></code></pre></figure><h3 class="part p-output">Expected output</h3><pre class="screen">Created Acme (001...)</pre><p>The names follow a pattern:</p><div class="tw"><table><thead><tr><th>Action</th><th>Field in the mutation</th></tr></thead><tbody><tr><td>Create</td><td><code>AccountCreate(input: { Account: { ... } })</code></td></tr><tr><td>Update</td><td><code>AccountUpdate(input: { Id: ..., Account: { ... } })</code></td></tr><tr><td>Delete</td><td><code>AccountDelete(input: { Id: ... })</code></td></tr></tbody></table></div><aside class="box unv"><p class="boxh">Not verified</p><p>The create example follows the official pattern and compiles, but it was not run against a real org for these notes. Test your mutation in your org, for example with a GraphQL client, before you use it.</p></aside><h3 class="part p-vs">Standard web vs LWC</h3><div class="tw"><table><thead><tr><th><code>createRecord</code></th><th><code>executeMutation</code></th></tr></thead><tbody><tr><td>Error: the promise is rejected</td><td>Errors can also be in <code>errors</code> of a successful answer. Check both.</td></tr></tbody></table></div><h3 class="part p-mistakes">Common mistakes and fixes</h3><div class="tw"><table><thead><tr><th>Mistake</th><th>Fix</th></tr></thead><tbody><tr><td><code>@wire</code> for a mutation</td><td>Mutations are imperative only</td></tr><tr><td>Only <code>catch</code></td><td>Also check <code>errors</code> in the result</td></tr><tr><td>The list on the page is old after a mutation</td><td>Call <code>refresh()</code> of the list query</td></tr></tbody></table></div><h3 class="part p-revise">Quick revision</h3><ul><li><code>await executeMutation({ query, variables })</code></li><li>Check <code>errors</code> and <code>catch</code>.</li></ul><h3 class="part p-practice">Practice questions</h3><ol><li>Why do you check two places for errors?</li><li>When is <code>createRecord</code> the better choice?</li></ol><h2 id="answers-for-module-10">Answers for Module 10</h2><p><strong>10.1</strong></p><ol><li>Cacheable methods are read-only. Their results can come from the cache, so a change would not be reliable. DML throws an error.</li><li><code>method({ accId: this.recordId })</code></li></ol><p><strong>10.2</strong></p><ol><li>The complete result object, not only <code>data</code>.</li><li>When a reactive parameter changes.</li></ol><p><strong>10.3</strong></p><ol><li>Answers can arrive in another order than the requests. An old answer must not replace the new one.</li><li><code>connectedCallback</code></li></ol><p><strong>10.4</strong></p><ol><li>In <code>error.body.output.errors</code> or <code>error.body.output.fieldErrors</code>.</li><li>Its text is sent to the browser. Texts of other exceptions can be hidden or technical.</li></ol><p><strong>10.5</strong></p><ol><li><code>notifyRecordUpdateAvailable([{ recordId: contactId }])</code></li><li>It is slow and removes the unsaved input of the user.</li></ol><p><strong>10.6</strong></p><ol><li><code>where: { Industry: { eq: &quot;Energy&quot; } }</code></li><li>Variables are safe against wrong or dangerous input, and the wire reacts when they change.</li></ol><p><strong>10.7</strong></p><ol><li>A request can succeed technically and still return errors in the result.</li><li>For one record of one object without other GraphQL use.</li></ol><section class="cheat" id="cheat-sheet"><h2>Module 10 cheat sheet</h2><div class="cheatcols"><div class="g"><h3>Apex</h3><figure class="code"><pre><code><span class="k">public</span> <span class="k">with</span> <span class="k">sharing</span> <span class="k">class</span> Ctrl {
+  <span class="d">@AuraEnabled</span>(cacheable=<span class="k">true</span>)
+  <span class="k">public</span> <span class="k">static</span> <span class="k">List</span>&lt;Account&gt; find(<span class="k">String</span> key) {
+    <span class="k">return</span> [<span class="k">SELECT</span> <span class="k">Id</span>, Name <span class="k">FROM</span> Account
+            <span class="k">WHERE</span> Name = :key <span class="k">WITH</span> <span class="k">USER_MODE</span>];
+  }
+  <span class="d">@AuraEnabled</span>
+  <span class="k">public</span> <span class="k">static</span> <span class="k">void</span> save(Account acc) {
+    <span class="k">update</span> <span class="k">as</span> <span class="k">user</span> acc;
+  }
+}</code></pre></figure></div><div class="g"><h3>Wire</h3><figure class="code"><pre><code><span class="k">import</span> find <span class="k">from</span> <span class="s">'@salesforce/apex/Ctrl.find'</span>;
+wiredResult;
+<span class="d">@wire</span>(find, { key: <span class="s">'$key'</span> })
+wired(result) {
+  <span class="k">this</span>.wiredResult = result;
+  <span class="k">const</span> { data, error } = result;
+}</code></pre></figure></div><div class="g"><h3>Imperative</h3><figure class="code"><pre><code><span class="k">try</span> {
+  <span class="k">this</span>.rows = <span class="k">await</span> find({ key: <span class="k">this</span>.key });
+} <span class="k">catch</span> (e) {
+  <span class="k">this</span>.error = e;
+} <span class="k">finally</span> {
+  <span class="k">this</span>.isLoading = <span class="k">false</span>;
+}</code></pre></figure></div><div class="g"><h3>Refresh</h3><div class="tw"><table><thead><tr><th>Changed by</th><th>Call</th></tr></thead><tbody><tr><td>LDS</td><td>nothing</td></tr><tr><td>Apex, record shown by LDS</td><td><code>notifyRecordUpdateAvailable</code></td></tr><tr><td>Apex, wired Apex list</td><td><code>refreshApex(result)</code></td></tr><tr><td>GraphQL</td><td><code>refresh()</code></td></tr><tr><td>Standard page</td><td><code>new RefreshEvent()</code></td></tr></tbody></table></div></div><div class="g"><h3>Error text</h3><ul><li>Apex: <code>error.body.message</code></li><li>Save: <code>error.body.output.fieldErrors</code></li><li>GraphQL: <code>errors[0].message</code></li></ul></div><div class="g"><h3>GraphQL</h3><figure class="code"><pre><code><span class="k">import</span> { gql, graphql } <span class="k">from</span> <span class="s">'lightning/graphql'</span>;
+<span class="d">@wire</span>(graphql, { query: Q,
+  variables: <span class="s">'$variables'</span> })
+wired({ data, errors, refresh }) {}
+<span class="c">// data.uiapi.query.Account.edges</span>
+<span class="c">//   .map(({ node }) =&gt; node.Name.value)</span></code></pre></figure></div></div></section><nav class="pager" aria-label="Previous and next"><a href="09-lds.html">← Module 9: Data with Lightning Data Service</a><a href="11-platform-ui.html">Module 11: Platform user interface →</a></nav></main></body></html>

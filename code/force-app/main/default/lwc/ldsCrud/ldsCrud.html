@@ -1,0 +1,18 @@
+<template>
+    <lightning-card title="Create, update, delete with LDS">
+        <div class="slds-p-horizontal_medium">
+            <lightning-input
+                label="Account name"
+                value={name}
+                onchange={handleNameChange}
+            ></lightning-input>
+            <div class="slds-m-top_small">
+                <lightning-button label="Create" onclick={handleCreate} disabled={isCreateDisabled}></lightning-button>
+                <lightning-button label="Update" onclick={handleUpdate} disabled={isChangeDisabled}></lightning-button>
+                <lightning-button label="Delete" onclick={handleDelete} disabled={isChangeDisabled}></lightning-button>
+            </div>
+            <p>{message}</p>
+            <c-error-panel lwc:if={error} errors={error}></c-error-panel>
+        </div>
+    </lightning-card>
+</template>

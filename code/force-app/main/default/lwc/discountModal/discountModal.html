@@ -1,0 +1,18 @@
+<template>
+    <lightning-modal-header label={headerText}></lightning-modal-header>
+    <lightning-modal-body>
+        <lightning-input
+            lwc:ref="discount"
+            type="number"
+            label="Discount in percent"
+            min="1"
+            max="50"
+            value={startValue}
+            required
+        ></lightning-input>
+    </lightning-modal-body>
+    <lightning-modal-footer>
+        <lightning-button label="Cancel" onclick={handleCancel}></lightning-button>
+        <lightning-button variant="brand" label="Apply" onclick={handleApply}></lightning-button>
+    </lightning-modal-footer>
+</template>

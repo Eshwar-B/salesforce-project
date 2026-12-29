@@ -1,0 +1,16 @@
+.box {
+    width: 200px;
+    padding: 20px;
+    border: 5px solid #0b5cab;
+    margin: 10px;
+}
+
+/* width counts only the content: 200 + 40 + 10 = 250px on screen */
+.content-box {
+    box-sizing: content-box;
+}
+
+/* width counts content, padding and border: 200px on screen */
+.border-box {
+    box-sizing: border-box;
+}

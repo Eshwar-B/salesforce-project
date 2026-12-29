@@ -1,0 +1,10 @@
+<template lwc:render-mode="light">
+    <ul>
+        <template for:each={items} for:item="item">
+            <li key={item.id}>
+                <!-- lwc:slot-bind gives the item to the parent -->
+                <slot lwc:slot-bind={item}></slot>
+            </li>
+        </template>
+    </ul>
+</template>

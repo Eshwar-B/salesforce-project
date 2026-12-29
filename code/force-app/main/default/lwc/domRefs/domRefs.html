@@ -1,0 +1,13 @@
+<template>
+    <lightning-card title="DOM access">
+        <div class="slds-p-horizontal_medium">
+            <lightning-input lwc:ref="email" type="email" label="Email"></lightning-input>
+            <template for:each={colors} for:item="color">
+                <span key={color} class="chip" data-color={color}>{color}</span>
+            </template>
+            <lightning-button label="Focus email" onclick={handleFocus}></lightning-button>
+            <lightning-button label="Count chips" onclick={handleCount}></lightning-button>
+            <p>{message}</p>
+        </div>
+    </lightning-card>
+</template>

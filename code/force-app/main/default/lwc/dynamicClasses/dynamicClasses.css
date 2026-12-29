@@ -1,0 +1,9 @@
+@import 'c/sharedStyles';
+
+.is-open {
+    color: #a32a22;
+}
+
+.is-closed {
+    color: #1f6b45;
+}

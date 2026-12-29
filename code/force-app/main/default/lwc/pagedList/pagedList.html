@@ -1,0 +1,14 @@
+<template>
+    <lightning-card title={title}>
+        <ul class="slds-p-horizontal_medium">
+            <template for:each={visibleRows} for:item="row">
+                <li key={row.id}>{row.name}</li>
+            </template>
+        </ul>
+        <div slot="footer">
+            <lightning-button label="Previous" onclick={handlePrevious} disabled={isFirst}></lightning-button>
+            <span class="slds-p-horizontal_small">{pageText}</span>
+            <lightning-button label="Next" onclick={handleNext} disabled={isLast}></lightning-button>
+        </div>
+    </lightning-card>
+</template>

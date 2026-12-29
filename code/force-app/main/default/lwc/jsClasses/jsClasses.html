@@ -1,0 +1,9 @@
+<template>
+    <lightning-card title="Classes">
+        <div class="slds-p-horizontal_medium">
+            <template for:each={descriptions} for:item="text">
+                <p key={text}>{text}</p>
+            </template>
+        </div>
+    </lightning-card>
+</template>
