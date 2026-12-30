@@ -31,6 +31,7 @@ Mark a skill only when you can do it **without the notes**. The last column tell
 | ☐ | send a custom event, and explain `bubbles` and `composed` | 8.3, 8.4 |
 | ☐ | connect separate components with LMS | 8.5 |
 | ☐ | say when a state manager is better than events | 8.6 |
+| ☐ | write a small component from an empty file, without copying | 7.11 |
 
 ## Level 3: Data
 

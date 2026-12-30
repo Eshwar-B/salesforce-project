@@ -38,6 +38,22 @@ Aura contains LWC:  works
 LWC contains Aura:  does not work
 ```
 
+::deep
+**Four questions before you touch an old Aura component**
+
+1. **Is it still used?** Look for it in the pages, in other components and in quick actions. Unused code should be deleted, not migrated.
+2. **Is there a standard feature today?** Many old components copy something that Dynamic Forms, a screen flow or a base component can do now.
+3. **How large is the change?** For one new label, change the Aura file. For a new function, write an LWC.
+4. **Who else depends on it?** Events and `aura:method` can be used by other components.
+
+**Decision examples**
+
+| Task | Decision |
+|---|---|
+| Fix a wrong label in an Aura component | Change one line in Aura |
+| Add a search to an Aura list | Write the list as an LWC and put it into the Aura page |
+| An Aura quick action opens an LWC | Remove the wrapper, use the target `lightning__RecordAction` |
+
 ::vs
 | Aura | LWC |
 |---|---|
@@ -115,6 +131,32 @@ Globex
 | Navigation | `lightning:navigation` | `NavigationMixin` |
 | Load or save one record | `force:recordData` | `getRecord`, `updateRecord` |
 
+::walk
+**How the example runs**
+
+1. The page creates the component. `implements="flexipage:availableForAllPageTypes"` made it visible in App Builder. In LWC this is the meta XML.
+2. The event `init` calls `doInit` in the client-side controller.
+3. The controller does nothing itself. It calls the helper. This is a common Aura style: the controller receives events, the helper contains the logic.
+4. `component.get('c.getAccounts')` prepares the Apex call.
+5. `action.setCallback(this, function (response) {...})` says what should happen with the answer.
+6. `$A.enqueueAction(action)` puts the call into a queue. The code continues at once.
+7. Later the answer arrives. `response.getState()` tells you if the call was successful, for example `SUCCESS` or `ERROR`.
+8. `component.set('v.accounts', ...)` changes the attribute, and Aura renders the list.
+
+**The same thing in LWC** is one line: `@wire(getAccounts) accounts;`.
+
+**The design file** contains the settings for App Builder:
+
+{{src aura/helloAura/helloAura.design}}
+
+**How to read an unknown Aura component**
+
+1. Start with the `.cmp` file. Note the attributes and the handlers.
+2. Follow each `{!c.name}` to the controller, and from there to the helper.
+3. Search for `component.get('c.` to find all Apex calls.
+4. Search for `.fire()` to find all events that it sends.
+5. Now you can write down in five sentences what the component does. This is also the start of a migration.
+
 ::vs
 | Aura | LWC |
 |---|---|
@@ -161,6 +203,26 @@ After a click on +:  Quantity in Aura: 2
 | Aura to LWC, value | Attribute in camelCase: `productId="p1"` |
 | Aura to LWC, action | `component.find('tile').clearNotes()`: an `@api` method |
 | LWC to Aura | Custom event. Listen with `onquantitychange="{!c.handler}"`. Read with `event.getParam('quantity')`. |
+
+::walk
+1. `<c:quantityPicker>` is your LWC. In Aura markup, names are in camelCase: `productId`, not `product-id`.
+2. `quantity="{!v.quantity}"` gives the value of the Aura attribute to the `@api` property.
+3. The user clicks "+". The LWC sends the event `quantitychange`.
+4. `onquantitychange="{!c.handleQuantityChange}"` calls the Aura controller.
+5. `event.getParam('quantity')` reads one key of `detail`.
+6. `component.set('v.quantity', ...)` changes the Aura attribute. The new value goes down to the LWC, and it shows 2.
+
+The rule of topic 8.3 is the same here: the parent owns the data. The LWC does not notice that its parent is Aura.
+
+**Calling a method**
+
+1. `aura:id="tile"` is the Aura version of `lwc:ref`.
+2. `component.find('tile')` finds the element.
+3. `.clearNotes()` works, because it is an `@api` method.
+
+The LWC must exist at this moment. In `init` it is too early, because Aura has not rendered yet. In a click handler it is safe.
+
+**Names:** an LWC and an Aura component in the same namespace cannot have the same name.
 
 ::vs
 | Parent is LWC | Parent is Aura |
@@ -209,6 +271,33 @@ Aura component: Selected: Globex
 ```
 
 Logic can also be shared: put it in an LWC module (topic 4.1) and use a small LWC around it, or call `component.find('utils').myFunction()` for a service component without a template.
+
+::walk
+**The Aura subscriber**
+
+1. `<lightning:messageChannel>` is a tag in the markup. It has no visible part.
+2. `type="RecordSelected__c"` is the same channel as in the LWC of topic 8.5.
+3. `scope="APPLICATION"` is the same as `APPLICATION_SCOPE` in LWC.
+4. `onMessage="{!c.handleMessage}"` calls the controller for each message.
+5. The handler gets the component and the message. `message.getParam('recordName')` reads one field.
+6. There is no `subscribe` or `unsubscribe` call in this example. The tag does this work.
+
+**The complete way of a message**
+
+```seq LWC to Aura
+actors: LWC publisher, Message service, Aura subscriber
+LWC publisher -> Message service: publish(context, RECORD_SELECTED, data)
+Message service -> Aura subscriber: onMessage
+Aura subscriber -> Aura subscriber: component.set('v.recordName', ...)
+```
+
+**Three ways to connect Aura and LWC**
+
+| Situation | Way |
+|---|---|
+| Aura contains LWC | Attribute, event, method (topic 15.3) |
+| Both are separate on the page | Lightning Message Service |
+| Both need the same function, for example a calculation | One LWC module. LWC uses `import`. Aura calls it through a small service component. |
 
 ::vs
 | LWC | Aura |
@@ -266,6 +355,68 @@ The complete result is `c-account-list-wired` in topic 10.2.
 ```out
 Aura: 3 files with about 60 lines.  LWC: 2 files, less code, and it can be tested with Jest.
 ```
+
+::deep
+**The migration in six steps, with `helloAura`**
+
+**Step 1: write down what it does.** "Shows a card with the names of all accounts. If there are none, it shows a text. A button loads the list again. The admin can change the title."
+
+**Step 2: move the attributes**
+
+```xml Aura
+<aura:attribute name="title" type="String" default="Accounts" />
+<aura:attribute name="accounts" type="Account[]" />
+```
+
+```js LWC
+@api title = 'Accounts'; // the admin sets it, so it is public
+accounts;                // only for this component, so it is private
+```
+
+**Step 3: move the loading.** `init`, the controller method, the helper method, the callback and `$A.enqueueAction` become:
+
+```js LWC
+@wire(getAccounts)
+wiredAccounts(result) {
+    this.wiredResult = result;
+    this.accounts = result.data;
+    this.error = result.error;
+}
+```
+
+**Step 4: move the markup**
+
+```xml Aura
+<aura:if isTrue="{!v.accounts.length > 0}">
+    <aura:iteration items="{!v.accounts}" var="account">
+        <p>{!account.Name}</p>
+    </aura:iteration>
+    <aura:set attribute="else"><p>No accounts found.</p></aura:set>
+</aura:if>
+```
+
+```html LWC
+<template lwc:if={hasAccounts}>
+    <template for:each={accounts} for:item="account">
+        <p key={account.Id}>{account.Name}</p>
+    </template>
+</template>
+<p lwc:else>No accounts found.</p>
+```
+
+**Step 5: move the settings.** The `.design` file becomes `targetConfigs` in the meta XML.
+
+**Step 6: test both side by side.** Put the old and the new component on a test page. Compare them with data, without data, and with a user who has fewer rights. Then exchange them on the real page, and delete the Aura component after some weeks.
+
+**What has no direct translation**
+
+| Aura | Think again |
+|---|---|
+| Application event | LMS, or a common parent |
+| Two-way binding | Property down, event up |
+| `$A.createComponent` | `lwc:if`, or `lwc:component` |
+| `force:hasRecordId` | `@api recordId` |
+| Component that extends another component | Smaller components and modules |
 
 ::vs
 Do not translate line by line. Ask first: "What does the user need?" Then use the tools of LWC, for example wires and record forms.

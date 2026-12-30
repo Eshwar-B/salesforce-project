@@ -58,6 +58,40 @@ Still write `with sharing`, `WITH USER_MODE` and `as user`. Then every reader ca
 | sObject | object with the field names, for example `account.Name` |
 | Own class (wrapper) | object. Each field needs `@AuraEnabled`. |
 
+::walk
+**The way of one call**
+
+1. JavaScript calls `searchAccounts({ searchKey: 'glob' })`.
+2. The browser sends a request with the class, the method and the parameters.
+3. Salesforce finds the Apex parameter with the *same name*: `String searchKey`. If the name is different, the parameter is `null`, and there is no error.
+4. The method runs. Its result is changed to JSON, a text format for data.
+5. In the browser, the promise gives you normal JavaScript objects.
+
+**`getAccounts`**
+
+- `cacheable=true` allows `@wire`, and the browser may use a stored answer.
+- `LIMIT :MAX_ROWS` protects the page. An org can have a million accounts.
+- `WITH USER_MODE` checks object permissions, field permissions and sharing for the current user.
+
+**`searchAccounts`**
+
+- `String.isBlank` finds `null`, an empty text and spaces. An empty search returns an empty list and not all accounts.
+- `:pattern` is a bind variable. The text of the user is only data. It can never become a part of the query.
+
+**`rateAccount`**
+
+- First it checks the input. `AuraHandledException` sends a readable text to the browser.
+- `new Account(Id = accountId, Rating = rating)` contains only the changed field. No query is needed.
+- `update as user record` saves with the rights of the user.
+- `e.getDmlMessage(0)` is the message of the first failed record, for example the text of a validation rule.
+
+**The test class**
+
+- `@TestSetup` creates two accounts. Every test method starts with the same data.
+- `searchesByPartOfTheName` checks two cases: one match, and an empty search text.
+- `refusesMissingInput` expects an exception. If no exception comes, `Assert.fail` makes the test fail.
+- In an Apex test, `getMessage()` of an `AuraHandledException` gives only "Script-thrown exception", unless the code also calls `setMessage`. So the test checks only that the exception exists.
+
 ::vs
 | Standard web | LWC |
 |---|---|
@@ -108,6 +142,37 @@ With parameters:
 accounts;
 ```
 
+::walk
+**Why does the wired function store the complete result?**
+
+```js Two ways to receive the result
+wiredAccounts({ data, error }) { ... }   // short, but refreshApex is not possible
+wiredAccounts(result) { ... }            // result can be stored for refreshApex
+```
+
+`refreshApex` needs the object that the wire delivered. If you take only `data` out of it, the connection to the wire is lost.
+
+**Three getters for three states**
+
+| State | `accounts` | `hasAccounts` | `isEmpty` |
+|---|---|---|---|
+| Loading | `undefined` | `false` | `false` |
+| Empty list | `[]` | `false` | `true` |
+| Data | `[...]` | `true` | `false` |
+
+`this.accounts?.length > 0` is safe while loading. `undefined > 0` is `false`.
+
+**A click on "Mark as hot"**
+
+1. `event.currentTarget.dataset.id` gives the ID of the account in this row.
+2. `await rateAccount(...)` changes the record on the server. The names `accountId` and `rating` are the names of the Apex parameters.
+3. The list in the browser does not know about the change. The answer of `getAccounts` is still in the cache.
+4. `await refreshApex(this.wiredResult)` asks the server again.
+5. The new data arrives through the wire, and the list renders.
+6. If step 2 fails, the code jumps to `catch`. The list is not refreshed, and the user sees the reason.
+
+**Try it:** this list shows only the name, so you see no difference after the click. Add `Rating` to the query in `getAccounts`, and show `{account.Rating}` in the template. Then remove the line with `refreshApex` and compare.
+
 ::vs
 | Wire with UI API | Wire with Apex |
 |---|---|
@@ -156,6 +221,38 @@ Type "ac":   Acme, Aethna Home Products ...
 Type "zzz":  No match for "zzz".
 Server error: the text of the error in red
 ```
+
+::walk
+**What happens when the user types "acme" quickly**
+
+| Time | Event | Server call |
+|---|---|---|
+| 0 ms | "a": timer 1 starts | |
+| 90 ms | "ac": timer 1 is deleted, timer 2 starts | |
+| 180 ms | "acm": timer 2 is deleted, timer 3 starts | |
+| 270 ms | "acme": timer 3 is deleted, timer 4 starts | |
+| 570 ms | Timer 4 ends, `search()` runs | One call for "acme" |
+
+Without the debounce, there would be three calls: for "ac", "acm" and "acme".
+
+**Why the request number is needed.** Answers do not always arrive in the order of the requests:
+
+1. The user searches "old". `requestNumber` is 1. The server is slow.
+2. The user searches "new". `requestNumber` is 2. The answer comes quickly and is shown.
+3. Now the answer for "old" arrives. In this call, `currentRequest` is 1, but `requestNumber` is 2.
+4. The numbers are different, so the old answer is ignored.
+
+Without this check, the screen would show the results of "old" while the input contains "new". This error is called a **race condition**.
+
+**The states**
+
+- `isLoading` controls the spinner.
+- `hasSearched` avoids the text "No match" before the first search.
+- `isEmpty` combines four conditions: searched, not loading, no error, and no rows.
+
+**`disconnectedCallback`** deletes the timer. If the user leaves the page during the 300 ms, no search starts.
+
+**The comment `eslint-disable-next-line`** turns off one rule for one line. The rule forbids `setTimeout`, because it is often used to hide timing problems. For a debounce it is correct.
 
 ::vs
 | Standard web | LWC |
@@ -218,6 +315,31 @@ throw new IllegalArgumentException('x');
 // Good: the text arrives in error.body.message
 throw new AuraHandledException('Account and rating are required.');
 ```
+
+::walk
+**`reduceErrors`, step by step**
+
+1. `Array.isArray(errors) ? errors : [errors]` makes an array in every case. GraphQL sends an array, Apex sends one object.
+2. `.filter(Boolean)` removes `undefined` and `null`.
+3. `.flatMap(...)` returns a list of texts for each error and joins all lists to one.
+4. Inside, the function looks at the format of the error. The first format that fits is used.
+5. `new Set(messages)` removes texts that appear twice. `[...set]` makes an array again.
+
+**What goes in, what comes out**
+
+| Error | Result |
+|---|---|
+| `{ body: { message: 'Account is locked' } }` from Apex | `['Account is locked']` |
+| `{ body: { output: { errors: [], fieldErrors: { Phone: [{ message: 'Wrong format' }] } } } }` from `updateRecord` | `['Wrong format']` |
+| `[{ message: 'Unknown field' }]` from GraphQL | `['Unknown field']` |
+| `new TypeError('x is not a function')` from JavaScript | `['x is not a function']` |
+| `undefined` | `[]` |
+
+**`Object.values(fieldErrors).flat()`** needs an explanation. `fieldErrors` is an object: each field has its own list of errors. `Object.values` takes the lists without the field names. `flat` joins them to one list.
+
+**`errorPanel`** has one public property and one getter. It accepts every error format, because `reduceErrors` does the work. `role="alert"` tells a screen reader to read the text at once.
+
+Use both in every component that talks to the server. Then you never write this logic again.
 
 ::java
 `reduceErrors` does the same job as a utility class that changes a `DmlException` into a readable text.
@@ -297,6 +419,29 @@ async handleRefresh() {
 > [old]
 > `getRecordNotifyChange` is replaced by `notifyRecordUpdateAvailable`. In Aura, `force:refreshView` is replaced by the RefreshView API. `refreshApex` is only for Apex wires, not for other adapters.
 
+::walk
+**What "Set rating to Hot" does**
+
+1. `rateAccount` changes the record in the database. The browser knows nothing about it.
+2. `notifyRecordUpdateAvailable([{ recordId }])` tells LDS: "your copy of this record is old". LDS loads it again and informs all components that read it with `getRecord` or a record form.
+3. `RefreshEvent` asks the page to refresh. Standard components that take part in this refresh, such as the record details, load their data again.
+4. Only then the message "Rating saved" appears.
+
+**Why `await` in front of step 2?** Without it, the message could appear while the page still shows the old value.
+
+**Choose by the question "who does not know it?"**
+
+| Changed by | Shown by | Who must be informed |
+|---|---|---|
+| `updateRecord` | `getRecord` | Nobody |
+| Apex | `getRecord`, record form | LDS: `notifyRecordUpdateAvailable` |
+| Apex | Wired Apex | This wire: `refreshApex` |
+| `updateRecord` | Wired Apex | This wire: `refreshApex`. LDS does not know which records your Apex query contains. |
+| Everything | Standard components | The page: `RefreshEvent` |
+| Another user | Your component | Nobody tells the browser. Use platform events or Change Data Capture (topic 14.2). |
+
+**The refresh handler.** `registerRefreshHandler(this, this.handleRefresh)` connects your component with the refresh of the page. When the page refreshes, Salesforce calls your method. The page waits for its promise, so return `true` when your data is loaded.
+
 ::vs
 | Standard web | LWC |
 |---|---|
@@ -373,6 +518,29 @@ Globex, $750,000, contacts: none
 > [old]
 > The older module is `lightning/uiGraphQLApi` with `refreshGraphQL(result)`. Use it only for Mobile Offline. In `lightning/graphql`, the wire result contains the function `refresh`.
 
+::walk
+**Read the query from the outside to the inside**
+
+1. `query bigAccounts($minRevenue: Currency, $after: String)` gives the query a name and declares two variables with their types.
+2. `uiapi { query { ... } }` is always the same. It says: read records with the UI API.
+3. `Account(first: 5, after: $after, where: ..., orderBy: ...)` is the object with its filters.
+4. `edges { node { ... } }` contains the records. `edges` is the list, and each `node` is one record.
+5. In the `node` you write the fields. A field has `value` and `displayValue`. `Id` is a simple value without `{ value }`.
+6. `Contacts(first: 3) { edges { node { ... } } }` reads the child records in the same request.
+7. `pageInfo` tells you if there is another page, and where it starts.
+
+**The JavaScript class**
+
+1. `variables` is a getter that returns a new object. `'$variables'` is reactive. When `minRevenue` or `after` changes, the wire runs again.
+2. `after = null` means: no start position, so begin with the first row.
+3. The wire function gets three things: `data`, `errors` and the function `refresh`. Note the plural `errors`.
+4. `connection.edges.map(({ node }) => ...)` takes each record out of its cover and makes a flat object.
+5. `node.Contacts.edges.map(...).join(', ') || 'none'` makes one text from the names of the contacts.
+
+**A new filter starts at page 1.** `handleRevenueChange` sets `after` back to `null`. The old cursor belongs to the old filter and would give wrong rows.
+
+**A wrong field name** gives an entry in `errors`, and no data at all. So always show the errors, also while you develop.
+
 ::vs
 | Standard GraphQL | LWC |
 |---|---|
@@ -422,6 +590,30 @@ The names follow a pattern:
 
 > [unv]
 > The create example follows the official pattern and compiles, but it was not run against a real org for these notes. Test your mutation in your org, for example with a GraphQL client, before you use it.
+
+::walk
+**The mutation text**
+
+1. `mutation createAccount($name: String!)` declares one variable. The `!` means "required".
+2. `AccountCreate(input: { Account: { Name: $name } })` is the action. The name is the object name plus `Create`.
+3. `Record { Id Name { value } }` says which fields should come back after saving.
+
+**The handler**
+
+1. `this.refs.name` is the input element.
+2. `input.reportValidity()` checks `required` and shows the message at the field. If the input is empty, the method stops.
+3. `await executeMutation({ query, variables })` sends the request.
+4. There are **two** places for errors:
+
+| Kind of error | Where it arrives |
+|---|---|
+| The server answered, but the record was refused (validation rule, permission) | `errors` in the result. The promise is *not* rejected. |
+| The request failed (no network) | `catch` |
+
+5. `errors?.length` is true when there is at least one error. Then the method ends with `return`.
+6. `data.uiapi.AccountCreate.Record` is the new record in the UI API format.
+
+**Forgetting the check of `errors` is the most frequent mistake.** The user would see "Created undefined", or a JavaScript error, although the real reason is a validation rule.
 
 ::vs
 | `createRecord` | `executeMutation` |

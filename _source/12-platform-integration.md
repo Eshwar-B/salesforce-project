@@ -60,6 +60,31 @@ For a pure CSS solution, use container queries from topic 5.4.
 | `lightning__UrlAddressable` | Component with its own URL |
 | `lightningCommunity__Page`, `lightningCommunity__Default` | Experience Builder: visible in the list, and its settings |
 
+::walk
+**The meta XML of the banner**
+
+1. `isExposed` is `true`. Without it, no admin can see the component.
+2. `targets` lists three page types.
+3. `targetConfig` contains the settings for these targets. Several targets can share one block, separated by commas.
+4. Each `property` belongs to one `@api` field with the same name.
+5. `datasource="small,medium,large"` makes a list, so the admin cannot enter a wrong value.
+6. `supportedFormFactors` allows the component on the desktop and on phones.
+
+**From the admin to the screen**
+
+1. The admin drags the component onto a page and writes "Hello team" in the field Title.
+2. Lightning App Builder stores this value in the page, and not in your component.
+3. When the page opens, Salesforce writes the value into `title`, before `connectedCallback`.
+4. The component renders with the value.
+
+If the same component is on the page twice, each one has its own values.
+
+**`boxClass`** builds the class name from the setting: `slds-p-around_` plus `medium`.
+
+**The default value is written twice**, in the XML and in the class. The XML value is what the admin sees first. The value in the class is used when a developer uses the component in another component.
+
+**After the first deployment, be careful.** If you remove a property or a target that is used on a page, the deployment can fail. Add new properties, but do not rename old ones.
+
 ::vs
 Standard web components have attributes for developers. LWC adds a settings panel for admins.
 
@@ -112,6 +137,38 @@ After the deployment: Setup > Object Manager > Account > Buttons, Links, and Act
 
 > [note]
 > According to the LWC guide, LWC quick actions are not supported in the Salesforce mobile app. Check the current guide if your users work on phones.
+
+::walk
+**The screen action `editAccountAction`**
+
+1. `lightning-quick-action-panel` gives the window its title and its design.
+2. The record edit form loads and saves the phone number. No Apex is needed.
+3. After saving, the form sends `success`. The handler shows a toast and closes the window.
+4. `new CloseActionScreenEvent()` is an event. The page receives it and closes the window. The component cannot close itself in another way.
+
+**The headless action `hotAccountAction`**
+
+1. The template is empty.
+2. The user clicks the button. Salesforce calls `invoke()`. This happens for every click.
+3. A second click can come while the first save is still running. `isRunning` stops it.
+4. `finally` resets `isRunning`. Without this line, the next click would do nothing.
+5. `updateRecord` saves the rating. LDS informs the page, and the record details show the new value.
+
+**The difference is only one line in the XML**
+
+```xml Screen action
+<targetConfig targets="lightning__RecordAction">
+    <actionType>ScreenAction</actionType>
+</targetConfig>
+```
+
+```xml Headless action
+<targetConfig targets="lightning__RecordAction">
+    <actionType>Action</actionType>
+</targetConfig>
+```
+
+**Which one?** If the user must enter or confirm something, use a screen action. If one click is enough, use a headless action. For a short question you can also call `LightningConfirm.open()` inside `invoke()`.
 
 ::vs
 | Aura quick action | LWC quick action |
@@ -168,6 +225,34 @@ The image is visible. Its URL starts with /resource/ and a number for the versio
 | Image, icon, library | Static resource |
 | Image from another server | Setup > Trusted URLs, directive `img-src` |
 | `fetch` to another server | Trusted URLs, directive `connect-src`. If a secret key is needed, use Apex and Named Credentials. |
+
+::walk
+1. `@salesforce/resourceUrl/logos` gives the address of the static resource `logos`. It is only a text.
+2. The resource is a zip file. You add the path inside the zip: `/images/main.png`.
+3. The template uses the finished address: `src={logoUrl}`.
+4. `alt` describes the image for people who cannot see it.
+
+**The files in the project**
+
+```tree Static resource in the project
+staticresources
+  logos.resource-meta.xml | settings
+  logos (folder)
+    images
+      main.png
+```
+
+```xml logos.resource-meta.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<StaticResource xmlns="http://soap.sforce.com/2006/04/metadata">
+    <cacheControl>Public</cacheControl>
+    <contentType>application/zip</contentType>
+</StaticResource>
+```
+
+**One file or a zip?** For one image or one library, upload the file itself. For several files that belong together, use a zip. A zip is also useful if a CSS file refers to images with relative paths.
+
+**Why is there a number in the URL?** It changes with each new version of the resource. So the browser loads the new file and does not show the old one from its cache.
 
 ::vs
 | Standard web | LWC |
@@ -230,6 +315,44 @@ Checklist for a library:
 3. It works with Lightning Web Security.
 4. Its license allows your use, and it is maintained.
 
+::walk
+**The library.** `(function (global) { ... })(window);` is an **IIFE**: a function that is called immediately. Everything inside is private. Only the line `global.MiniChart = ...` makes one object visible as `window.MiniChart`.
+
+**The component, step by step**
+
+1. `renderedCallback` runs after the first rendering. Now the `div` exists. In `connectedCallback`, `this.refs.chart` would be `undefined`.
+2. `isInitialized` is set to `true` *before* the `await`. While the script is loading, another rendering can happen. The guard stops a second chart.
+3. `loadScript(this, MINI_CHART)` loads the file and returns a promise.
+4. After the `await`, `window.MiniChart` exists.
+5. `bar(this.refs.chart, this.rows)` draws into the `div`. The library gets the element itself. It does not need to search for it.
+6. The result is stored in `this.chart`, because `disconnectedCallback` must call `destroy()`.
+
+**`lwc:dom="manual"`** is a promise from you to LWC: "I change the content of this element myself". LWC then leaves the content alone. The element must be empty in the template.
+
+**New data.** The chart does not notice when `rows` changes. You must tell the library:
+
+```js Update the chart
+_rows = [];
+
+@api
+get rows() {
+    return this._rows;
+}
+set rows(value) {
+    this._rows = value ?? [];
+    this.drawChart();
+}
+
+drawChart() {
+    // The library or the element may not be ready yet
+    if (window.MiniChart && this.refs?.chart) {
+        this.chart = window.MiniChart.bar(this.refs.chart, this._rows);
+    }
+}
+```
+
+**A chart is not readable for everyone.** `role="img"` with `aria-label` gives a short description. For important numbers, show a table below the chart.
+
 ::vs
 | Standard web | LWC |
 |---|---|
@@ -275,6 +398,31 @@ After a click: Clicked: Active
 ```
 
 How LWC passes values: if the element has a property with this name, LWC sets the property. If not, LWC sets the attribute.
+
+::walk
+**The web component `status-badge`**
+
+1. `class StatusBadge extends HTMLElement` is standard JavaScript, without LWC.
+2. `observedAttributes` names the attributes that the browser should watch.
+3. `attributeChangedCallback` runs when one of them changes. It draws the text again.
+4. `customElements.define('status-badge', StatusBadge)` connects the tag name with the class. The `if` before it is needed, because a second definition of the same name throws an error.
+
+**The LWC `externalBadge`**
+
+1. `connectedCallback` loads the script. The template does not need to exist for this.
+2. `isReady` is `false` at the start, so `<status-badge>` is not in the DOM.
+3. After loading, the browser knows the tag. `isReady = true` shows it.
+4. `lwc:external` tells the compiler: "this is not an LWC and not a mistake". Without it, the compiler looks for an LWC with this name.
+5. `label={status}` is passed as an attribute, because the element has no property `label`.
+6. `onbadgeclick={handleBadgeClick}` listens to the custom event of the element, like for your own child component.
+7. Here `event.detail` is a text, because the author of the element decided it. Read the documentation of each element to know its events.
+
+**Checklist before you use a third-party element**
+
+- Does it work with Lightning Web Security?
+- Does it load other files from the internet? Then you need Trusted URLs, or a version without them.
+- Is it maintained, and does its license allow your use?
+- Is there a base component that does the same? Then use the base component.
 
 ::vs
 | LWC component | Third-party web component |
@@ -322,6 +470,32 @@ How LWC passes values: if the element has a property with this name, LWC sets th
 Utility bar: the item is highlighted while a note is written. [Hide] closes the panel.
 Console: [Rename this tab] changes the tab name to "In progress".
 ```
+
+::walk
+**Component with its own URL**
+
+1. The target `lightning__UrlAddressable` gives the component an address: `/lightning/cmp/c__urlTarget`.
+2. `CurrentPageReference` is a wire that describes the current page. `state` contains the parameters of the URL.
+3. Every parameter needs a namespace prefix and two underscores: `c__customer`. All values are text.
+4. The wired function runs again when the URL changes. So the component can navigate to itself with another customer.
+5. `pageReference?.state?.c__customer ?? 'none'` is safe when there is no page reference yet or no parameter.
+
+> [warn]
+> Everybody can change a URL. Treat values from `state` like user input: check them, and never use them as a proof of permission.
+
+**Utility bar**
+
+1. `EnclosingUtilityId` is a wire that gives the ID of the utility that contains the component.
+2. On a normal page there is no utility, so the ID is empty. The code asks `if (this.utilityId)`. The component works in both places.
+3. `updateUtility(id, { highlighted: true })` marks the item. The user sees that there is an open note.
+4. `minimize(id)` closes the panel. The component stays in memory, so the note is not lost.
+
+**Console**
+
+1. `IsConsoleNavigation` is `true` in an app with console navigation.
+2. `EnclosingTabId` gives the ID of the tab that contains the component.
+3. `setTabLabel` and `closeTab` return promises. Errors can happen, for example when the tab is already closed. In a real project, add `try` and `catch`.
+4. `isNotConsole` shows a text in all other apps. Without this check, the buttons would do nothing.
 
 ::vs
 | Standard web | LWC |
@@ -379,6 +553,32 @@ Values that you can import: `@salesforce/community/basePath`, `@salesforce/commu
 > [warn]
 > Apex methods that guests can call are public on the internet. Use `with sharing` and user mode, return only the necessary fields, and check every parameter.
 
+::walk
+1. `IS_GUEST` is known when the module is loaded. The getter `greeting` chooses the text.
+2. `BASE_PATH` is the first part of the address of the site, for example `/partners`. One org can have several sites. So never write this part as a fixed text.
+3. `` `${BASE_PATH}/contactsupport` `` is the address of a page in the site.
+4. `linkLabel` is a setting for the person who builds the site.
+
+**The meta XML has two targets with different tasks**
+
+- `lightningCommunity__Page` makes the component visible in the list of Experience Builder.
+- `lightningCommunity__Default` contains the settings. The `targetConfig` belongs to this target.
+
+**One component for Salesforce and for the site.** Put the differences into a small outer component, and keep the inner component the same:
+
+| Outer component for Salesforce | Outer component for the site |
+|---|---|
+| Gets `recordId` from the record page | Gets the record ID from the URL or from a setting |
+| Shows errors with `ShowToastEvent` | Shows errors with `lightning/toast` |
+| Navigates with `standard__recordPage` | Navigates with `comm__namedPage` |
+
+**Checklist for a site**
+
+1. Test with a guest user in a private browser window, not only as an admin.
+2. Give the guest user profile access to exactly the Apex classes that it needs.
+3. Test on a phone. Many customers use only a phone.
+4. In an LWR site, publish the site again after you change a component. Visitors see the new version only after that.
+
 ::vs
 Compared with Lightning Experience: some base components and modules are not available in LWR sites. The component reference lists the supported places for each one under "For Use In".
 
@@ -426,6 +626,38 @@ It supports custom LWCs. You cannot embed base components or Aura components dir
 
 > [old]
 > Lightning Out (beta) with an Aura dependency app (`ltng:outApp`) is the older solution. Use Lightning Out 2.0, which is generally available since Winter '26.
+
+::walk
+**The barcode example**
+
+1. `getBarcodeScanner()` always returns an object, also on the desktop.
+2. `isAvailable()` tells you if the device can scan. It is `true` only in a supported Salesforce mobile app.
+3. On the desktop the button stays disabled, and the text explains why. The component does not break.
+4. `scan({...})` opens the camera. The promise is finished when a code was found or when the user cancels.
+5. `codes` is an array. Here only the first result is used. Its text is in `value`.
+6. If the user closes the camera, the promise is rejected. `catch` shows the reason.
+7. `dismiss()` in `finally` closes the camera in every case.
+
+**Design for a small screen**
+
+| Desktop | Phone |
+|---|---|
+| Table with six columns | Cards, one below the other |
+| Buttons with icons only | Buttons with text, at least 44 pixels high |
+| Hover text | The text must be visible. There is no mouse. |
+| 50 rows | 10 rows and "Show more" |
+
+With `@salesforce/client/formFactor` (topic 12.1), a component can choose between two layouts.
+
+**Lightning Out 2.0: who does what**
+
+| Place | Task |
+|---|---|
+| Salesforce admin | Creates the Lightning Out app, chooses the components, enters the allowed domains |
+| Developer of the other application | Adds the generated script, and handles the login with OAuth |
+| LWC developer | Makes sure that the component needs no record page: all values come through `@api` |
+
+The component runs with the rights of the user who is logged in. All rules of topic 13.5 stay the same.
 
 ::vs
 | Standard web | LWC in the mobile app |

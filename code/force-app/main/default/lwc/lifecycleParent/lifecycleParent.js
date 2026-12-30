@@ -45,7 +45,6 @@ export default class LifecycleParent extends LightningElement {
     }
 
     log(hook) {
-         
         console.log(`parent ${hook}`);
     }
 }

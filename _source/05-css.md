@@ -245,7 +245,7 @@ Use grid for tiles, dashboards and forms with equal columns.
 <div class="demo" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:8px"><b>Leads</b><b>Accounts</b><b>Contacts</b><b>Cases</b><b>Orders</b><b>Assets</b></div>
 
 ::example
-{{lwc cssGrid:html,css}}
+{{lwc cssGrid:html,js,css}}
 
 How to read `repeat(auto-fit, minmax(10rem, 1fr))`: make as many columns as fit. Each column is at least 10rem wide, and all columns share the free space equally.
 

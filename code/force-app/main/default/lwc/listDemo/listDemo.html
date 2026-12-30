@@ -15,11 +15,15 @@
             <p lwc:else>No contacts.</p>
 
             <!-- iterator: use it when the first or last item is special -->
-            <p class="path">
+            <ul>
                 <template iterator:it={contacts}>
-                    <span key={it.value.Id}>{it.value.Name}<template lwc:if={it.last}>.</template><template lwc:else>, </template></span>
+                    <li key={it.value.Id}>
+                        {it.value.Name}
+                        <span lwc:if={it.first}>(first)</span>
+                        <span lwc:if={it.last}>(last)</span>
+                    </li>
                 </template>
-            </p>
+            </ul>
         </div>
     </lightning-card>
 </template>

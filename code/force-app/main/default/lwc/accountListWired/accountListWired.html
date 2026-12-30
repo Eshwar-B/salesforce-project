@@ -1,6 +1,10 @@
 <template>
     <lightning-card title="Accounts from wired Apex">
-        <lightning-button slot="actions" label="Refresh" onclick={handleRefresh}></lightning-button>
+        <lightning-button
+            slot="actions"
+            label="Refresh"
+            onclick={handleRefresh}
+        ></lightning-button>
         <div class="slds-p-horizontal_medium">
             <template lwc:if={hasAccounts}>
                 <ul>

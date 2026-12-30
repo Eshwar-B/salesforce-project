@@ -14,7 +14,11 @@
                     </li>
                 </template>
             </ul>
-            <lightning-button label="Next page" onclick={handleNext} disabled={isLastPage}></lightning-button>
+            <lightning-button
+                label="Next page"
+                onclick={handleNext}
+                disabled={isLastPage}
+            ></lightning-button>
             <lightning-button label="Refresh" onclick={handleRefresh}></lightning-button>
             <c-error-panel lwc:if={errors} errors={errors}></c-error-panel>
         </div>

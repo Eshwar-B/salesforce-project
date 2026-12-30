@@ -35,7 +35,6 @@ export default class RecordFormsDemo extends LightningElement {
 
     handleError(event) {
         // lightning-messages already shows the error to the user
-         
         console.error(event.detail.message);
     }
 }

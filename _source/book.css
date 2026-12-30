@@ -1,0 +1,36 @@
+/* Print layout of the PDF book. Used together with notes.css by build-pdf.mjs. */
+@page{size:A4;margin:21mm 16mm 18mm;@bottom-right{content:counter(page);font:9pt "Segoe UI",sans-serif;color:#51606e}@bottom-left{content:"LWC study notes, Winter '27 (API 68.0)";font:9pt "Segoe UI",sans-serif;color:#51606e}}
+@page cover{margin:0;@bottom-right{content:none}@bottom-left{content:none}@top-left{content:none}}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{display:block;font:10.5pt/1.55 "Segoe UI",system-ui,sans-serif}
+section.mod{break-before:page}
+/* line-height: the letters must fit in the line, or Chrome draws the title a second time on the page before */
+h1{font-size:27pt;line-height:1.36;margin:0 0 7mm;padding:1mm 0 4mm;border-bottom:2.5pt solid var(--blue)}
+h2{font-size:17pt;margin:12mm 0 3mm;padding-top:3mm;border-top:1.6pt solid var(--ink);break-after:avoid}
+.h3{font-weight:700;font-size:12.5pt;line-height:1.35;margin:6mm 0 2mm;break-after:avoid}.h4{font-weight:700;margin:4mm 0 1.5mm;break-after:avoid}
+.h3.part{color:var(--blue)}.h3.p-output{color:var(--green)}.h3.p-mistakes{color:var(--red)}.h3.p-revise,.h3.p-practice{color:var(--violet)}
+p{margin:0 0 3mm;orphans:3;widows:3}p.lead{break-after:avoid}ul,ol{margin:0 0 3.5mm;padding-left:7mm}li{margin:1mm 0;orphans:2;widows:2}a{color:var(--blue);text-decoration:none}
+code,pre,.code figcaption{font-family:Consolas,ui-monospace,monospace}code{font-size:.93em;overflow-wrap:break-word;word-break:normal}
+.code{margin:3mm 0 4.5mm;overflow:visible;break-inside:avoid;border-radius:5px}.code.long{break-inside:auto}.code figcaption{font-size:8.8pt;font-weight:700;padding:1.5mm 3.5mm;break-after:avoid;border-radius:5px 5px 0 0}
+pre{font-size:8.9pt;line-height:1.45;padding:3mm 3.5mm;overflow:visible;white-space:pre-wrap;overflow-wrap:break-word;orphans:4;widows:4}pre.screen{margin:2mm 0 4.5mm;break-inside:avoid}
+.code .a{white-space:nowrap}
+.tw{overflow:visible;margin:3mm 0 5mm}.tw.short{break-inside:avoid}table{font-size:9.4pt;line-height:1.42}th,td{padding:1.6mm 2.4mm}tr{break-inside:avoid}thead{display:table-header-group}
+.box{margin:4mm 0;padding:2.6mm 4mm;break-inside:avoid}.boxh{font-size:9.8pt}
+.diagram{overflow:visible;break-inside:avoid;margin:3mm 0 5mm;padding:3mm}.diagram svg{min-width:0}.dcap{break-after:avoid;margin:3mm 0 1mm}
+.demo{break-inside:avoid}math{overflow:visible}
+.qa{break-inside:avoid;margin:0 0 3.4mm}.qa .q{font-weight:700;margin:0 0 .6mm}.qa p:last-child{margin-bottom:0}
+.cheat{break-before:page;margin:0;padding:0 4mm 2mm;border-width:1.2pt}.cheat h2{font-size:15pt;margin:3mm 0 1mm;padding:0;border:0}
+.cheatcols{columns:2;column-gap:6mm;font-size:8.2pt;line-height:1.32}.cheatcols .h3{font-size:9.6pt;margin:2.4mm 0 .8mm;color:var(--blue)}.cheatcols p{margin:0 0 1.2mm}.cheatcols ul,.cheatcols ol{margin:0 0 1.4mm;padding-left:4.5mm}.cheatcols li{margin:.3mm 0}
+.cheatcols table{font-size:7.9pt;line-height:1.28}.cheatcols th,.cheatcols td{padding:.6mm 1.4mm}.cheatcols .tw{margin:1mm 0 1.6mm}.cheatcols pre{font-size:7.5pt;line-height:1.28;padding:1.3mm 2mm}.cheatcols .code{margin:1mm 0 1.6mm}.cheatcols .g{margin-bottom:1.4mm}
+/* the parts of the master cheat sheet follow each other without a new page */
+#m16 .cheat{break-before:auto;break-inside:avoid;margin:0 0 5mm}
+/* cover */
+.cover{page:cover;height:297mm;position:relative;overflow:hidden;background:#fff;color:var(--ink)}
+.cover .band{position:absolute;left:0;right:0;top:0;height:171mm;background:#0b3a6b;color:#fff;padding:26mm 20mm 0}
+.cover .kind{font-size:13pt;margin:0 0 9mm;color:#cfe2f5}.cover .big{font-size:43pt;line-height:1.08;font-weight:700;letter-spacing:-.015em;margin:0 0 7mm;border:0;padding:0}.cover .sub{font-size:14.5pt;line-height:1.45;max-width:128mm;margin:0;color:#e6f0fa}
+.cover svg{position:absolute;left:20mm;top:126mm;width:170mm}
+.cover .foot{position:absolute;left:20mm;right:20mm;bottom:20mm;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8mm;font-size:10.5pt;line-height:1.45}.cover .foot b{display:block;color:var(--blue);font-size:9.5pt}
+/* contents */
+.toc{break-before:page}.toccols{columns:2;column-gap:9mm;font-size:9pt;line-height:1.32}.tocm{break-inside:avoid;margin:0 0 3mm}
+.toc a{display:flex;align-items:baseline;color:var(--ink);padding:.35mm 0}.toc a .tx{flex:0 1 auto}.toc a .dots{flex:1 1 6mm;min-width:5mm;margin:0 1.4mm;border-bottom:.6pt dotted #9aa8b5}.toc a .pg{flex:none;width:8mm;text-align:right;font-variant-numeric:tabular-nums}
+.toc a.mod{font-weight:700;color:var(--blue);font-size:9.8pt}.toc a.sub .tx{padding-left:3mm}

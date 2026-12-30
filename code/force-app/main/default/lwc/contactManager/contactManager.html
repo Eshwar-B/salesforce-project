@@ -2,10 +2,17 @@
     <lightning-card title={title} icon-name="standard:contact">
         <lightning-button slot="actions" label="New" onclick={handleNew}></lightning-button>
         <div class="slds-p-horizontal_medium">
-            <lightning-input type="search" label="Search in this list" onchange={handleSearch}></lightning-input>
+            <lightning-input
+                type="search"
+                label="Search in this list"
+                onchange={handleSearch}
+            ></lightning-input>
 
             <template lwc:if={isLoading}>
-                <lightning-spinner alternative-text="Loading contacts" size="small"></lightning-spinner>
+                <lightning-spinner
+                    alternative-text="Loading contacts"
+                    size="small"
+                ></lightning-spinner>
             </template>
             <c-error-panel lwc:if={error} errors={error}></c-error-panel>
 

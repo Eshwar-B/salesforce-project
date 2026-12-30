@@ -7,9 +7,21 @@
                 onchange={handleNameChange}
             ></lightning-input>
             <div class="slds-m-top_small">
-                <lightning-button label="Create" onclick={handleCreate} disabled={isCreateDisabled}></lightning-button>
-                <lightning-button label="Update" onclick={handleUpdate} disabled={isChangeDisabled}></lightning-button>
-                <lightning-button label="Delete" onclick={handleDelete} disabled={isChangeDisabled}></lightning-button>
+                <lightning-button
+                    label="Create"
+                    onclick={handleCreate}
+                    disabled={isCreateDisabled}
+                ></lightning-button>
+                <lightning-button
+                    label="Update"
+                    onclick={handleUpdate}
+                    disabled={isChangeDisabled}
+                ></lightning-button>
+                <lightning-button
+                    label="Delete"
+                    onclick={handleDelete}
+                    disabled={isChangeDisabled}
+                ></lightning-button>
             </div>
             <p>{message}</p>
             <c-error-panel lwc:if={error} errors={error}></c-error-panel>

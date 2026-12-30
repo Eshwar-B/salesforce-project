@@ -1,8 +1,16 @@
 <template>
-    <section class="column" aria-label={column.label} ondragover={handleDragOver} ondrop={handleDrop}>
+    <section
+        class="column"
+        aria-label={column.label}
+        ondragover={handleDragOver}
+        ondrop={handleDrop}
+    >
         <h3 class="slds-text-heading_small">{column.label} ({column.cards.length})</h3>
         <p>
-            <lightning-formatted-number value={column.total} maximum-fraction-digits="0"></lightning-formatted-number>
+            <lightning-formatted-number
+                value={column.total}
+                maximum-fraction-digits="0"
+            ></lightning-formatted-number>
         </p>
         <template for:each={column.cards} for:item="card">
             <c-board-card

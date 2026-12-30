@@ -11,10 +11,22 @@
     </targets>
     <targetConfigs>
         <targetConfig targets="lightning__AppPage,lightning__HomePage,lightning__RecordPage">
-            <property name="title" type="String" label="Title" default="Welcome" required="true" />
+            <property
+                name="title"
+                type="String"
+                label="Title"
+                default="Welcome"
+                required="true"
+            />
             <property name="details" type="String" label="Details" />
             <property name="showDetails" type="Boolean" label="Show details" />
-            <property name="size" type="String" label="Padding" datasource="small,medium,large" default="medium" />
+            <property
+                name="size"
+                type="String"
+                label="Padding"
+                datasource="small,medium,large"
+                default="medium"
+            />
             <supportedFormFactors>
                 <supportedFormFactor type="Large" />
                 <supportedFormFactor type="Small" />

@@ -2,7 +2,7 @@ import { LightningElement, wire } from 'lwc';
 import { getListRecordsByName } from 'lightning/uiListsApi';
 
 export default class ListViewDemo extends LightningElement {
-    pageToken; // undefined = first page
+    pageToken = null; // null = first page. With undefined, the wire never runs.
 
     @wire(getListRecordsByName, {
         objectApiName: 'Account',

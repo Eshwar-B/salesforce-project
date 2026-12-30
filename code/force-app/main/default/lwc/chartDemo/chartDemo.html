@@ -2,7 +2,12 @@
     <lightning-card title="Sales by region">
         <div class="slds-p-horizontal_medium">
             <!-- LWC does not touch the content of this div -->
-            <div lwc:ref="chart" lwc:dom="manual" role="img" aria-label="Bar chart: sales by region"></div>
+            <div
+                lwc:ref="chart"
+                lwc:dom="manual"
+                role="img"
+                aria-label="Bar chart: sales by region"
+            ></div>
             <c-error-panel lwc:if={error} errors={error}></c-error-panel>
         </div>
     </lightning-card>

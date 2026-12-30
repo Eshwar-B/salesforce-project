@@ -51,6 +51,24 @@ c-lds-crud            create, update, delete
 c-related-contacts    related list
 ```
 
+::deep
+**What LDS does when two components need the same account**
+
+1. Component A asks for `Name`. LDS finds nothing in the cache and sends a request.
+2. Component B asks for `Name` and `Phone` of the same record. LDS has no phone number yet, so it sends a request. If both ask for the same fields, one request is enough.
+3. Component B changes the phone number with `updateRecord`.
+4. LDS writes the new value into the cache and informs all components that read this record.
+5. Component A renders again, although it did nothing.
+
+This is the main reason to prefer LDS. With Apex, each component has its own copy, and you must refresh each one yourself.
+
+**Four questions to choose the tool**
+
+1. Is a standard form good enough? Use a record form.
+2. Is it one record, or the metadata of an object? Use the UI API adapters.
+3. Is it a filtered list, or data of several objects? Use GraphQL.
+4. Is there business logic, a callout, or more than one record to save together? Use Apex.
+
 ::java
 | Apex | LDS |
 |---|---|
@@ -114,6 +132,32 @@ The events of `lightning-record-edit-form`:
 **Create instead of edit:** leave out `record-id`. The form is empty and creates a record.
 
 **Default value:** `<lightning-input-field field-name="Industry" value="Energy">`.
+
+::walk
+**The imports.** `@salesforce/schema/Account.Name` is a reference to the field. Salesforce checks it at deployment. If the field does not exist, the deployment fails, and not the page of your user. Nobody can delete a custom field while a component uses it in this way.
+
+**Form 1.** `lightning-record-form` needs only the record, the object and the fields. `mode="view"` shows the values with a pencil. After a click on the pencil, the same component is an edit form with Save and Cancel.
+
+**Form 2, from the click to the toast**
+
+1. The button has `type="submit"`. The form collects the values of all `lightning-input-field` components.
+2. The form sends the event `submit`. `handleSubmit` runs *before* saving.
+3. `event.preventDefault()` stops the automatic save.
+4. `{ ...event.detail.fields }` copies the values, so that you can change them.
+5. `fields.Phone?.trim()` removes spaces. The `?.` is needed, because the phone can be empty.
+6. `.submit(fields)` saves with your values.
+7. Salesforce checks permissions, required fields and validation rules.
+8. If everything is correct, `success` arrives with the record ID. If not, `error` arrives, and `lightning-messages` shows the text.
+
+If you do not need to change the values, leave out `onsubmit`. The form then saves by itself, and you only handle `success`.
+
+**Which form?**
+
+| You need | Component |
+|---|---|
+| A simple form in five minutes | `lightning-record-form` |
+| Two columns, own texts between the fields, hidden default values | `lightning-record-edit-form` |
+| Fields of two objects in one form, or a list of lines | Own inputs and one Apex method |
 
 ::vs
 | Standard web | LWC |
@@ -202,6 +246,33 @@ Important rules:
 3. You cannot call a wire. You change its parameters.
 4. A wire can deliver data several times.
 
+::walk
+**What happens over time**
+
+| Moment | `recordId` | `account.data` | `account.error` | Screen |
+|---|---|---|---|---|
+| Component is created | `undefined` | `undefined` | `undefined` | Loading |
+| Salesforce sets the ID | `001A` | `undefined` | `undefined` | Loading. The wire sends the request. |
+| Answer arrives | `001A` | record | `undefined` | Data |
+| Another component saves the record | `001A` | new version | `undefined` | New data, without your code |
+| The access is missing | `001B` | `undefined` | reason | Error |
+
+**Read the line in small pieces**
+
+```js
+@wire(getRecord, { recordId: '$recordId', fields: FIELDS })
+account;
+```
+
+- `getRecord` is the adapter: *who* delivers the data.
+- `recordId: '$recordId'` has two different things with the same name. On the left is the parameter of the adapter. On the right is a field of your class.
+- The quotes are necessary. `'$recordId'` is a text that LWC reads. It is not JavaScript code.
+- `account` receives the result. LWC writes an object with `data` and `error` into it.
+
+**The function version.** `({ data, error })` takes both parts out of the result. The first call can come with both `undefined`. So the code asks `if (data)` and then `else if (error)`. In each branch, the other value is reset. Otherwise an old error could stay on the screen next to new data.
+
+**Values can go deeper.** `'$account.data.fields.OwnerId.value'` is allowed. The wire waits until the complete path has a value. Topic 9.5 uses this.
+
 ::java
 `@wire` has no equal in Apex. It is similar to a subscription: you register your interest one time, and you get every new version.
 
@@ -262,6 +333,25 @@ The structure of the result:
 }
 ```
 
+::walk
+1. `FIELDS` and `OPTIONAL_FIELDS` are outside the class. They never change, and all components of this type can share them.
+2. `Account.Owner.Name` goes through the lookup `Owner` to the user record. You do not need a second request.
+3. Salesforce sets `recordId` on a record page. Then the wire starts.
+4. While the data is loading, `account.data` is `undefined`. `getFieldValue(undefined, NAME_FIELD)` also returns `undefined`. It does not throw an error, so the getters are safe.
+5. The template has three branches: data, error, and else for loading.
+
+**Value or display value?**
+
+| Field | `getFieldValue` | `getFieldDisplayValue` |
+|---|---|---|
+| Revenue | `1000000` (number, for calculations) | `$1,000,000` (text, for reading) |
+| Close date | `2027-01-15` | `1/15/2027` |
+| Name | `Acme` | `null`, because text has no other format |
+
+So use `getFieldValue` for names and for calculations, and `getFieldDisplayValue` for numbers, dates and picklists on the screen.
+
+**Why `optionalFields`?** Suppose the user has no access to `AnnualRevenue`. If the field is in `fields`, the complete request fails, and the user sees no name either. In `optionalFields`, only the revenue is empty.
+
 ::vs
 | Apex record in LWC | UI API record |
 |---|---|
@@ -308,6 +398,36 @@ Industry: [Choose an industry v]
 ```
 
 This example shows a **wire chain**. The second wire uses `'$objectInfo.data.defaultRecordTypeId'`. It waits until the first wire has an answer.
+
+::walk
+**The wire chain, step by step**
+
+1. The component starts. Both wires are ready.
+2. The first wire has a fixed parameter, `ACCOUNT_OBJECT`. It loads immediately.
+3. The second wire needs `$objectInfo.data.defaultRecordTypeId`. This path is still `undefined`, so the wire waits.
+4. The object information arrives. The path has a value now, for example `012000000000000AAA`.
+5. The second wire starts by itself and loads the values.
+6. The getter `industryOptions` gives the values to the combobox.
+
+**What one value looks like**
+
+```js picklist.data.values[0]
+{ label: 'Agriculture', value: 'Agriculture', attributes: null, validFor: [] }
+```
+
+`label` is the translated text for the user. `value` is what Salesforce stores. The combobox needs exactly these two names, so no `map` is necessary.
+
+**`?? []`** is important. Before the data arrives, `values` is `undefined`. The combobox needs an array, so it gets an empty one.
+
+**Which record type?**
+
+| Situation | `recordTypeId` |
+|---|---|
+| Object without record types | `defaultRecordTypeId`. It is the ID of the master record type. |
+| The user creates a record with a chosen record type | The chosen ID |
+| The user edits a record | `RecordTypeId` of this record |
+
+`objectInfo.data` can do more: `fields.Industry.label`, `fields.Industry.required`, `createable`, `updateable` and `recordTypeInfos`. With `createable` you can hide a "New" button for users who may not create records.
 
 ::java
 In Apex you use `Schema.DescribeFieldResult` and `getPicklistValues()`. The UI API version also respects the record type.
@@ -356,6 +476,33 @@ Error  -> the message of the validation rule in red
 ```
 
 The method `run()` is a useful pattern. It keeps the busy state, the error and `try`/`catch` in one place.
+
+::walk
+**What the functions receive**
+
+```js The objects behind the constants
+// createRecord
+{ apiName: 'Account', fields: { Name: 'Acme' } }
+
+// updateRecord: no object name, but the Id is one of the fields
+{ fields: { Id: '001...', Name: 'Acme India' } }
+```
+
+`{ [NAME_FIELD.fieldApiName]: this.name }` uses square brackets for the key. JavaScript first calculates `NAME_FIELD.fieldApiName`, which is `'Name'`, and uses the result as the key. This is called a **computed property name**.
+
+**A click on "Create"**
+
+1. `handleCreate` calls `this.run(...)` and gives it a function. This function contains only the special part of the action.
+2. `run` sets `isBusy = true`. All buttons become disabled, so a second click is not possible.
+3. `await action()` starts the special part. `createRecord` sends the request.
+4. The new record arrives. The component remembers its ID. Now "Update" and "Delete" are active.
+5. `finally` sets `isBusy = false`, also after an error.
+
+**If a validation rule stops the save**, the promise is rejected. The code jumps from `await createRecord(...)` directly to `catch`. The lines after `await` do not run, so there is no wrong message "Created".
+
+**Why `return this.run(...)`?** The handler returns the promise. A Jest test can then wait for the end of the action.
+
+**One record or many?** Each call saves one record in its own transaction. If you must save an order together with its lines, use one Apex method. Otherwise the order could be saved and the lines not.
 
 ::java
 | Apex | LDS function |
@@ -414,6 +561,28 @@ List view: All Accounts
 
 > [old]
 > `getListUi` and `getRecordUi` are deprecated. Use `getListRecordsByName`, `getListInfoByName`, `getRecord`, `getObjectInfo` and `getLayout` instead.
+
+::walk
+**`relatedContacts`**
+
+1. `relatedListId: 'Contacts'` is the **child relationship name**. For a custom lookup it ends with `__r`, for example `Orders__r`. You find it in Setup in the details of the lookup field.
+2. `fields` are texts with the object name: `Contact.Email`.
+3. The wire is a function, because the records have the long UI API format. `map` makes small, flat objects: `id`, `name`, `email`.
+4. `?? 'no email'` replaces `null`.
+5. The title is a getter. It counts the loaded contacts. With `pageSize: 10`, it can never show more than 10.
+
+**`listViewDemo`**
+
+1. `listViewApiName` is the API name of the list view, not its label.
+2. `pageToken = null` means "start at the beginning". It must not be `undefined`. A wire does not run while one of its reactive parameters is `undefined`.
+3. The first page arrives. `data.nextPageToken` marks the start of the next page.
+4. A click on "Next page" copies this value into `this.pageToken`.
+5. `'$pageToken'` is reactive, so the wire loads the next page by itself.
+6. On the last page there is no `nextPageToken`. The getter `isLastPage` returns `true`, and the button is disabled.
+
+The result also contains `previousPageToken`. With it you can add a button "Previous page" in the same way.
+
+**The advantage of a list view.** The admin decides in Setup which records it contains. If the filter changes, your component does not need a new deployment.
 
 ::vs
 | SOQL | UI API |

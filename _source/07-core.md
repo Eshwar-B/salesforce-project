@@ -53,6 +53,23 @@ handleClick() {
 text contains the OLD message. After the method, the page shows "New".
 ```
 
+::walk
+Follow one click through the component. This order is the same in every LWC.
+
+| Step | What happens | DOM |
+|---|---|---|
+| 1 | The user clicks. LWC calls `handleClick()`. | Old text |
+| 2 | `this.message = 'New'` changes a field. LWC remembers: "this component must render". | Old text |
+| 3 | `querySelector('p').textContent` reads the DOM. | Old text |
+| 4 | `handleClick()` ends. | Old text |
+| 5 | LWC renders the template with the new field values. | New text |
+| 6 | LWC calls `renderedCallback()`. | New text |
+
+Two facts follow from this order:
+
+- If you change five fields in one handler, LWC renders one time and not five times.
+- If you need the new DOM, for example to set the focus on a new input, wait for step 6, or write `await Promise.resolve();` first.
+
 ::java
 A trigger or a controller method runs once and ends. A component lives as long as it is on the page. It keeps its state in fields, like an object in memory.
 
@@ -116,6 +133,28 @@ City: Pune
 Tags: new, tag1
 ```
 
+::walk
+**The import.** `LightningElement` is the base class of every component. `track` is imported only because the field `tags` uses it.
+
+**1. `count` is a number.** `this.count += 1` gives the field a new value. The template uses `{count}`, so LWC renders again.
+
+**2. `address` is an object.** A field does not contain the object itself. It contains a **reference**, which is the address of the object in memory. LWC compares references.
+
+| Code | Reference | Screen |
+|---|---|---|
+| `this.address.city = 'Pune'` | The same | Does not change |
+| `this.address = { ...this.address, city: 'Pune' }` | New | Changes |
+
+`{ ...this.address, city: 'Pune' }` means: make a new object, copy all properties, then write `city` again.
+
+**3. `tags` has `@track`.** LWC puts a **proxy** in front of the array. A proxy is an object that stands in front of another object and notices each access. So LWC sees the `push`.
+
+**4. `tagText` is a getter.** It runs again at each render that needs it. You do not call it yourself.
+
+**An error that looks random.** Suppose you write `this.address.city = 'Pune'`. The value in memory is changed, but the screen is not. Later the user clicks "Add". Now the component renders because of `count`, and suddenly "Pune" is also visible. When a value appears "one click too late", look for a change inside an object.
+
+**Try it:** remove `@track` and click "Add tag", then "Add". Explain what you see.
+
 ::vs
 | Standard JavaScript class | LWC class |
 |---|---|
@@ -176,6 +215,37 @@ Rules:
 - Objects and arrays that come through `@api` are read-only in the child.
 - A Boolean public property has the default `false`. In HTML, the attribute is present for true, and missing for false.
 - Use one decorator for each field. `@api` and `@track` together are not allowed.
+
+::walk
+**The child `productTile`**
+
+1. `api` is imported from `lwc`, because the class uses `@api`.
+2. `name`, `price` and `featured` are public. They have default values, except `name`.
+3. `notes` has no `@api`. The parent cannot read it. `this.refs.tile.notes` gives `undefined`, and the console shows the warning "not publicly accessible".
+4. `clearNotes()` is a public method. The parent can call it, but the child decides what it does.
+
+**The parent `productShelf`**
+
+| Line in the template | What the child gets |
+|---|---|
+| `name="Router"` | The fixed text `Router` |
+| `price={routerPrice}` | The number 250 from the field of the parent |
+| `featured` | `true`, because the attribute is present |
+| `lwc:ref="tile"` | Nothing. It is a name for the parent: `this.refs.tile`. |
+| Second tile without `price` | The child keeps its default 0 |
+
+**What happens after "Raise price"**
+
+1. `handleRaise()` changes `routerPrice` from 250 to 300.
+2. The parent renders. It writes 300 into the property `price` of the first tile.
+3. The child gets a new value in an `@api` field, so the child renders too.
+4. The second tile gets no new value. It does not render.
+
+**What happens after "Clear notes"**
+
+1. `this.refs.tile` is the element of the first tile.
+2. `.clearNotes()` runs inside the child and changes `notes`.
+3. Only this child renders. Nothing changed in the parent.
 
 ::java
 `@api` is like `public` in Java or Apex, and it also makes the member available in the template of the parent. Fields without `@api` are like `private`.
@@ -239,6 +309,28 @@ set items(value) {
 }
 ```
 
+::walk
+1. `_celsius` stores the value. The underscore is a convention: "private, do not use from outside".
+2. When the parent writes `celsius={35}`, LWC calls `set celsius(35)`. This happens before `connectedCallback`, and again for each new value.
+3. `Number(value)` changes text to a number. For `"abc"` the result is `NaN` ("not a number"). `Number.isNaN` finds this case, and the setter stores 0.
+4. `this._celsius = ...` changes a normal field. That starts the rendering.
+5. The template needs `{label}`, so LWC runs `get label()`. It calculates 35 × 9 / 5 + 32 = 95.
+6. `lwc:if={isHot}` needs a property. The comparison `> 30` is therefore in a getter.
+
+**Why does the value need a second field?** Look at this wrong setter:
+
+```js Wrong: endless loop
+set celsius(value) {
+    this.celsius = value; // calls the same setter again, and again ...
+}
+```
+
+The browser stops it with "Maximum call stack size exceeded".
+
+**The pattern with `items`.** `value ?? []` uses an empty array if the parent sends nothing. `map` makes a copy of each row, because objects from the parent are read-only. Now this component may change `isSelected` in its own copies.
+
+**Getter or field?** If a value can be calculated from other fields, use a getter. You cannot forget to update it.
+
 ::java
 Apex has properties with `get` and `set` blocks. The idea is the same. In JavaScript the stored value needs its own field, usually with an underscore: `_celsius`.
 
@@ -275,6 +367,17 @@ A **lifecycle hook** is a method that LWC calls at a certain moment in the life 
 | `renderedCallback()` | After *every* render | Work that needs the DOM: focus, chart library | Change reactive fields without a guard |
 | `disconnectedCallback()` | Component leaves the page | Clean up timers, listeners, subscriptions | Forget it |
 | `errorCallback(error, stack)` | A descendant component throws an error | Show a fallback message | Use it for your own errors |
+
+::why
+Your code must run at the right moment. If it runs too early, the data or the element does not exist yet. If nothing cleans up at the end, timers and listeners continue to run.
+
+| You want to | Hook |
+|---|---|
+| Load data once, subscribe to messages | `connectedCallback` |
+| Set the focus, draw a chart | `renderedCallback` with a guard |
+| React to a new value from the parent | No hook. Use an `@api` setter (topic 7.4). |
+| Stop a timer, remove a listener, unsubscribe | `disconnectedCallback` |
+| Protect the page from a broken child | `errorCallback` |
 
 ::diagram
 ```seq First display of a parent with one child
@@ -319,6 +422,36 @@ Click "Show or hide":
 Before: [Load risky part]
 After:  This part of the page could not be shown: Settings are missing
 ```
+
+::walk
+**The parent class, hook by hook**
+
+1. `constructor()` calls `super()`. This runs the constructor of `LightningElement`. Without it, `this` does not exist, and the browser throws an error.
+2. `connectedCallback()` adds a listener to `window`. The window exists already, so this is the right place. The child does not exist yet.
+3. LWC now renders the template of the parent. It creates the child, sets `value`, and calls the hooks of the child.
+4. `renderedCallback()` of the parent comes last. A parent is finished only when all its children are finished.
+5. `isFocusSet` is the **guard**. It is `false` only the first time. All later calls stop at `return`. The template does not use this field, so changing it does not start a new rendering.
+6. `disconnectedCallback()` removes the listener. Without this line, the function would stay in memory and run for a component that is gone. This is called a **memory leak**.
+
+**Why is `handleResize` an arrow function?** `removeEventListener` needs exactly the same function that was added. A class field with an arrow function is created one time for each component. So both lines use the same function, and `this` is the component.
+
+**The order for "Change value"**
+
+1. The parent changes `value` and renders.
+2. The child gets the new value and renders: `child renderedCallback`.
+3. Then the parent is finished: `parent renderedCallback`.
+
+There is no `connectedCallback` here. The child was already on the page.
+
+**The error boundary, step by step**
+
+{{lwc riskyChild:html,js}}
+
+1. The user clicks "Load risky part". `showRisky` becomes `true`.
+2. LWC creates `c-risky-child`, and its `connectedCallback` throws an error.
+3. LWC looks for the next component above that has `errorCallback`. This is `c-error-boundary`.
+4. `errorCallback` stores the error in the field `error`.
+5. The boundary renders again. `lwc:if={error}` is now true, so the user sees the message. The rest of the page still works.
 
 ::vs
 | Standard web component | LWC |
@@ -386,6 +519,24 @@ Your order is on its way.
 </template>
 ```
 
+::walk
+1. `STEPS` is outside the class. It is a constant list that never changes, so it does not need to be a field.
+2. `stepIndex` is the only state. 0 means "loading", 1 "prepared", 2 "shipped".
+3. `isLoading` and `isShipped` compare the current step with a text and return `true` or `false`.
+4. LWC checks the branches from top to bottom. The first true condition wins, and the others are not checked.
+
+| `stepIndex` | `isLoading` | `isShipped` | Branch |
+|---|---|---|---|
+| 0 | true | not checked | `lwc:if` |
+| 1 | false | false | `lwc:else` |
+| 2 | false | true | `lwc:elseif` |
+
+5. `handleNext()` uses `Math.min`. After the last step, the index stays 2.
+
+**Why not `lwc:if={stepIndex === 0}`?** These directives accept only a property. The compiler refuses the comparison with error LWC1159. So the comparison goes into a getter with a good name. The template is then easy to read: "if is loading, else if is shipped".
+
+**What "does not exist" means.** When the branch changes, LWC removes the old elements and creates new ones. A child component in this branch loses all its private fields. If the user typed something into it, the text is gone. Keep important data in the parent, or hide the part with a CSS class.
+
 ::vs
 | Standard web | LWC |
 |---|---|
@@ -441,8 +592,35 @@ Keys change from 0, 1, 2 to 0, 1 | LWC thinks that the last row is gone, and rew
 1. Asha   [Remove Asha]
 2. Ravi   [Remove Ravi]
 3. Meera  [Remove Meera]
-Asha, Ravi, Meera.
+
+Asha (first)
+Ravi
+Meera (last)
 ```
+
+::walk
+**The normal loop**
+
+1. `for:each={rows}` takes the array from the getter `rows`.
+2. `for:item="row"` gives a name to the current item. You choose the name. Inside the loop you write `{row.Name}`.
+3. `for:index="index"` gives the position, starting with 0.
+4. `key={row.Id}` is on the first element inside the `template`.
+5. `data-id={row.Id}` writes the ID into the HTML, so that the handler can find the row.
+
+**The getter `rows`.** It copies each contact and adds `position`. The original array `contacts` stays as it is.
+
+**The click on "Remove Ravi"**
+
+1. `event.currentTarget` is the button with the listener. Its `dataset` contains `{ id: '003B' }`.
+2. `const { id } = ...` takes the value out of the object.
+3. `filter` makes a new array with all contacts except 003B.
+4. `contacts` has a new reference, so LWC renders.
+5. LWC compares the keys: 003A and 003C are still there, 003B is missing. It removes only this `li`.
+6. `rows` is calculated again. Meera has now the position 2.
+
+**Why the index is a bad key.** After the removal, Meera has the index 1, which was the index of Ravi. LWC would think: "row 1 is still there, only its text changed". It keeps the element of Ravi for Meera. If the row has an input field, the text that was typed for Ravi is now next to Meera.
+
+**The iterator.** `it` is an object with `value`, `index`, `first` and `last`. Here `it.first` and `it.last` show an additional text in the first and in the last row. The data of the contact is in `it.value`, so you write `it.value.Name`, and `it.value.Id` for the key.
 
 ::java
 `<template for:each={contacts} for:item="c">` = `for (Contact c : contacts)`
@@ -501,6 +679,33 @@ Use DOM access for focus, validation of all inputs, calling a public method of a
 
 `querySelectorAll` returns a **NodeList**. It has `forEach`, but not `map`. Convert it: `[...this.template.querySelectorAll('lightning-input')]`.
 
+::walk
+1. `lwc:ref="email"` gives the element a name. `this.refs.email` finds it.
+2. `lightning-input` has a public method `focus()`. You call it like a method of your own child component.
+3. The chips are made in a loop. `lwc:ref` cannot be used there, because one name would mean three elements. A class is the solution.
+4. `querySelectorAll('.chip')` returns all elements with this class. `chips.length` is the number, and `chips[0]` is the first.
+5. `data-color={color}` in the template is `dataset.color` in JavaScript.
+
+**When is an element available?**
+
+| Moment | Can you use `this.refs`? |
+|---|---|
+| `constructor`, first `connectedCallback` | No. The template is not rendered yet. |
+| `renderedCallback` and later | Yes |
+| Element is inside a false `lwc:if` | No, the result is `undefined`. Use `this.refs.email?.focus()`. |
+
+**A typical use: help the user to find an error**
+
+```js Focus on the first wrong input
+focusFirstError() {
+    const inputs = [...this.template.querySelectorAll('lightning-input')];
+    const firstWrong = inputs.find((input) => !input.checkValidity());
+    firstWrong?.focus();
+}
+```
+
+`checkValidity()` only answers "correct or not". `reportValidity()` also shows the message. `find` returns `undefined` if all inputs are correct, so the last line needs `?.`.
+
 ::vs
 | Standard web | LWC |
 |---|---|
@@ -556,6 +761,27 @@ To make a light DOM component, you need both parts:
 1. `static renderMode = 'light';` in JavaScript
 2. `<template lwc:render-mode="light">` as the root in HTML
 
+::walk
+Follow the data from the parent to the screen:
+
+1. `dataListDemo` has the array `cities` and gives it to the child: `items={cities}`.
+2. `dataList` repeats the `li` for each item. `item` is the first city, then the second.
+3. `<slot lwc:slot-bind={item}>` offers this item to the parent.
+4. The parent wrote `<template lwc:slot-data="city">`. It receives the item under the name `city`. You can choose this name freely.
+5. LWC renders the content of the parent once for each `li`. Two cities give two paragraphs.
+
+Who is responsible for what?
+
+| Part | Belongs to |
+|---|---|
+| Loop, `ul`, `li`, `key` | Child `dataList` |
+| `p`, `strong`, the text | Parent `dataListDemo` |
+| Event handlers in the paragraph | Parent |
+
+The advantage: `dataList` can show cities, contacts or orders. It does not know the fields.
+
+**Compare with a normal slot (topic 2.6).** A normal slot puts the same content of the parent into the child. A scoped slot can use data of the child in this content.
+
 ::vs
 | Standard web | LWC light DOM |
 |---|---|
@@ -606,6 +832,29 @@ Rules:
 - Lightning Web Security must be active in the org.
 - `import('c/name')` with fixed text is best. Then Salesforce knows the dependency. `import(variable)` also works, but Salesforce cannot check it, and loading is slower.
 
+::walk
+1. At the start, `componentClass` is `undefined`. `<lwc:component>` then shows nothing.
+2. A click on "Show product" starts `handleProduct()`. `import('c/productTile')` with brackets is a function call. It loads the module and returns a promise.
+3. `module.default` is the class that the file exports with `export default`.
+4. `childProps` is set in the same handler, before the component is shown.
+5. After the handler, LWC renders. It creates a `productTile` and gives it all properties of `childProps`.
+
+`lwc:spread` and `lwc:on` are short forms. These two pieces of code do the same:
+
+```html Short form and long form
+<!-- childProps = { name: 'Router', price: 250 }, childEvents = { click: ... } -->
+<c-product-tile lwc:spread={childProps} lwc:on={childEvents}></c-product-tile>
+
+<c-product-tile name="Router" price="250" onclick={handleClick}></c-product-tile>
+```
+
+One difference: the long form sends the text `"250"`. The object sends the number 250.
+
+6. `childEvents` has an arrow function, so `this` is the component. A normal `function` would lose it.
+7. A click on "Show temperature" loads the other class. LWC removes the old component and creates the new one.
+
+**When is this better than `lwc:if`?** With `lwc:if`, the code of all possible components is loaded with the page. With `import()`, the code is loaded only when it is needed.
+
 ::vs
 | Standard web | LWC |
 |---|---|
@@ -628,6 +877,154 @@ Rules:
 ::practice
 1. Which value does `lwc:is` need?
 2. When is `lwc:if` better than a dynamic component?
+
+## 7.11 Write a component from an empty file
+
+::what
+Reading code and writing code are two different skills. This topic gives you a **fixed order** for writing. In each step you write only one kind of code, so you always know what comes next.
+
+::why
+Many beginners open the `.js` file, start with the first line, and stop after a few minutes. The reason is that they think about data, screen, events and conditions at the same time. A fixed order separates these questions.
+
+::diagram
+```flow The writing order
+1. Requirement | mark the nouns, the verbs and the word "if"
+-> nouns become fields, verbs become handlers
+2. HTML with fixed text | how should it look?
+-> save and look at it
+3. Fields | what must the component remember?
+-> connect both
+4. Bindings, loops, getters | fixed text becomes {data}
+-> the screen shows the data
+5. Handlers, one by one | read, calculate, assign
+-> the user can change the data
+6. Conditions | loading, empty, error, disabled
+-> test every state
+7. Clean up | names, labels, tests
+```
+
+::example
+**Step 1: read the requirement.**
+
+"A sales user plans visits. The user **types** the name of a customer and **clicks** Add. The visit appears in a list. The user can **mark** a visit as done. The page shows how many visits are open. **If** there are no visits, the page says so. An empty name cannot be added."
+
+| Words in the requirement | Kind | Becomes |
+|---|---|---|
+| Name of a customer | Data that the user enters | Field `customer` |
+| List of visits | Data | Field `visits` |
+| Types | Action | `handleCustomerChange` |
+| Clicks Add | Action | `handleAdd` |
+| Marks as done | Action | `handleDoneChange` |
+| How many are open | Calculated value | Getter `openCount` |
+| If there are no visits | Condition | Getter `hasVisits` |
+| An empty name cannot be added | Condition | Getter `isAddDisabled` |
+
+This table is already half of the component.
+
+**Step 2: write the HTML with fixed text.** No JavaScript yet.
+
+```html Step 2
+<template>
+    <lightning-card title="Visits">
+        <lightning-input label="Customer"></lightning-input>
+        <lightning-button label="Add"></lightning-button>
+        <p>Open visits: 2</p>
+        <ul>
+            <li>Acme</li>
+            <li>Globex</li>
+        </ul>
+    </lightning-card>
+</template>
+```
+
+**Step 3: write the fields with example data.** With example data you can test the screen before any handler exists.
+
+```js Step 3
+customer = '';
+visits = [
+    { id: 1, customer: 'Acme', isDone: false },
+    { id: 2, customer: 'Globex', isDone: true }
+];
+```
+
+**Step 4: replace the fixed text.** A list in the data becomes a loop in the HTML. A calculated value becomes a getter.
+
+```html Step 4
+<p>Open visits: {openCount}</p>
+<ul>
+    <template for:each={visits} for:item="visit">
+        <li key={visit.id}>{visit.customer}</li>
+    </template>
+</ul>
+```
+
+**Step 5: write the handlers, one after the other.** Nearly every handler has the same three parts:
+
+```js The three parts of a handler
+handleSomething(event) {
+    const value = event.detail.value;       // 1. read: what did the user do?
+    const newList = [...this.list, value];  // 2. calculate: a new value, not a change
+    this.list = newList;                    // 3. assign: now the screen changes
+}
+```
+
+Write one handler, save, and test it. Then write the next one.
+
+**Step 6: add the conditions.** Remove the example data, so that the list is empty. Now you see what is missing: the text "No visits yet", and the disabled button.
+
+**The finished component**
+
+{{lwc visitPlanner}}
+
+::output
+```out
+Customer [            ]  [Add] (disabled)
+Open visits: 0
+No visits yet.
+
+After "Acme" + Add and "Globex" + Add:
+Open visits: 2
+[ ] Acme
+[ ] Globex
+
+After a click on the checkbox of Globex:
+Open visits: 1
+```
+
+::walk
+1. The user types "Acme". `handleCustomerChange` stores each new text in `customer`.
+2. `isAddDisabled` is calculated again. The text is not empty, so the button becomes active.
+3. The user clicks Add. `handleAdd` makes a new visit object. `trim()` removes spaces at the start and at the end.
+4. `[...this.visits, visit]` is a new array with the old visits and the new one.
+5. `nextId += 1` prepares the number for the next visit. Each visit needs its own number for `key`.
+6. `this.customer = ''` clears the input, because the input shows `value={customer}`. The button is disabled again.
+7. A click on a checkbox calls `handleDoneChange`. `dataset.id` is always text, so `Number(...)` makes `'2'` to `2`. Without this, `visit.id === id` would never be true.
+8. `map` replaces only the visit with this ID. `openCount` is calculated again.
+
+**What comes next in a real project?** The visits are in the database. Then `visits = []` is replaced with a wire (Module 9), and `handleAdd` calls `createRecord` or Apex. The template, the getters and the names stay the same.
+
+::vs
+| Standard web | LWC |
+|---|---|
+| You write code that changes the page: create `li`, add it, update the number | You change `visits`. LWC changes the page. |
+
+::mistakes
+| Mistake | Fix |
+|---|---|
+| Starting with Apex or with the wire | Start with fixed data. The server comes last. |
+| Writing 100 lines before the first test | Save and look after each step |
+| A field for every value, for example `openCount = 0` | Use a getter, if the value follows other data |
+| Copying a finished component and deleting parts | You do not learn the order. Start with an empty file. |
+
+::revise
+- Nouns: fields. Verbs: handlers. "How many" and "if": getters.
+- HTML with fixed text, then data, then handlers, then conditions.
+- Handler: read, calculate, assign.
+
+::practice
+1. Add a button "Remove" to each visit. Write the HTML of the button and the handler.
+2. Requirement: "The user sees a list of products. With a checkbox, the user can show only products that are in stock. The page shows the number of visible products." Name the fields, the handler and the getters.
+3. When all visits are done, the page should say "Well done!". Which getter do you need?
 
 ## Answers for Module 7
 
@@ -671,6 +1068,19 @@ Rules:
 **7.10**
 1. A component class, usually `module.default` from `import()`.
 2. When you know the few possible components in advance.
+
+**7.11**
+1. `<lightning-button label="Remove" data-id={visit.id} onclick={handleRemove}></lightning-button>` and this handler:
+
+```js
+handleRemove(event) {
+    const id = Number(event.currentTarget.dataset.id);
+    this.visits = this.visits.filter((visit) => visit.id !== id);
+}
+```
+
+2. Fields: `products`, `onlyInStock`. Handler: `handleStockChange`. Getters: `visibleProducts` (uses `filter`) and `visibleCount`.
+3. `get isAllDone() { return this.hasVisits && this.openCount === 0; }`. Without `hasVisits`, the text would also appear for an empty list.
 
 ::cheat Module 7 cheat sheet
 

@@ -50,6 +50,24 @@ This table collects the errors that developers meet most often. Start with what 
 | CSS has no effect on a base component | Shadow DOM | Styling hooks, `class` with SLDS utilities |
 | Component is not in App Builder | XML | `isExposed`, target, deployment |
 
+::deep
+**How to use these tables**
+
+1. Read the first error in the console, not the last one. Later errors are often only results of the first.
+2. Compare it with the column "You see".
+3. Check the reason with one small test, for example a `console.log`. Do not change three things at the same time.
+4. After the fix, ask: "Where else did I write the same code?"
+
+**The five errors that beginners make most often**
+
+| Rank | Error | One sentence to remember |
+|---|---|---|
+| 1 | Object changed inside, screen does not change | New object, new screen |
+| 2 | Wire without `$` or with an `undefined` parameter | `'$name'`, and give it a start value |
+| 3 | `await` is forgotten | Every server call needs `await` and `try` |
+| 4 | Event name with capital letters | Events are small letters only |
+| 5 | Wrong path to a value | Apex: `row.Name`. UI API: `row.fields.Name.value`. |
+
 ::practice
 Find the errors. Each piece of code has one or more.
 
@@ -131,6 +149,20 @@ Apex starts a Batch or Queueable job and returns the job ID. The job publishes a
 **10. "An old Aura page has 3,000 lines. New features are needed every month."**
 
 Do not rewrite everything. Build each new part as LWC inside the Aura page. Replace the old parts one by one, starting with the leaves (topic 15.5).
+
+::deep
+**A method for every new task.** Take scenario 1 as an example.
+
+1. **Repeat the task in one sentence.** "On the account page, agents see open cases and can close them."
+2. **Ask about unclear points.** Which fields? How many cases are normal? May every agent close a case?
+3. **Draw the parts.** One container, one card for each case, one error panel.
+4. **Choose the data tool.** Read a filtered list: GraphQL. Close one record: `updateRecord`.
+5. **Think about the four states.** Loading, data, "No open cases", error.
+6. **Think about the refresh.** After closing: `refresh()`. Another agent closes a case: at the next refresh of the page, or with a platform event if it must be immediate.
+7. **Think about security.** GraphQL checks the permissions of the user. If only some agents may close cases, add a custom permission, and check it in a validation rule or in Apex.
+8. **Estimate and build in small steps.** First show the list. Then close. Then the refresh.
+
+Use these eight points in interviews too. They show how you think, and this is more important than the perfect solution.
 
 ::practice
 1. A customer wants a file upload that saves files at a new case, but the case does not exist yet. What do you suggest?
@@ -296,6 +328,41 @@ Search in this list [            ]
 +---------------------+  +---------------------+
 ```
 
+::walk
+**Why these components?** `contactManager` is the only one that talks to the server for the list. `contactCard` only shows one contact and sends events. `contactFormModal` edits one record. Each one can be tested alone.
+
+**Task 1 and 2: load and show the states**
+
+- The wire function stores the complete result for `refreshApex`, then the data or the error.
+- `isLoading` is calculated: no data and no error means loading. There is no extra field that you could forget to reset.
+- `isEmpty` uses `Boolean(this.contacts)`. So the text "No contacts found" does not appear while loading.
+
+**Task 3: the card**
+
+- `contact` is one public object. The card needs no knowledge about the list.
+- `send(eventName)` is a small helper method, because both events have the same `detail`.
+- The icon buttons have texts such as "Edit Asha Rao". A screen reader user hears which contact belongs to the button.
+
+**Task 4: the search**
+
+1. `visibleContacts` takes the loaded contacts, or an empty array.
+2. For each contact it makes a small list: name, email, phone.
+3. `some(...)` is true if at least one of the three values contains the text.
+4. `value?.toLowerCase()` is safe for an empty email.
+5. An empty search text is contained in every text, so all contacts with a name are visible.
+
+**Task 5: the modal**
+
+1. "New" and "Edit" both call `openForm`. "New" gives no ID.
+2. `ContactFormModal.open(...)` waits for the user.
+3. In the modal, `handleSubmit` adds the `AccountId`, but only for a new contact.
+4. After saving, the modal closes with the ID of the record. After Cancel it closes without a value.
+5. The manager refreshes only if there is an ID.
+
+**Task 6 and 7: delete and refresh.** `handleDelete` asks first. `finish` shows the toast and refreshes. New, edit and delete use the same method, so the behavior is always the same.
+
+**The tests.** The `beforeEach` part creates the component and emits two contacts. Each test then checks one behavior: the number of cards, the search, the refresh after Save and not after Cancel, and the question before deleting.
+
 ::practice
 Extend the project:
 
@@ -355,6 +422,39 @@ How drag and drop works: `draggable="true"` makes the card movable. `dragstart` 
 
 When you move a card to a closed stage, it disappears after the refresh, because the query reads only open opportunities.
 
+::walk
+**The data.** The component combines three sources:
+
+| Source | Delivers |
+|---|---|
+| `getObjectInfo` and `getPicklistValues` | The stages in the correct order |
+| GraphQL | The open opportunities |
+| `updateRecord` | Saves a new stage |
+
+The two reading sources arrive in any order. This is not a problem, because `columns` is a getter. It gives an empty list until the stages are there, and is calculated again when something new arrives.
+
+**The getter `columns`**
+
+1. `map` goes through the stages. Each stage becomes one column.
+2. `filter` finds the cards of this stage.
+3. `reduce` adds the amounts.
+4. `{ ...stage, cards, total }` puts everything into one object for the child.
+
+**Moving a card, in the code**
+
+1. `handleCardMove` gets the ID and the new stage. If the card is dropped in its old column, nothing happens.
+2. `oldStage` is stored for the case of an error.
+3. `setStage` changes the local list. The card moves at once, and the user does not wait.
+4. `updateRecord` saves.
+5. If it fails, `setStage` with `oldStage` moves the card back, and the error is shown.
+6. If it works, `refresh()` loads the list again.
+
+**Drag and drop is only a second input method.** The card and the column both send the same event `cardmove`. The board does not know if the user used the mouse or the list. This is good design: one way for the data, several ways for the user.
+
+**The events go up in two steps.** `boardCard` sends `cardmove` to `boardColumn`, and the column sends its own `cardmove` to the board. The events do not bubble. Each component has a clear contract with its direct parent.
+
+**The tests.** The third test is the most important one. It lets `updateRecord` fail with `mockRejectedValueOnce`, and checks that the card is back in the first column and that the error panel is visible. In a real org, this case is difficult to produce by hand.
+
 ::practice
 Extend the project:
 
@@ -388,6 +488,39 @@ Build these without a solution. The table tells you which topics you train.
 npm run lint        0 problems
 npm run test:unit   all tests passed
 ```
+
+::deep
+**Project 1: Case console helper**
+
+| Part | Task |
+|---|---|
+| `c-case-list` | Lists the open cases of the current user with GraphQL. Publishes the chosen case with LMS. |
+| `c-case-details` | Subscribes. Reads the case with `getRecord`. Shows "Choose a case" at the start. |
+| `c-case-notes` | Utility bar item. Keeps one note for each case ID in an object. |
+
+Build order: message channel, list with fixed data, details, real data, notes. Difficult point: after opening the details later, there is no old message. Show a helpful empty state.
+
+**Project 2: Survey in a flow**
+
+| Part | Task |
+|---|---|
+| Custom metadata type `Survey_Question__mdt` | Fields: text, type (text, number, choice), required, order |
+| Apex `SurveyController.getQuestions` | Cacheable. Returns the questions in order. |
+| `c-survey` | Shows the correct input for each question. Collects the answers in one object. |
+
+Build order: component with three fixed questions, the event to the flow, `validate()`, then Apex and metadata. Difficult point: `lwc:if` needs Booleans. Add `isText`, `isNumber` and `isChoice` to each question with `map`.
+
+**Project 3: Order entry**
+
+| Part | Task |
+|---|---|
+| `c-order-state` | State manager with the lines, the total, and the actions add, change and remove |
+| `c-product-search` | Record picker or debounced search. Adds a product. |
+| `c-order-lines` | Shows the lines with `c-quantity-picker` |
+| `c-order-total` | Shows the total and the Save button |
+| Apex `OrderController.saveOrder` | Saves the order and all lines in one transaction |
+
+Build order: state manager with Jest tests, lines, total, search, Apex. Difficult point: the same product is added twice. Decide if the quantity grows or if there is a second line, and write a test for your decision.
 
 ::practice
 1. Which of the three projects needs a state manager, and why?

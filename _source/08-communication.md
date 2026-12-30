@@ -45,6 +45,21 @@ c-order-page      state manager for all its children
 c-flow-rating     value goes to the flow
 ```
 
+::deep
+Three questions are enough to choose:
+
+1. **Is one component inside the other?** Yes: property down, event up. This is the most frequent case.
+2. **Are there several levels between them?** Then you would pass the same property through components that do not need it. This is called **prop drilling**. A state manager avoids it.
+3. **Are they separate on the page?** Then no component is above both in your own code. Use LMS.
+
+**Example.** A page shows a list of accounts and the details of one account.
+
+| How the page is built | Way |
+|---|---|
+| One component `c-account-page` contains the list and the details | List sends an event `accountselect`. The page stores the ID and gives it to the details as property. |
+| An admin placed the list and the details as two components in App Builder | LMS |
+| List, details, map and history are deep in one tree and all use the selected account | State manager |
+
 ::vs
 | Standard web | LWC |
 |---|---|
@@ -109,6 +124,35 @@ Look at `productShelf` and `productTile` in topic 7.3. They show all parts:
 Router   Price: 250   Featured product
 ```
 
+::walk
+**What happens when the parent changes the value**
+
+1. The handler in the parent sets `this.routerPrice = 300`.
+2. The parent renders. It compares the old and the new value of each attribute.
+3. `price` is different, so LWC writes 300 into the property of the child.
+4. The child renders, because an `@api` field has a new value.
+
+**Objects need one more thought.** The child gets the *reference* of the object and not a copy. The parent must create a new object, or the child does not notice the change:
+
+```js Object to a child
+customer = { name: 'Asha', city: 'Hyderabad' };
+
+handleMove() {
+    // this.customer.city = 'Pune';   the child would not change
+    this.customer = { ...this.customer, city: 'Pune' };
+}
+```
+
+In the child, the object is read-only. `this.customer.city = 'Pune'` throws an error there. If the child needs its own version, it makes a copy in a setter (topic 7.4).
+
+**Property or method?**
+
+| Question | Property | Method |
+|---|---|---|
+| What does it describe? | A state: "the price is 300" | An action: "set the focus now" |
+| Who remembers it? | LWC. A new child gets the current value. | Nobody. The child must exist at this moment. |
+| Example | `price`, `isOpen`, `items` | `focus()`, `validate()`, `clearNotes()` |
+
 ::java
 A property is like a constructor argument or a setter. A public method is like a method call on an object. Prefer the property.
 
@@ -168,6 +212,25 @@ After one click on + for Router: Total: 520
 - Only small letters: `quantitychange`. No spaces and no capital letters. An underscore is allowed.
 - Do not start the name with `on`. The listener adds `on`: `onquantitychange`.
 - Put the data in `detail`. Send small values such as an ID, not a complete record.
+
+::walk
+**A click on "+" next to Router, from start to end**
+
+1. `lightning-button-icon` sends `click`. LWC calls `handleMore()` in the child.
+2. `this.quantity + 1` is 2. The child does not store it. It calls `sendQuantity(2)`.
+3. `new CustomEvent('quantitychange', { detail: ... })` creates the event. `detail` contains `{ productId: 'p1', quantity: 2 }`. Writing only `quantity` is a short form for `quantity: quantity`.
+4. `this.dispatchEvent(...)` sends it from the tag `<c-quantity-picker>`.
+5. The cart listens on this tag with `onquantitychange`. LWC calls `handleQuantityChange(event)`.
+6. `const { productId, quantity } = event.detail;` takes both values out.
+7. `map` goes through all lines. The line with the ID `p1` is replaced by a copy with the new quantity. The other lines stay the same.
+8. `lines` has a new array, so the cart renders. `total` is calculated: 250 × 2 + 10 × 2 = 520.
+9. The cart gives `quantity={2}` to the first child. The child shows 2.
+
+**Why does the child not count itself?** There would be two numbers for the same thing: one in the child and one in the cart. After a failed save, or when another component changes the cart, they would be different. With one owner, the display is always correct. This rule is called **single source of truth**.
+
+**The getter `total`.** `reduce` starts with `sum = 0`. For each line it adds `price * quantity`. The last value of `sum` is the result.
+
+**`disabled={isMinimum}`** stops the user at 1. The picker reads the value, but it still does not change it.
 
 ::java
 Dispatching an event is like publishing a platform event for one page: the sender does not know who listens.
@@ -233,6 +296,29 @@ The event `quiet` is not heard at all, because the listener is on the `div` and 
 
 **Retargeting.** When an event crosses a component border, `event.target` changes to the component tag. The inner element stays hidden. So put all necessary data in `detail`.
 
+::walk
+The button in `eventInner` sends three events. Follow each one on its way up:
+
+| Station on the way up | `quiet` | `local` | `global` |
+|---|---|---|---|
+| Tag `<c-event-inner>` | arrives, but there is no listener | passes | passes |
+| `div` in the template of `eventMiddle` | does not arrive | **heard** | **heard** |
+| Border of `eventMiddle` | | stops here | passes |
+| Tag `<c-event-middle>` in `eventOuter` | | | **heard** |
+| Everything above, up to the page | | | passes |
+
+**The handler.** `event.type` contains the name of the event. So one method can handle all three. `[...this.names, event.type]` creates a new array, and the screen changes.
+
+**`heard` with `||`.** `[].join(', ')` gives an empty text. An empty text counts as false, so the getter returns `'nothing'`.
+
+**Stop an event.** `event.stopPropagation()` in a handler stops the way up at this point. Use it rarely. Components above cannot know that the event existed.
+
+**How to decide**
+
+1. Can the parent put the listener directly on the child tag? Use the default. This is nearly always possible.
+2. Is the listener on an element around many children, for example a list? Use `bubbles: true`.
+3. Must a component two levels higher hear it? First think about sending the event again from the middle component, or about a state manager. `composed: true` is the last choice.
+
 ::vs
 | Standard web | LWC |
 |---|---|
@@ -288,6 +374,31 @@ Click "Globex" in the publisher: Selected: Globex
 ```
 
 **Scope.** Without `APPLICATION_SCOPE`, a component receives messages only while it is in the active area, for example the active tab. With `APPLICATION_SCOPE`, it receives messages from everywhere in the application. This matters in console apps.
+
+::walk
+**The channel.** The file `RecordSelected.messageChannel-meta.xml` is only a definition. It names two fields: `recordId` and `recordName`. In JavaScript you import it with the ending `__c`: `RecordSelected__c`. `isExposed` is `false`, so only components of the same namespace can use it.
+
+**The publisher**
+
+1. `@wire(MessageContext)` gives an object that connects this component with the service. You only pass it on.
+2. The click handler finds the account that belongs to the button.
+3. `publish(context, channel, message)` sends a simple object. Its keys are the field names of the channel.
+
+**The subscriber**
+
+1. `connectedCallback` is the right place to subscribe. The component is on the page and can receive messages.
+2. `if (this.subscription) return;` avoids a second subscription. `connectedCallback` runs again when the component is moved in the DOM. With two subscriptions, each message would be handled twice.
+3. `subscribe(...)` returns an object. Keep it, because `unsubscribe` needs it.
+4. `(message) => this.handleMessage(message)` is an arrow function, so `this` is the component.
+5. `disconnectedCallback` ends the subscription.
+
+**What LMS does not do**
+
+| Expectation | Reality |
+|---|---|
+| A component that is opened later gets the last message | No. LMS does not store messages. Load the start value in another way, for example from the record page. |
+| The publisher gets an answer | No. The other side can publish its own message. |
+| Functions or elements in a message | No. Send only simple data, best an ID. |
 
 ::java
 LMS is similar to platform events, but it works only inside the browser page. Nothing goes to the server.
@@ -370,6 +481,29 @@ Rules:
 - A consumer has no value in its constructor. The value is ready in `connectedCallback` and later. That is why the getters use `?.`.
 - `fromContext` finds the nearest provider above.
 
+::walk
+**The state module `orderState`**
+
+1. `defineState` receives a function. LWC calls this function with three tools: `atom`, `computed` and `setAtom`.
+2. `atom([])` creates one piece of state with the start value `[]`. Inside this module you read it with `items.value`.
+3. `computed([items], (list) => ...)` has two parts: the atoms that it depends on, and a function. The function runs again when one of these atoms changes. `list` is the current value of `items`.
+4. `addItem` does not `push`. It gives `setAtom` a new array.
+5. `return { items, total, addItem, clear }` decides what components can see.
+
+**The provider `orderPage`.** `order = orderState()` calls the function and creates one state. Two order pages on the screen have two separate states.
+
+**The consumers.** `fromContext(orderState)` searches up in the tree for the nearest component that created this state. `this.order.value` then contains the current data and the actions.
+
+**A click on "Router"**
+
+1. `handleAdd` finds the product and calls `this.order.value.addItem(product)`.
+2. `setAtom` stores the new array.
+3. `total` depends on `items`, so it is calculated again: 250.
+4. `orderSummary` reads `items` and `total`. It renders with the new values.
+5. `orderPage` did nothing. It does not even know that something was added.
+
+Compare this with events: the menu would send an event to the page, the page would store the items, and give them to the summary as a property. With two components this is fine. With ten components on four levels, the state manager is much clearer.
+
 ::java
 A state manager is similar to a service class with private data, public getters and public methods. But every reader is informed when the data changes.
 
@@ -435,6 +569,29 @@ Next after a choice:   the flow continues, and the variable rating has the value
 
 `role` in the meta XML: `inputOnly`, `outputOnly`, or empty for both.
 
+::walk
+**The component**
+
+1. `options` is made with `map`: five objects with `label` and `value`. The radio group works with text, so `String(n)` changes the number to text.
+2. `selected` changes the number of the flow into text for the radio group.
+3. `handleChange` changes the text back to a number, because the flow variable has the type Integer.
+4. `new FlowAttributeChangeEvent('rating', newRating)` tells the flow: "the attribute `rating` has a new value". The first parameter must be the name of the `@api` property.
+5. The component does not write `this.rating = ...`. The flow stores the value and sends it back into `rating`. This is the same rule as in topic 8.3: the parent owns the data. Here the parent is the flow.
+6. The flow calls `validate()` when the user clicks Next. `{ isValid: false, errorMessage: '...' }` keeps the user on the screen.
+
+**The meta XML of the example**
+
+- `lightning__FlowScreen` makes the component visible in the Screen element of Flow Builder.
+- `label` has `role="inputOnly"`. The admin can set it, but the flow does not offer it as an output.
+- `rating` has no role. It is input and output.
+
+**What the admin does**
+
+1. Create a screen flow and add a Screen element.
+2. Drag "Flow Rating" onto the screen and enter an API name, for example `Customer_Rating`.
+3. Enter the text for "Label".
+4. In a later element, use the value `rating` of `Customer_Rating`.
+
 ::vs
 | Component inside an LWC parent | Component in a flow |
 |---|---|
@@ -475,6 +632,28 @@ The flow creates a case and then runs "Open Record (Flow Action)".
 The browser opens the new case.
 If recordId is empty, the flow follows the fault path.
 ```
+
+::walk
+1. The template is empty: `<template></template>`. The component has nothing to show.
+2. `NavigationMixin(LightningElement)` adds the navigation functions (topic 11.1).
+3. `recordId` is `@api`. The flow writes the value here before it calls the action.
+4. The flow calls `invoke()`. You never call this method yourself.
+5. If `recordId` is empty, `throw new Error(...)` ends the method. The flow continues on the **fault path**, the way that the admin drew for errors.
+6. `Navigate` opens the record page.
+
+**In Flow Builder**
+
+1. Add an Action element, and search for "Open Record (Flow Action)".
+2. Set "Record ID" to a variable, for example the ID of the case that the flow created.
+3. Connect the fault path with a screen that shows an error text.
+
+**Which kind of Flow extension is right?**
+
+| Need | Use |
+|---|---|
+| The user sees or enters something | Component on a Flow screen (topic 8.7) |
+| An action in the browser without a screen | Local action |
+| Work with data or callouts, also in flows without a screen | Apex with `@InvocableMethod` |
 
 ::vs
 | Aura local action (old) | LWC local action |

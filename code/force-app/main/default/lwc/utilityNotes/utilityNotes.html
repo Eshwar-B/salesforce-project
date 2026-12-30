@@ -1,6 +1,10 @@
 <template>
     <div class="slds-p-around_small">
-        <lightning-textarea label="Quick note" value={note} onchange={handleChange}></lightning-textarea>
+        <lightning-textarea
+            label="Quick note"
+            value={note}
+            onchange={handleChange}
+        ></lightning-textarea>
         <lightning-button label="Hide" onclick={handleHide}></lightning-button>
     </div>
 </template>

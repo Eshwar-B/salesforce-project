@@ -45,7 +45,7 @@ npm run lint
 
 ## Where to find a component
 
-The notes show the component name at each example. The component `c-contact-table` is in the folder `lwc/contactTable`.
+The notes show the component name at each example. The appendix of the notes has an index of all components. The component `c-contact-table` is in the folder `lwc/contactTable`.
 
 Two components behave in a special way:
 

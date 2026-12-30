@@ -6,7 +6,6 @@ export default class LifecycleChild extends LightningElement {
     constructor() {
         super(); // always first
         // value is not set yet, so do not read it here
-         
         console.log('child constructor');
     }
 
@@ -23,7 +22,6 @@ export default class LifecycleChild extends LightningElement {
     }
 
     report(hook) {
-         
         console.log(`child ${hook}, value = ${this.value}`);
     }
 }

@@ -2,7 +2,10 @@
     <lightning-card title="Dynamic component">
         <div class="slds-p-horizontal_medium">
             <lightning-button label="Show product" onclick={handleProduct}></lightning-button>
-            <lightning-button label="Show temperature" onclick={handleTemperature}></lightning-button>
+            <lightning-button
+                label="Show temperature"
+                onclick={handleTemperature}
+            ></lightning-button>
 
             <!-- lwc:is chooses the component. lwc:spread passes its properties.
                  lwc:on adds its event listeners. -->

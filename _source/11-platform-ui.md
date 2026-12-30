@@ -48,6 +48,34 @@ Record page opens
 | `standard__webPage` | Any URL | `url` |
 | `comm__namedPage` | Page in an Experience Cloud site | `name` |
 
+::walk
+**The class line.** `NavigationMixin(LightningElement)` is a function call. It takes the base class and returns a new class that also has the navigation functions. Your class extends this new class. If you forget the mixin, `this[NavigationMixin.Navigate]` is `undefined`, and the click gives an error.
+
+**Why the square brackets?** `NavigationMixin.Navigate` is not a normal method name. It is a special key that is stored in a variable. `this[key]` reads the method with this key. `this.Navigate(...)` does not work.
+
+**`openRecord`** uses the getter `recordPage`. The same object is used for the button and for the link, so it is written only once.
+
+**`newContact`**
+
+1. `type: 'standard__objectPage'` with `actionName: 'new'` opens the standard form for a new record.
+2. `encodeDefaultFieldValues` changes an object to a text that can be a part of a URL.
+3. `AccountId` connects the new contact with the current account. The user does not need to search it.
+
+**`openList`** opens a list view. `filterName` is the API name of the list view.
+
+**The link**
+
+1. `GenerateUrl` returns a promise, so the code needs `await`.
+2. The result goes into the field `recordUrl`. Then the component renders again and the link appears.
+3. A real link has advantages over a button: right click, "open in new tab", and it works with every screen reader.
+
+**Which one?**
+
+| The user wants to | Use |
+|---|---|
+| Go to another page as a result of an action, for example after saving | `Navigate` |
+| Choose a page from a list, perhaps in a new tab | Link with `GenerateUrl` |
+
 ::vs
 | Standard web | LWC |
 |---|---|
@@ -113,6 +141,34 @@ Toast.show({ label: 'Saved', message: 'The record is saved.', variant: 'success'
 > [fact]
 > `ShowToastEvent` uses `title`. `Toast.show` uses `label`. The position and the maximum number of toasts are settings of `lightning/toastContainer`.
 
+::walk
+**The toast** is an event. `new ShowToastEvent({...})` creates it, and `this.dispatchEvent(...)` sends it. The page receives the event and shows the message. Your component does not wait for anything.
+
+**Alert, confirm and prompt** are functions. `open({...})` shows a window and returns a promise. `await` waits until the user closes the window.
+
+**`handleConfirm`, step by step**
+
+1. `LightningConfirm.open(...)` shows the window.
+2. The method pauses at `await`. The browser itself is not blocked.
+3. The user clicks OK. The promise gives `true`, and the method continues.
+4. `confirmed ? 'Deleted' : 'Nothing changed'` chooses the text. In real code you write `if (!confirmed) { return; }` and then delete.
+
+**`handlePrompt`.** The result can be `null` (Cancel), an empty text (OK without a text), or a text. So the code asks exactly `reason === null`. With `if (!reason)`, an empty text would also count as Cancel.
+
+**Why not `window.confirm()`?** Browsers block or limit these functions for content that comes from another domain. They also have no Salesforce design. The LWC modules replace them with the same names.
+
+**Which message for which situation?**
+
+| Situation | Message |
+|---|---|
+| Record is saved | Toast, `success` |
+| One field is wrong | Text at the field: `setCustomValidity` |
+| Saving failed because of a rule | Error panel next to the button, input stays |
+| The server is not available | Toast, `error`, `mode: 'sticky'` |
+| The user wants to delete something | Confirm |
+| One short text is needed, for example a reason | Prompt |
+| More than one input is needed | Modal (topic 11.3) |
+
 ::vs
 | Standard web | LWC |
 |---|---|
@@ -168,6 +224,29 @@ While you save data, set `this.disableClose = true` so that the user cannot clos
 > [old]
 > Before `LightningModal`, developers built modals with SLDS classes such as `slds-modal` and `slds-backdrop`. You then had to handle focus, keyboard and screen readers yourself. Use `LightningModal`.
 
+::walk
+**The way of the values**
+
+| Step | Code | Value |
+|---|---|---|
+| 1. The parent opens the window | `DiscountModal.open({ productName: 'Router', startValue: 10 })` | |
+| 2. The modal receives the values in its `@api` fields | `this.productName`, `this.startValue` | `'Router'`, `10` |
+| 3. The user writes 15 and clicks "Apply" | `this.close(Number(input.value))` | `15` |
+| 4. The promise of `open` is finished | `const discount = await ...` | `15` |
+| 5. The parent shows the result | `this.result` | `'Discount: 15%'` |
+
+**The modal class.** It extends `LightningModal`. This class gives you the function `close()`, the background, the X button, the focus inside the window, and the Esc key. You write only the content.
+
+**The template.** Use the three parts `lightning-modal-header`, `lightning-modal-body` and `lightning-modal-footer`. The body scrolls when the content is long. Header and footer stay visible.
+
+**`handleApply`** checks the input first. `reportValidity()` returns `false` if the value is empty or not between 1 and 50. Then the window stays open and the message is at the field.
+
+**`handleCancel`** calls `close()` without a value. The X button and Esc also give `undefined`. So the parent needs only one check: `discount === undefined`.
+
+**Why not `if (!discount)`?** The number 0 also counts as false. Here 0 is not allowed, but in another window it can be a correct result.
+
+**The parent does not contain the modal in its template.** There is no `<c-discount-modal>`. `open()` creates it above the page.
+
 ::vs
 | Standard web | LWC |
 |---|---|
@@ -214,7 +293,7 @@ draftValues = [] and refresh | the buttons disappear
 {{src classes/ContactController.cls}}
 {{lwc contactTable}}
 
-The test class is `ContactControllerTest` in the code folder.
+The test class `ContactControllerTest` is shown below, after the explanation of the code.
 
 ::output
 ```out
@@ -265,6 +344,49 @@ export default class CustomTable extends LightningDatatable {
     };
 }
 ```
+
+::walk
+**The columns.** `COLUMNS` is outside the class because it never changes.
+
+| Column | How it works |
+|---|---|
+| Name | `type: 'url'` makes a link. `fieldName` is the address. `typeAttributes.label` with `{ fieldName: 'Name' }` means: take the text from the field `Name` of the same row. |
+| Email | `sortable: true` shows the arrow in the header |
+| Phone | `editable: true` shows the pencil |
+| Last column | `type: 'action'` shows a small menu in each row |
+
+**The rows.** The wire data has no `recordUrl`. `map` makes a new object for each contact, with all fields and the additional address.
+
+**Sorting**
+
+1. The user clicks on the header. The table only sends an event. It does not sort.
+2. `factor` is 1 for ascending and -1 for descending. It turns the result around.
+3. `[...this.rows]` copies the array, because `sort` changes the array itself.
+4. `localeCompare` compares two texts in the order of the language. `?? ''` protects against empty fields.
+5. `sortedBy` and `sortedDirection` tell the table where to show the arrow.
+
+**Inline edit**
+
+1. The user changes two phone numbers. The table collects them as **draft values** and shows Save and Cancel.
+2. After Save, `event.detail.draftValues` contains only the changed fields and the `Id`:
+
+```js draftValues
+[
+    { Id: '003A', Phone: '555-0200' },
+    { Id: '003B', Phone: '555-0201' }
+]
+```
+
+3. This is exactly the format that Apex needs for `List<Contact>`. One call saves all rows in one transaction.
+4. `this.draftValues = []` closes the edit mode.
+5. `refreshApex` loads the new values.
+6. If the save fails, the code does not reach step 4. The user keeps the input and can correct it.
+
+**Row action.** `event.detail.action.name` is the name from `rowActions`. `event.detail.row` is the complete row. The code asks the user first, then deletes, then refreshes.
+
+**The Apex test class**
+
+{{src classes/ContactControllerTest.cls}}
 
 ::vs
 | HTML `table` | `lightning-datatable` |
@@ -318,6 +440,37 @@ After the upload: Uploaded: contract.pdf
 | `value` | ID of the selected record |
 | Limits | Encrypted fields are not supported. It needs a connection to the server. |
 
+::walk
+**The record picker**
+
+1. `object-api-name="Account"` says which object is searched.
+2. `filter` limits the result. Each criterion has a field, an operator and a value. `filterLogic: '1 OR 2'` uses the numbers of the criteria. Without `filterLogic`, all criteria must be true.
+3. `displayInfo` decides what the user *sees* in the result list: the name, and below it the industry.
+4. `matchingInfo` decides where the text of the user is *searched*: in the name and in the phone number.
+5. `handlePick` receives the ID in `event.detail.recordId`. If the user clears the field, the value is `null`.
+
+**The file upload**
+
+1. `lwc:if={accountId}` shows the upload only after an account was chosen. The component needs `record-id`, because it connects each file with a record.
+2. `accept` limits the types that the user can choose.
+3. The upload runs without your code. Salesforce stores the file as a Salesforce File and links it to the record.
+4. `onuploadfinished` tells you when it is finished. `event.detail.files` is a list with the name and the ID of each file.
+
+**Filter that depends on another field.** The filter can be a getter. For example, a contact picker shows only contacts of the chosen account:
+
+```js Dependent filter
+// Show the contact picker only with lwc:if={accountId}
+get contactFilter() {
+    return {
+        criteria: [
+            { fieldPath: 'AccountId', operator: 'eq', value: this.accountId }
+        ]
+    };
+}
+```
+
+When `accountId` changes, the template gets a new filter object.
+
 ::vs
 | Standard web | LWC |
 |---|---|
@@ -369,6 +522,25 @@ Your cart
 | `@salesforce/i18n/lang` | For example `en-US` |
 | `@salesforce/i18n/currency` | For example `INR` |
 | `@salesforce/i18n/timeZone` | For example `Asia/Kolkata` |
+
+::walk
+1. `import CART_TITLE from '@salesforce/label/c.Cart_Title'` gives a finished text in the language of the user. It is a constant, not an object.
+2. The template can read only fields of the class. So `label = { title: CART_TITLE }` puts the text into a field. With many labels, one object keeps them together.
+3. The label `Cart_Items` contains a placeholder: `{0} items in the cart`. LWC does not fill it. `replace('{0}', this.itemCount)` does it.
+4. `lightning-formatted-number` knows the user. It chooses the separators and the position of the currency sign.
+5. In JavaScript, `Intl.DateTimeFormat(LOCALE, ...)` does the same for dates. `Intl` is a part of every browser.
+
+**Why a placeholder and not `count + ' items'`?** The order of the words is different in other languages. With a placeholder, the translator can put the number in the correct place.
+
+**The same values for three users**
+
+| Locale | Number 1250.5 | Date 15 January 2027 (short) |
+|---|---|---|
+| `en-US` | 1,250.5 | 1/15/27 |
+| `de-DE` | 1.250,5 | 15.01.27 |
+| `en-IN` | 1,250.5 | 15/01/27 |
+
+**Language and locale are two settings.** The language decides which translation of the label is used. The locale decides the format of numbers and dates. A user can work in English and still have the locale Germany.
 
 ::java
 In Apex you write `System.Label.Cart_Title` and `UserInfo.getLocale()`. In LWC you import them.
@@ -426,6 +598,37 @@ You cannot approve discounts.            without it
 ```
 
 The permission set `LWC_Notes_User` in the code folder contains the custom permission and the access to the Apex classes.
+
+::walk
+1. `USER_ID` is known when the module is loaded. So the wire needs no `$`: `recordId: USER_ID`.
+2. The name of the user is a normal field of the object User. `getRecord` reads it like every other record.
+3. `CAN_APPROVE` is `true` or `undefined`. It is never `false`. The getter compares with `=== true`, so the template always gets a real Boolean.
+4. `lwc:if` shows the button or the text.
+
+**How a user gets the custom permission**
+
+1. Setup > Custom Permissions > New: create `Approve_Discount`.
+2. Open a permission set and add the custom permission.
+3. Assign the permission set to the user.
+4. The user reloads the page.
+
+**The check in Apex** belongs to the same feature:
+
+```apex The second check
+if (!FeatureManagement.checkPermission('Approve_Discount')) {
+    throw new AuraHandledException('You cannot approve discounts.');
+}
+```
+
+**Which kind of check?**
+
+| Question | Check |
+|---|---|
+| May the user see or change this *field* or *object*? | Nothing to write. LDS and user mode check it. |
+| May the user use this *function* of the application? | Custom permission |
+| May the user see this *record*? | Sharing, with `with sharing` |
+
+Do not check the name of a profile. Profiles are renamed and copied, and then the code is wrong.
 
 ::vs
 Standard web applications ask their server which rights a user has. In LWC the import gives the answer.

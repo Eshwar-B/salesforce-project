@@ -1,5 +1,9 @@
 <template>
-    <article class="slds-box slds-box_xx-small card" draggable="true" ondragstart={handleDragStart}>
+    <article
+        class="slds-box slds-box_xx-small card"
+        draggable="true"
+        ondragstart={handleDragStart}
+    >
         <h4 class="slds-text-title_bold">{opportunity.name}</h4>
         <p>{opportunity.accountName}</p>
         <p>{opportunity.amountText}, {opportunity.closeDate}</p>

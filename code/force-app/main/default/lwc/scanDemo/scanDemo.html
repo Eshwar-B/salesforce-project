@@ -1,7 +1,11 @@
 <template>
     <lightning-card title="Barcode">
         <div class="slds-p-horizontal_medium">
-            <lightning-button label="Scan" onclick={handleScan} disabled={isDisabled}></lightning-button>
+            <lightning-button
+                label="Scan"
+                onclick={handleScan}
+                disabled={isDisabled}
+            ></lightning-button>
             <p>{message}</p>
         </div>
     </lightning-card>

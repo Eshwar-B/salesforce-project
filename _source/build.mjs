@@ -1,5 +1,6 @@
 // Builds the HTML notes from _source/*.md and the real code in ../code.
 // Run from anywhere:  node "_source/build.mjs"      (no npm packages needed)
+// The PDF book is made by build-pdf.mjs, which uses the pages from this file.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,6 +10,8 @@ const ROOT = path.dirname(SRC);
 const APP = path.join(ROOT, 'code', 'force-app', 'main', 'default');
 const OUT = path.join(ROOT, 'notes');
 const problems = [];
+const printed = new Set(); // code files that are shown somewhere in the notes
+const shownIn = {}; // component name -> topics that show its code
 
 /* ---------- helpers ---------- */
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -51,30 +54,47 @@ function hl(code, lang) {
         return run(/(<!--[\s\S]*?-->)|("[^"]*")|(\{[^{}]*\})|(<\/?[\w:.-]+|\/?>)|(\s[\w:.-]+(?==))/g, ['c', 's', 'd', 'k', 'a']);
     if (lang === 'css')
         return run(/(\/\*[\s\S]*?\*\/)|("[^"]*"|'[^']*')|(--[\w-]+)|(@[\w-]+|:host|::?[\w-]+(?=[^;{}]*\{))|(#[0-9a-fA-F]{3,8}\b|\b\d[\d.]*(?:px|rem|em|%|fr|s|ms)?)/g, ['c', 's', 'd', 'k', 'n']);
-    if (lang === 'bash') return run(/(#[^\n]*)|('[^']*'|"[^"]*")|(\s--?[\w-]+)/g, ['c', 's', 'a']);
+    if (lang === 'bash') return run(/(#[^\n]*)|('[^']*'|"[^"]*")|((?<=\s)--?[\w-]+)/g, ['c', 's', 'a']);
     return esc(code);
 }
 const langOf = (f) => ({ '.js': 'js', '.html': 'html', '.css': 'css', '.xml': 'xml', '.cls': 'apex', '.json': 'json', '.cmp': 'xml' })[path.extname(f)] || 'text';
 const codeBlock = (code, lang, title) =>
-    `<figure class="code">${title ? `<figcaption>${esc(title)}</figcaption>` : ''}<pre><code>${hl(code.replace(/\s+$/, ''), lang)}</code></pre></figure>`;
+    `<figure class="code${code.trim().split('\n').length > 26 ? ' long' : ''}">${title ? `<figcaption>${esc(title)}</figcaption>` : ''}<pre><code>${hl(code.replace(/\s+$/, ''), lang)}</code></pre></figure>`;
 
 /* ---------- code taken from the real project ---------- */
-function lwcBundle(spec) {
+function lwcBundle(spec, ctx) {
     const [name, parts] = spec.split(':').map((x) => x.trim());
     const dir = path.join(APP, 'lwc', name);
     if (!fs.existsSync(dir)) { problems.push(`Missing LWC ${name}`); return ''; }
+    if (ctx.now) (shownIn[name] ??= new Set()).add(ctx.now);
     const order = ['html', 'js', 'css', 'js-meta.xml'];
     const want = parts ? parts.split(',').map((x) => x.trim().replace(/^xml$/, 'js-meta.xml')) : order;
     return want.map((ext) => {
         const f = path.join(dir, `${name}.${ext}`);
         if (!fs.existsSync(f)) { if (parts) problems.push(`Missing ${name}.${ext}`); return ''; }
+        printed.add(f);
         return codeBlock(fs.readFileSync(f, 'utf8'), langOf(f), `lwc/${name}/${name}.${ext}`);
     }).join('\n');
 }
 function srcFile(rel) {
     const f = rel.startsWith('/') ? path.join(ROOT, 'code', rel) : path.join(APP, rel);
     if (!fs.existsSync(f)) { problems.push(`Missing file ${rel}`); return ''; }
+    printed.add(f);
     return codeBlock(fs.readFileSync(f, 'utf8'), langOf(f), rel.replace(/^\//, ''));
+}
+
+// appendix: every component with its topics and the places where it can be used
+const PLACE = { lightning__RecordPage: 'Record page', lightning__AppPage: 'App page', lightning__HomePage: 'Home page', lightning__RecordAction: 'Quick action', lightning__FlowScreen: 'Flow screen', lightning__FlowAction: 'Flow action', lightning__UtilityBar: 'Utility bar', lightning__UrlAddressable: 'Own URL', lightning__Tab: 'Tab', lightningCommunity__Page: 'Site page', lightningCommunity__Default: '' };
+function componentIndex() {
+    const rows = fs.readdirSync(path.join(APP, 'lwc')).filter((n) => fs.existsSync(path.join(APP, 'lwc', n, `${n}.js-meta.xml`))).map((n) => {
+        const xml = fs.readFileSync(path.join(APP, 'lwc', n, `${n}.js-meta.xml`), 'utf8');
+        const visual = fs.existsSync(path.join(APP, 'lwc', n, `${n}.html`));
+        const places = [...xml.matchAll(/<target>(.*?)<\/target>/g)].map((m) => PLACE[m[1]] ?? m[1]).filter(Boolean);
+        const topics = [...(shownIn[n] ?? [])];
+        if (!topics.length) problems.push(`Component ${n} is not shown in any topic`);
+        return `<tr><td><code>${n}</code></td><td>${topics.join(', ')}</td><td>${/<isExposed>true/.test(xml) ? places.join(', ') : visual ? 'Inside another component' : 'Module without a template'}</td></tr>`;
+    });
+    return `<div class="tw"><table><thead><tr><th>Component</th><th>Topic</th><th>Can be used in</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
 }
 
 /* ---------- diagrams: positions are calculated, so labels cannot overlap ---------- */
@@ -222,14 +242,15 @@ function math(tex) {
 /* ---------- markdown ---------- */
 const PART = {
     what: 'What it is', why: 'Why and when to use it', analogy: 'Real-life analogy', diagram: 'Diagram', example: 'Working example', output: 'Expected output',
-    vs: 'Standard web vs LWC', mistakes: 'Common mistakes and fixes', revise: 'Quick revision', practice: 'Practice questions', java: 'Compare with Java and Apex'
+    vs: 'Standard web vs LWC', mistakes: 'Common mistakes and fixes', revise: 'Quick revision', practice: 'Practice questions', java: 'Compare with Java and Apex',
+    walk: 'How the code works, step by step', deep: 'Step by step'
 };
 const BOX = { old: 'You may see this in old code', beta: 'Beta or Developer Preview', tip: 'Tip', warn: 'Watch out', note: 'Note', fact: 'Verified fact', unv: 'Not verified' };
 
 function md(src, ctx) {
     const lines = src.replace(/\r/g, '').split('\n'); let i = 0, out = '', cheat = false;
     const list = (ind) => {
-        const ordered = /^\s*\d+\./.test(lines[i]); let h = ordered ? '<ol>' : '<ul>';
+        const ordered = /^\s*\d+\./.test(lines[i]); const first = ordered ? parseInt(lines[i], 10) : 1; let h = ordered ? (first === 1 ? '<ol>' : `<ol start="${first}">`) : '<ul>';
         while (i < lines.length) {
             const m = lines[i].match(/^(\s*)(?:[-]|\d+\.)\s+(.*)$/);
             if (!m || m[1].length < ind) break;
@@ -257,11 +278,12 @@ function md(src, ctx) {
             if (!PART[m[1]]) { problems.push(`${ctx.file}: unknown part ::${m[1]}`); continue; }
             out += `<h3 class="part p-${m[1]}">${PART[m[1]]}${m[2] ? `: ${inline(m[2])}` : ''}</h3>`; ctx.parts.push(m[1]); continue;
         }
-        if ((m = l.match(/^\{\{(lwc|src)\s+(.+?)\}\}$/))) { out += m[1] === 'lwc' ? lwcBundle(m[2]) : srcFile(m[2]); i++; continue; }
+        if ((m = l.match(/^\{\{(lwc|src)\s+(.+?)\}\}$/))) { out += m[1] === 'lwc' ? lwcBundle(m[2], ctx) : srcFile(m[2]); i++; continue; }
+        if (l.trim() === '{{index}}') { out += componentIndex(); i++; continue; }
         if ((m = l.match(/^\$\$(.+)\$\$$/))) { out += math(m[1]); i++; continue; }
         if ((m = l.match(/^(#{1,4})\s+(.*)$/))) {
             const n = m[1].length, id = slug(m[2]); i++;
-            if (n === 1) ctx.title = m[2]; if (n === 2) { ctx.toc.push([2, id, m[2]]); ctx.topics++; }
+            if (n === 1) ctx.title = m[2]; if (n === 2) { ctx.toc.push([2, id, m[2]]); ctx.topics++; ctx.now = m[2].match(/^\d+\.\d+/)?.[0]; }
             if (cheat && n === 3) { out += (cheat === 'g' ? '</div>' : '') + `<div class="g"><h3>${inline(m[2])}</h3>`; cheat = 'g'; continue; }
             out += cheat && n > 2 ? `<h${n}>${inline(m[2])}</h${n}>` : `<h${n} id="${id}">${inline(m[2])}</h${n}>`; continue;
         }
@@ -281,7 +303,8 @@ function md(src, ctx) {
         if (/^<(svg|div|figure|details)/.test(l)) { const buf = []; while (i < lines.length && lines[i].trim()) buf.push(lines[i++]); out += buf.join('\n'); continue; }
         const buf = []; while (i < lines.length && lines[i].trim() && !/^(```|::|\{\{|#{1,4}\s|>|\||\s*(?:-|\d+\.)\s|<(svg|div|figure|details)|\$\$)/.test(lines[i])) buf.push(lines[i++]);
         if (!buf.length) { buf.push(lines[i++]); }
-        out += `<p>${inline(buf.join(' '))}</p>`;
+        const text = inline(buf.join(' ')); // "lead": a line that must stay together with the next block
+        out += `<p${/^<strong>(?:(?!<\/strong>).)*<\/strong>$|:$/.test(text) ? ' class="lead"' : ''}>${text}</p>`;
     }
     return out;
 }
@@ -294,8 +317,28 @@ const pages = files.map((file) => {
     const html = md(fs.readFileSync(path.join(SRC, file), 'utf8'), ctx);
     return { file, html, ctx, out: file === '00-roadmap.md' ? 'index.html' : file.replace(/\.md$/, '.html') };
 });
+// "topic 8.3" becomes a link to the topic
+const topicAt = {};
+pages.forEach((p) => p.ctx.toc.forEach(([, id, t]) => { const m = t.match(/^(\d+\.\d+) /); if (m) topicAt[m[1]] = [p.out, id]; }));
+const topicLinks = (p, list, strict) => list.replace(/\d+\.\d+/g, (n) => {
+    if (!topicAt[n]) { if (strict) problems.push(`${p.file}: topic ${n} does not exist`); return n; }
+    return `<a href="${topicAt[n][0] === p.out ? '' : topicAt[n][0]}#${topicAt[n][1]}">${n}</a>`;
+});
+pages.forEach((p) => {
+    p.html = p.html.split(/(<pre[\s\S]*?<\/pre>|<a [\s\S]*?<\/a>|<svg[\s\S]*?<\/svg>|<h[1-4][\s\S]*?<\/h[1-4]>|<figcaption[\s\S]*?<\/figcaption>|<[^>]+>)/)
+        .map((s, i) => (i % 2 ? s : s.replace(/\b([Tt]opics? )(\d+\.\d+(?:(?:, | and | or | to )\d+\.\d+)*)/g, (m, a, b) => a + topicLinks(p, b, true)))).join('');
+    if (/^(17|19|20)-/.test(p.file)) p.html = p.html.replace(/<td>(\d+\.\d+(?:, \d+\.\d+)*)<\/td>/g, (m, a) => `<td>${topicLinks(p, a, true)}</td>`);
+});
+// every code file must be shown, except simple settings and classes without own code
+const EMPTY = /^import \{ LightningElement \} from 'lwc';\s*export default class \w+ extends LightningElement \{\s*\}\s*$/;
+const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.name === 'node_modules' ? [] : e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
+walk(path.join(ROOT, 'code')).forEach((f) => {
+    if (printed.has(f) || /-meta\.xml$|package-lock\.json$|README\.md$|\.gitignore$|\.forceignore$/.test(f) || EMPTY.test(fs.readFileSync(f, 'utf8'))) return;
+    problems.push(`Code file is not shown in the notes: ${path.relative(ROOT, f)}`);
+});
 const css = fs.readFileSync(path.join(SRC, 'notes.css'), 'utf8');
 const short = (t) => t.replace(/^Module (\d+): /, '$1. ');
+export { pages, css, esc, inline, short, problems, ROOT };
 pages.forEach((p, n) => {
     const prev = pages[n - 1], next = pages[n + 1];
     const nav = pages.map((q) => `<li${q === p ? ' class="on"' : ''}><a href="${q.out}">${esc(short(q.ctx.title))}</a>${q === p && p.ctx.toc.length ? `<ol>${p.ctx.toc.map((t) => `<li><a href="#${t[1]}">${inline(t[2])}</a></li>`).join('')}</ol>` : ''}</li>`).join('');

@@ -65,6 +65,35 @@ Error:   red text with the reason, input is still there, button is active again
 
 For logs on the server, there is the module `lightning/logger`. It writes to Event Monitoring, which is a paid add-on. Many projects use an own Apex method that saves an error record or publishes a platform event.
 
+::walk
+**Read the pattern line by line**
+
+1. `this.isSaving = true` disables the button. The user cannot save twice.
+2. `this.error = undefined` removes the message of the last attempt.
+3. `await saveOrder(...)` calls the server. The method pauses here.
+4. If the save works, the next line shows the success message.
+5. If it fails, the code jumps to `catch`. The line with `showSuccess()` does not run.
+6. `finally` runs in both cases.
+
+**One error, four places.** Suppose the phone number has the wrong format. The error can be found by:
+
+| Place | Result for the user |
+|---|---|
+| The input (`pattern` or `setCustomValidity`) | Message at the field, before saving. This is the best place. |
+| Your JavaScript check | Message next to the button |
+| A validation rule or Apex | Error panel after saving |
+| Nobody | Wrong data in the database |
+
+Check early for comfort, and check on the server for safety.
+
+**What to write in a message**
+
+| Bad | Good |
+|---|---|
+| Error 500 | The order could not be saved. Try again in a minute. |
+| FIELD_CUSTOM_VALIDATION_EXCEPTION | The close date must be in the future. |
+| Something went wrong | You have no access to this account. Ask your admin. |
+
 ::vs
 | Standard web | LWC |
 |---|---|
@@ -139,6 +168,28 @@ Template | field names, Name instead of fields.Name.value
 
 For Apex, use the debug log in the Developer Console or in VS Code. The Network tab shows the request with the name of the Apex method and its answer.
 
+::deep
+**A real example of the search.** The list of contacts is empty, but the account has contacts.
+
+1. **Console:** no red message.
+2. **Elements:** `c-contact-table` is there, and it contains the table. So the component is on the page.
+3. **Network:** there is no request with `getContacts`. So the wire did not run.
+4. The wire uses `'$recordId'`. Write `console.log('recordId', this.recordId)` in `connectedCallback`.
+5. The console shows `recordId undefined`.
+6. The component is on a Home page. There is no record, so Salesforce sets no ID.
+
+**Fix:** put the component on the Account page, or remove the Home page from the targets, so that this mistake is not possible.
+
+Note how each step cuts the search area in half. You do not read the complete code. You ask: "Is the problem before or after this point?"
+
+**Useful breakpoints**
+
+| Breakpoint | How | Use |
+|---|---|---|
+| Normal | Click on the line number | Stop at one line |
+| Conditional | Right click on the line number, "Add conditional breakpoint", for example `row.Id === '003A'` | Stop only for one row of a long list |
+| Pause on exceptions | Checkbox in the Sources tab | Stop exactly where an error is thrown |
+
 ::vs
 Same tools as for every website. Different: Debug Mode, proxies, and code in minified form without Debug Mode.
 
@@ -207,7 +258,7 @@ npm run test:unit
 PASS  force-app/main/default/lwc/quantityPicker/__tests__/quantityPicker.test.js
 PASS  force-app/main/default/lwc/cart/__tests__/cart.test.js
 ...
-Tests:  24 passed, 24 total
+Tests:  27 passed, 27 total
 ```
 
 | You want | Write |
@@ -221,6 +272,38 @@ Tests:  24 passed, 24 total
 | Wire of Apex | `jest.mock(..., () => ({ default: createApexTestWireAdapter(jest.fn()) }))` |
 | Wire of GraphQL | `graphql.emit(data)`, `graphql.emitErrors(errors)` |
 | Check navigation or toast | Add a listener for the event, or use a mock |
+
+::walk
+**Test 1: the event of `quantityPicker`**
+
+1. `createElement('c-quantity-picker', { is: QuantityPicker })` creates the component. `is` gets the class.
+2. The test sets the `@api` properties like a parent.
+3. `document.body.appendChild(element)` adds it to a simulated page. Now `connectedCallback` and the rendering run.
+4. `jest.fn()` is a function that remembers its calls.
+5. `const [, more] = ...` takes the second button. The empty place before the comma skips the first.
+6. `handler.mock.calls[0][0]` is the first parameter of the first call. This is the event.
+7. `toEqual` compares the content of two objects. `toBe` would compare the reference and fail.
+
+**Test 2: wire data.** In Jest there is no server. `getRecord` is replaced by a test adapter. `getRecord.emit(ACCOUNT)` plays the role of the server. After `await Promise.resolve()`, the component is rendered with the data.
+
+**Test 3: Apex and time**
+
+1. `jest.mock(path, factory, { virtual: true })` replaces the Apex method. `virtual` is needed, because no file with this name exists on your computer.
+2. `jest.useFakeTimers()` stops the real clock.
+3. The test types three times. No call has happened yet.
+4. `await jest.advanceTimersByTimeAsync(300)` moves the clock forward by 300 ms. The debounce ends.
+5. Now exactly one call is expected, with the last text.
+
+**What should you test?**
+
+| Test this | Not this |
+|---|---|
+| Which event is sent, with which data | That `lightning-button` can be clicked |
+| What is shown for data, no data, and an error | Exact CSS classes |
+| Calculations and edge cases: 0, empty, very long | Private fields and the names of methods |
+| That an error message appears | The text of every label |
+
+A good test still passes when you change the code inside, but fails when the user would see something wrong.
 
 ::java
 | Apex test | Jest |
@@ -296,6 +379,33 @@ Less JavaScript | small libraries, loaded only when needed
 | Expensive getter | Calculate once when the data changes, and store the result |
 | Large library | Load it with `loadScript` only when the user opens the part |
 | All fields of a layout | `fields` instead of `layoutTypes` |
+
+::walk
+**The component `pagedList`**
+
+1. The parent gives all rows, for example 50. The setter stores them and shows page 1.
+2. `showPage(page)` calculates the start: page 2 starts at (2 − 1) × 10 = 10.
+3. `slice(10, 20)` copies the rows 10 to 19. The original array does not change.
+4. `visibleRows` is a field with ten rows. The template renders only these.
+5. `pageCount` rounds up: 41 rows give 4.1, so 5 pages. `Math.max(1, ...)` shows "Page 1 of 1" for an empty list.
+6. `isFirst` and `isLast` disable the buttons.
+
+**Why is `visibleRows` a field and not a getter?** A getter runs at each rendering. `slice` is fast, so here the difference is small. For an expensive calculation, for example sorting 2,000 rows, it matters. The rule: calculate when the data changes, and not when the screen changes.
+
+**Measure first**
+
+1. Turn off Debug Mode.
+2. Open the Network tab and reload the page. Count the requests, and look at the longest one.
+3. Open the Performance tab, record the slow action, and look for long blocks.
+4. Change one thing. Measure again.
+
+**An example with numbers.** A page loads the account, the contacts and the cases one after the other. Each call takes 400 ms.
+
+| Way | Time |
+|---|---|
+| One after the other: 400 + 400 + 400 | 1,200 ms |
+| At the same time with `Promise.all` | About 400 ms |
+| Second visit with a wire and cache | Nearly 0 ms |
 
 ::vs
 | Standard web | LWC |
@@ -382,6 +492,40 @@ User without permission calls the method: "You cannot approve discounts."
 > [warn]
 > **Change in Spring '27.** With LWS, `window.open()` for a page of the same origin in a new tab throws an error. Use `NavigationMixin`, or a normal link `<a href={url} target="_blank">`. Links with `data:` URLs are blocked too. For a download, use a `blob:` URL.
 
+::walk
+**Example 1: how an XSS attack works**
+
+1. An attacker writes this text into a comment field: `<img src="x" onerror="...script...">`.
+2. Your component writes the text into `innerHTML`.
+3. The browser reads it as HTML. The image does not exist, so the browser runs the script in `onerror`.
+4. The script now runs with the rights of the user who looks at the page.
+
+The security rules of Salesforce (CSP and LWS) stop some of these attacks, but do not rely on them.
+
+With `{comment}` in the template, the browser shows the characters `<img ...>` as text. Nothing runs.
+
+**Example 2: why the check must be in Apex.** Any user with access to the class can open the DevTools and send the request again with other values, for example with `percent: 90`. Your button and your input rules are not involved. The first lines of `approveDiscount` stop this.
+
+- `checkPermission` answers: may this user do it?
+- The second `if` answers: is the value allowed?
+- `update as user` answers: may this user change this record and this field?
+
+**Example 3: a bind variable**
+
+```apex Dangerous and safe
+// Dangerous: the text of the user becomes a part of the query
+String q = 'SELECT Id FROM Account WHERE Name = \'' + name + '\'';
+
+// Safe: the text of the user stays data
+List<Account> rows = Database.queryWithBinds(
+    'SELECT Id, Name FROM Account WHERE Name = :name',
+    new Map<String, Object>{ 'name' => name },
+    AccessLevel.USER_MODE
+);
+```
+
+If a user enters `x' OR Name != '`, the first version returns all accounts. The second version searches for an account with exactly this strange name.
+
 ::vs
 | Standard web | LWC |
 |---|---|
@@ -440,6 +584,35 @@ Screen reader:  "How can I pay? button, collapsed"  ->  "expanded"
 | Contrast | At least 4.5 to 1 for normal text |
 | Changes are announced | `role="alert"` or `aria-live="polite"` |
 | Focus after an action | Move it to a useful place, for example to the first wrong field |
+
+::walk
+**The component `faqItem`**
+
+1. The question is a real `button`. The browser gives you for free: focus with Tab, a click with Enter and Space, and the role "button" for screen readers.
+2. The button is inside an `h3`. Users of screen readers can jump from heading to heading.
+3. `aria-expanded={expandedText}` tells the state: "collapsed" or "expanded". The value must be the text `"true"` or `"false"`, so the getter uses `String(...)`.
+4. `aria-controls="answer"` connects the button with the answer.
+5. `hidden={isClosed}` removes the answer from the page view, from the keyboard order and from the screen reader.
+6. `focus()` is an `@api` method. A parent can move the focus to the item, for example after a search.
+7. In the CSS, `:focus-visible` draws a clear border for keyboard users.
+
+**ARIA in one minute.** ARIA attributes give information to screen readers. They do not change how an element works. The first rule of ARIA is: use a correct HTML element, and you need no ARIA. A `div` with `role="button"` still does not react to Enter.
+
+| Attribute | Meaning |
+|---|---|
+| `aria-label="Close"` | Name of an element without visible text |
+| `aria-expanded` | Is the part that belongs to it open? |
+| `aria-live="polite"` | Read changes in this area aloud, when the user is idle |
+| `role="alert"` | Read changes at once |
+| `aria-hidden="true"` | Ignore this element, it is only decoration |
+
+**A five-minute test for every component**
+
+1. Put the mouse away. Use only Tab, Enter, Space, Esc and the arrow keys.
+2. Can you always see where the focus is?
+3. Can you do everything?
+4. Zoom the browser to 200 percent. Is everything still readable?
+5. Read only the labels and buttons. Do they make sense without the rest of the page?
 
 ::vs
 | Standard web | LWC |
@@ -504,6 +677,28 @@ This is better than `OFFSET`, because `OFFSET` has a maximum of 2,000 rows. For 
 Page 1: 50 rows after the start. Page 2: 50 rows after the last ID.
 ```
 
+::deep
+**How the paging works**
+
+1. The first call sends the smallest ID. `Id > '000000000000000AAA'` is true for every contact.
+2. `ORDER BY Id` gives a fixed order. Without it, a row could appear twice or never.
+3. `LIMIT 50` reads one page.
+4. The component remembers the ID of the last row and sends it in the next call.
+5. The database jumps directly to this ID. Page 500 is as fast as page 1.
+
+**A calculation before you build.** A customer wants a table with all orders of the year: 60,000 records.
+
+| Question | Answer |
+|---|---|
+| Can one Apex call read them? | No. The limit is 50,000 rows. |
+| Can the browser show them? | No. `lightning-datatable` is recommended up to about 1,000 rows. |
+| Does a person read 60,000 rows? | No |
+| What does the customer really need? | Probably a filter, a sum, or an export |
+
+Say this early in the project. A good developer changes the requirement before writing the code.
+
+**Each Apex call has its own limits.** Three calls have three times 100 queries. But do not split work only for this reason: each call is also its own transaction. If the third call fails, the first two are already saved.
+
 ::vs
 On your own server, you can buy more memory. On Salesforce, you must design within the limits.
 
@@ -563,6 +758,69 @@ Other developers will read and change your code. Clear rules make this easy.
 npm run lint        finds many of these mistakes automatically
 npm run test:unit   checks the logic
 ```
+
+::deep
+**A review of a small component.** What would you say about this code?
+
+```js Before the review
+export default class List extends LightningElement {
+    @track data;
+    connectedCallback() {
+        getAccounts().then(r => { this.data = r; });
+    }
+    del(e) {
+        deleteAccount({ id: e.target.dataset.id });
+        location.reload();
+    }
+}
+```
+
+| Problem | Better |
+|---|---|
+| The name `List` says nothing | `accountList` |
+| `@track` is not needed | `accounts;` |
+| Loading in `connectedCallback` without a reason | `@wire(getAccounts)` |
+| No `catch`: errors are lost | Error panel |
+| No loading and no empty state | Four states |
+| `del`, `e`, `r` | `handleDelete`, `event`, `result` |
+| Deletes without a question | `LightningConfirm` |
+| Does not wait for the server | `await` |
+| `e.target` | `event.currentTarget` |
+| `location.reload()` loads the complete page | `refreshApex` |
+
+```js After the review
+export default class AccountList extends LightningElement {
+    accounts;
+    error;
+    wiredResult;
+
+    @wire(getAccounts)
+    wiredAccounts(result) {
+        this.wiredResult = result;
+        this.accounts = result.data;
+        this.error = result.error;
+    }
+
+    async handleDelete(event) {
+        const accountId = event.currentTarget.dataset.id;
+        const confirmed = await LightningConfirm.open({
+            label: 'Delete account',
+            message: 'You cannot undo this.'
+        });
+        if (!confirmed) {
+            return;
+        }
+        try {
+            await deleteAccount({ accountId });
+            await refreshApex(this.wiredResult);
+        } catch (error) {
+            this.error = error;
+        }
+    }
+}
+```
+
+Use the table of this topic for the review of your own code before you show it to others.
 
 ::vs
 Most rules are the same for every web project. Special for LWC: LDS, governor limits, and the security model of Salesforce.

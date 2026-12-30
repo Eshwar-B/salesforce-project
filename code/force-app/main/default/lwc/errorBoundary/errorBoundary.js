@@ -13,7 +13,6 @@ export default class ErrorBoundary extends LightningElement {
     // Errors after an "await" do not arrive here.
     errorCallback(error, stack) {
         this.error = error;
-         
         console.error('Component stack:', stack);
     }
 }

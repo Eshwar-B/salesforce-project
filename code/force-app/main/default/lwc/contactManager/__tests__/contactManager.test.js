@@ -60,7 +60,10 @@ describe('c-contact-manager', () => {
     });
 
     it('refreshes after the form was saved, but not after Cancel', async () => {
-        ContactFormModal.open = jest.fn().mockResolvedValueOnce(undefined).mockResolvedValueOnce('3');
+        ContactFormModal.open = jest
+            .fn()
+            .mockResolvedValueOnce(undefined)
+            .mockResolvedValueOnce('3');
         const button = element.shadowRoot.querySelector('lightning-button');
         button.click();
         await flushPromises();
@@ -71,7 +74,10 @@ describe('c-contact-manager', () => {
     });
 
     it('deletes only after a confirmation', async () => {
-        LightningConfirm.open = jest.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+        LightningConfirm.open = jest
+            .fn()
+            .mockResolvedValueOnce(false)
+            .mockResolvedValueOnce(true);
         const event = () =>
             new CustomEvent('deletecontact', { detail: { contactId: '1', name: 'Asha Rao' } });
         cards()[0].dispatchEvent(event());
